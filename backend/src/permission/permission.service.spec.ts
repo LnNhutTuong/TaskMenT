@@ -63,19 +63,19 @@ describe('coQuyenTrongBoPhan', () => {
   });
 });
 
-describe('checkPermission', () => {
+describe('kiemTraQuyenTrongBoPhan', () => {
   it('nem ForbiddenException khi khong co quyen', async () => {
     gia(false, false);
-    await expect(service.checkPermission('u1', 'van_ban.tai_len', 'bp1')).rejects.toThrow(ForbiddenException);
+    await expect(service.kiemTraQuyenTrongBoPhan('u1', 'van_ban.tai_len', 'bp1')).rejects.toThrow(ForbiddenException);
   });
 
   it('khong nem loi khi nguoi thuong co quyen', async () => {
     gia(false, true);
-    await expect(service.checkPermission('u1', 'van_ban.tai_len', 'bp1')).resolves.toBeUndefined();
+    await expect(service.kiemTraQuyenTrongBoPhan('u1', 'van_ban.tai_len', 'bp1')).resolves.toBeUndefined();
   });
 
   it('khong nem loi khi la ADMIN', async () => {
     gia(true, false);
-    await expect(service.checkPermission('u1', 'van_ban.tai_len', 'bp1')).resolves.toBeUndefined();
+    await expect(service.kiemTraQuyenTrongBoPhan('u1', 'van_ban.tai_len', 'bp1')).resolves.toBeUndefined();
   });
 });
