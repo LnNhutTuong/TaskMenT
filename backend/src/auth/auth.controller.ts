@@ -3,6 +3,8 @@ import { AuthService } from './auth.service.js';
 import { PasswordlessLoginDTO } from './dto/login.dto.js';
 import { Public } from '../permission/decorators/public.decorator.js';
 import { InternalKeyGuard } from './guards/internal-key.guard.js';
+import { CurrentUser } from './decorations/current-user.decorator.js';
+import type { AuthUser } from './types/jwt-payload.type.js';
 
 @Controller('auth')
 export class AuthController {
@@ -23,7 +25,7 @@ export class AuthController {
   }
 
   @Get('me')
-  async getMe(@Req() req: any){
-    return await this.authService.getMe(req.user.id);
+  async getMe(@CurrentUser() user: AuthUser){
+    return await this.authService.getMe(user.id);
   }
 }

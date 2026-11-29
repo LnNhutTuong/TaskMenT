@@ -94,7 +94,7 @@ enum TrangThaiVanBan {
   DA_AN
 }
 
-enum LoaiPheDuyet { //Trừ cái giao việc từ trên xuống
+enum LoaiPheDuyet {
   GIAO_NGANG
   DANG_KY
 }
@@ -142,7 +142,7 @@ enum LoaiNhapExcel {
   DE_TAI
 }
 
-enum TrangThaiPhienNhap { //Phiên nhập
+enum TrangThaiPhienNhap {
   XEM_TRUOC
   DA_DUYET
   DA_HUY
