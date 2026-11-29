@@ -4,6 +4,7 @@ import { timingSafeEqual } from 'crypto';
 
 //tìm càng nhiều cách check càng tốt
 //vì làm passwordless thì phải chịu thôi chú em
+// MỤC ĐÍCH CHECK KEY VÌ KHÔNG LÀM MẬT KHẨU
 
 @Injectable()
 export class InternalKeyGuard {
