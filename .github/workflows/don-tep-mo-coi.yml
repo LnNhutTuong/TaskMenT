@@ -1,0 +1,19 @@
+name: Dọn tệp tin mồ côi
+
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+jobs:
+  don-tep-tin-mo-coi:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Dọn tệp tin mồ côi
+        run: |
+          curl -X POST \
+          -H "x-internal-key: ${{ secrets.INTERNAL_API_KEY }}" -f \
+          --max-time 120 \
+          --retry 2 \
+          "${{ secrets.BACKEND_URL }}/tep-tin/don-mo-coi"
