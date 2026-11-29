@@ -12,8 +12,7 @@ jobs:
     steps:
       - name: Dọn tệp tin mồ côi
         run: |
-          curl -X POST \
+          curl -X POST "${{ secrets.BACKEND_URL }}/tep-tin/don-mo-coi" \
           -H "x-internal-key: ${{ secrets.INTERNAL_API_KEY }}" -f \
           --max-time 120 \
           --retry 2 \
-          "${{ secrets.BACKEND_URL }}/tep-tin/don-mo-coi"
