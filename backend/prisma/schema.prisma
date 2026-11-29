@@ -325,7 +325,7 @@ model LoaiVanBan {
   ten      String
   moTa     String?
   thuTu    Int     @default(0)
-  dangDung Boolean @default(true)
+  dangDung Boolean @default(true) //đang dùng
 
   vanBan VanBan[]
 }

@@ -16,7 +16,7 @@ export class QuyenBoPhanGuard implements CanActivate {
 
         const req = context.switchToHttp().getRequest();
         
-        await this.permissionService.checkPermission(req.user.id, maQuyen, req.params.boPhanId);
+        await this.permissionService.kiemTraQuyenTrongBoPhan(req.user.id, maQuyen, req.params.boPhanId);
         return true;
     }
 }

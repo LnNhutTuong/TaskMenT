@@ -9,7 +9,7 @@ export class AdminGuard implements CanActivate {
     async canActivate(context: ExecutionContext): Promise<boolean> {
 
         const user: AuthUser = context.switchToHttp().getRequest().user;
-        const isAdmin = await this.permissionService.checkAdmin(user.id);
+        const isAdmin = await this.permissionService.laAdmin(user.id);
         if(!isAdmin){
             throw new ForbiddenException('Bạn không có đủ thẩm quyền để thực hiện hành động này!');
         }

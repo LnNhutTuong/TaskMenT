@@ -10,15 +10,15 @@ export class QuyenHanService {
   ){}
 
   async findAll() {
-    const dsQuyenHang = await this.prisma.quyenHan.findMany({
+    const dsQuyenHan = await this.prisma.quyenHan.findMany({
       orderBy:{
         ma :'asc'
       }
     });
 
-    const count = await this.prisma.quyenHan.count()
+    const count = dsQuyenHan.length;
 
-    return {count, dsQuyenHang };
+    return {count, dsQuyenHan };
   }
 
 }
