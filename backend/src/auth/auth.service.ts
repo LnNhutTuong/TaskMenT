@@ -111,7 +111,7 @@ export class AuthService {
       throw new UnauthorizedException('Không tìm thấy người dùng');
     }
 
-    const isAdmin = await this.permissionService.checkAdmin(nguoiDung.id);
+    const isAdmin = await this.permissionService.laAdmin(nguoiDung.id);
 
     const thanhVienBoPhan = await this.prisma.thanhVienBoPhan.findMany({
       where:{
