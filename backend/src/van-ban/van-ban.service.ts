@@ -277,7 +277,7 @@ export class VanBanService {
         throw new NotFoundException("Không tìm thấy loại văn bản này");
       }
     }
-
+    
     let anLuc: Date | null | undefined;
 
     if (dto.trangThai === TrangThaiVanBan.DA_AN) {
@@ -285,7 +285,6 @@ export class VanBanService {
     } else {
       anLuc = vanBan.trangThai === TrangThaiVanBan.DA_AN ? null : undefined;
     }
-
 
     return this.prisma.vanBan.update({
       where:{
