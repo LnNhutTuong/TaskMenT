@@ -7,6 +7,7 @@ import { PermissionModule } from '../permission/permission.module.js';
 @Module({
   controllers: [LoaiVanBanController],
   providers: [LoaiVanBanService],
-  imports: [PrismaModule, PermissionModule]
+  imports: [PrismaModule, PermissionModule],
+  exports: [LoaiVanBanService]
 })
 export class LoaiVanBanModule {}

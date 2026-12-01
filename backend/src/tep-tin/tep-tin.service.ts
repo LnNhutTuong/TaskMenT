@@ -114,6 +114,9 @@ export class TepTinService {
   }
 
   async donTepMoCoi(){
+
+    // Điều kiện: mồ côi hơn 24 tiếng
+
     const dsTepMoCoi = await this.prisma.tepTin.findMany({
       where:{
         vanBan: {

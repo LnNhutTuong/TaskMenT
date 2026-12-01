@@ -3575,6 +3575,7 @@ export const VanBanScalarFieldEnum = {
   tepTinId: 'tepTinId',
   trangThai: 'trangThai',
   nguoiTaiLenId: 'nguoiTaiLenId',
+  anLuc: 'anLuc',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

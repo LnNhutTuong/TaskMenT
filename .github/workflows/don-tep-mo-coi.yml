@@ -1,4 +1,4 @@
-name: Dọn tệp tin mồ côi
+name: Dọn rác
 
 on:
   schedule:
@@ -15,4 +15,11 @@ jobs:
           curl -X POST "${{ secrets.API_URL }}/tep-tin/don-mo-coi" \
           -H "x-internal-key: ${{ secrets.INTERNAL_API_KEY }}" -f \
           --max-time 120 \
-          --retry 2 \
+          --retry 2
+
+      - name: Dọn văn bản rác
+        run: |
+          curl -X POST "${{ secrets.API_URL }}/van-ban/don-an" \
+          -H "x-internal-key: ${{ secrets.INTERNAL_API_KEY }}" -f \
+          --max-time 120 \
+          --retry 2
