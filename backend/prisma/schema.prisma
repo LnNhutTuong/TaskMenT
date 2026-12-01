@@ -343,6 +343,7 @@ model VanBan {
   tepTinId       String
   trangThai      TrangThaiVanBan @default(CON_HIEU_LUC)
   nguoiTaiLenId  String
+  anLuc          DateTime?
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
 

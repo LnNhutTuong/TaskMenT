@@ -18,6 +18,7 @@ import { NhapExcelModule } from './nhap-excel/nhap-excel.module.js';
 import { StorageModule } from './storage/storage.module.js';
 import { TepTinModule } from './tep-tin/tep-tin.module.js';
 import { LoaiVanBanModule } from './loai-van-ban/loai-van-ban.module.js';
+import { VanBanModule } from './van-ban/van-ban.module.js';
 
 @Module({
   imports: [
@@ -34,7 +35,7 @@ import { LoaiVanBanModule } from './loai-van-ban/loai-van-ban.module.js';
     NguoiDungModule, 
     ExcelModule, 
     NhapExcelModule, 
-    StorageModule, TepTinModule, LoaiVanBanModule,
+    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule,
   ],
 
   controllers: [AppController],

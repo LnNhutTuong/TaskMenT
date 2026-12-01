@@ -35,6 +35,7 @@ export type VanBanMinAggregateOutputType = {
   tepTinId: string | null
   trangThai: $Enums.TrangThaiVanBan | null
   nguoiTaiLenId: string | null
+  anLuc: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +51,7 @@ export type VanBanMaxAggregateOutputType = {
   tepTinId: string | null
   trangThai: $Enums.TrangThaiVanBan | null
   nguoiTaiLenId: string | null
+  anLuc: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,6 +67,7 @@ export type VanBanCountAggregateOutputType = {
   tepTinId: number
   trangThai: number
   nguoiTaiLenId: number
+  anLuc: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -82,6 +85,7 @@ export type VanBanMinAggregateInputType = {
   tepTinId?: true
   trangThai?: true
   nguoiTaiLenId?: true
+  anLuc?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -97,6 +101,7 @@ export type VanBanMaxAggregateInputType = {
   tepTinId?: true
   trangThai?: true
   nguoiTaiLenId?: true
+  anLuc?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -112,6 +117,7 @@ export type VanBanCountAggregateInputType = {
   tepTinId?: true
   trangThai?: true
   nguoiTaiLenId?: true
+  anLuc?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -200,6 +206,7 @@ export type VanBanGroupByOutputType = {
   tepTinId: string
   trangThai: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc: Date | null
   createdAt: Date
   updatedAt: Date
   _count: VanBanCountAggregateOutputType | null
@@ -236,6 +243,7 @@ export type VanBanWhereInput = {
   tepTinId?: Prisma.StringFilter<"VanBan"> | string
   trangThai?: Prisma.EnumTrangThaiVanBanFilter<"VanBan"> | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFilter<"VanBan"> | string
+  anLuc?: Prisma.DateTimeNullableFilter<"VanBan"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"VanBan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"VanBan"> | Date | string
   loaiVanBan?: Prisma.XOR<Prisma.LoaiVanBanScalarRelationFilter, Prisma.LoaiVanBanWhereInput>
@@ -257,6 +265,7 @@ export type VanBanOrderByWithRelationInput = {
   tepTinId?: Prisma.SortOrder
   trangThai?: Prisma.SortOrder
   nguoiTaiLenId?: Prisma.SortOrder
+  anLuc?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   loaiVanBan?: Prisma.LoaiVanBanOrderByWithRelationInput
@@ -281,6 +290,7 @@ export type VanBanWhereUniqueInput = Prisma.AtLeast<{
   tepTinId?: Prisma.StringFilter<"VanBan"> | string
   trangThai?: Prisma.EnumTrangThaiVanBanFilter<"VanBan"> | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFilter<"VanBan"> | string
+  anLuc?: Prisma.DateTimeNullableFilter<"VanBan"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"VanBan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"VanBan"> | Date | string
   loaiVanBan?: Prisma.XOR<Prisma.LoaiVanBanScalarRelationFilter, Prisma.LoaiVanBanWhereInput>
@@ -302,6 +312,7 @@ export type VanBanOrderByWithAggregationInput = {
   tepTinId?: Prisma.SortOrder
   trangThai?: Prisma.SortOrder
   nguoiTaiLenId?: Prisma.SortOrder
+  anLuc?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.VanBanCountOrderByAggregateInput
@@ -323,6 +334,7 @@ export type VanBanScalarWhereWithAggregatesInput = {
   tepTinId?: Prisma.StringWithAggregatesFilter<"VanBan"> | string
   trangThai?: Prisma.EnumTrangThaiVanBanWithAggregatesFilter<"VanBan"> | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringWithAggregatesFilter<"VanBan"> | string
+  anLuc?: Prisma.DateTimeNullableWithAggregatesFilter<"VanBan"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"VanBan"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"VanBan"> | Date | string
 }
@@ -334,6 +346,7 @@ export type VanBanCreateInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   loaiVanBan: Prisma.LoaiVanBanCreateNestedOneWithoutVanBanInput
@@ -355,6 +368,7 @@ export type VanBanUncheckedCreateInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedCreateNestedManyWithoutVanBanInput
@@ -368,6 +382,7 @@ export type VanBanUpdateInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   loaiVanBan?: Prisma.LoaiVanBanUpdateOneRequiredWithoutVanBanNestedInput
@@ -389,6 +404,7 @@ export type VanBanUncheckedUpdateInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedUpdateManyWithoutVanBanNestedInput
@@ -406,6 +422,7 @@ export type VanBanCreateManyInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -417,6 +434,7 @@ export type VanBanUpdateManyMutationInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -432,6 +450,7 @@ export type VanBanUncheckedUpdateManyInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -457,6 +476,7 @@ export type VanBanCountOrderByAggregateInput = {
   tepTinId?: Prisma.SortOrder
   trangThai?: Prisma.SortOrder
   nguoiTaiLenId?: Prisma.SortOrder
+  anLuc?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -472,6 +492,7 @@ export type VanBanMaxOrderByAggregateInput = {
   tepTinId?: Prisma.SortOrder
   trangThai?: Prisma.SortOrder
   nguoiTaiLenId?: Prisma.SortOrder
+  anLuc?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -487,6 +508,7 @@ export type VanBanMinOrderByAggregateInput = {
   tepTinId?: Prisma.SortOrder
   trangThai?: Prisma.SortOrder
   nguoiTaiLenId?: Prisma.SortOrder
+  anLuc?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -703,6 +725,7 @@ export type VanBanCreateWithoutNguoiTaiLenInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   loaiVanBan: Prisma.LoaiVanBanCreateNestedOneWithoutVanBanInput
@@ -722,6 +745,7 @@ export type VanBanUncheckedCreateWithoutNguoiTaiLenInput = {
   boPhanQuanLyId?: string | null
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedCreateNestedManyWithoutVanBanInput
@@ -768,6 +792,7 @@ export type VanBanScalarWhereInput = {
   tepTinId?: Prisma.StringFilter<"VanBan"> | string
   trangThai?: Prisma.EnumTrangThaiVanBanFilter<"VanBan"> | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFilter<"VanBan"> | string
+  anLuc?: Prisma.DateTimeNullableFilter<"VanBan"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"VanBan"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"VanBan"> | Date | string
 }
@@ -779,6 +804,7 @@ export type VanBanCreateWithoutBoPhanQuanLyInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   loaiVanBan: Prisma.LoaiVanBanCreateNestedOneWithoutVanBanInput
@@ -798,6 +824,7 @@ export type VanBanUncheckedCreateWithoutBoPhanQuanLyInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedCreateNestedManyWithoutVanBanInput
@@ -837,6 +864,7 @@ export type VanBanCreateWithoutTepTinInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   loaiVanBan: Prisma.LoaiVanBanCreateNestedOneWithoutVanBanInput
@@ -856,6 +884,7 @@ export type VanBanUncheckedCreateWithoutTepTinInput = {
   boPhanQuanLyId?: string | null
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedCreateNestedManyWithoutVanBanInput
@@ -895,6 +924,7 @@ export type VanBanCreateWithoutLoaiVanBanInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   boPhanQuanLy?: Prisma.BoPhanCreateNestedOneWithoutVanBanQuanLyInput
@@ -914,6 +944,7 @@ export type VanBanUncheckedCreateWithoutLoaiVanBanInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedCreateNestedManyWithoutVanBanInput
@@ -953,6 +984,7 @@ export type VanBanCreateWithoutNhiemVuInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   loaiVanBan: Prisma.LoaiVanBanCreateNestedOneWithoutVanBanInput
@@ -973,6 +1005,7 @@ export type VanBanUncheckedCreateWithoutNhiemVuInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   deTai?: Prisma.VanBanDeTaiUncheckedCreateNestedManyWithoutVanBanInput
@@ -1001,6 +1034,7 @@ export type VanBanUpdateWithoutNhiemVuInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   loaiVanBan?: Prisma.LoaiVanBanUpdateOneRequiredWithoutVanBanNestedInput
@@ -1021,6 +1055,7 @@ export type VanBanUncheckedUpdateWithoutNhiemVuInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deTai?: Prisma.VanBanDeTaiUncheckedUpdateManyWithoutVanBanNestedInput
@@ -1033,6 +1068,7 @@ export type VanBanCreateWithoutDeTaiInput = {
   coQuanBanHanh?: string | null
   ngayBanHanh?: Date | string | null
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   loaiVanBan: Prisma.LoaiVanBanCreateNestedOneWithoutVanBanInput
@@ -1053,6 +1089,7 @@ export type VanBanUncheckedCreateWithoutDeTaiInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedCreateNestedManyWithoutVanBanInput
@@ -1081,6 +1118,7 @@ export type VanBanUpdateWithoutDeTaiInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   loaiVanBan?: Prisma.LoaiVanBanUpdateOneRequiredWithoutVanBanNestedInput
@@ -1101,6 +1139,7 @@ export type VanBanUncheckedUpdateWithoutDeTaiInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedUpdateManyWithoutVanBanNestedInput
@@ -1116,6 +1155,7 @@ export type VanBanCreateManyNguoiTaiLenInput = {
   boPhanQuanLyId?: string | null
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1127,6 +1167,7 @@ export type VanBanUpdateWithoutNguoiTaiLenInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   loaiVanBan?: Prisma.LoaiVanBanUpdateOneRequiredWithoutVanBanNestedInput
@@ -1146,6 +1187,7 @@ export type VanBanUncheckedUpdateWithoutNguoiTaiLenInput = {
   boPhanQuanLyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedUpdateManyWithoutVanBanNestedInput
@@ -1162,6 +1204,7 @@ export type VanBanUncheckedUpdateManyWithoutNguoiTaiLenInput = {
   boPhanQuanLyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1176,6 +1219,7 @@ export type VanBanCreateManyBoPhanQuanLyInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1187,6 +1231,7 @@ export type VanBanUpdateWithoutBoPhanQuanLyInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   loaiVanBan?: Prisma.LoaiVanBanUpdateOneRequiredWithoutVanBanNestedInput
@@ -1206,6 +1251,7 @@ export type VanBanUncheckedUpdateWithoutBoPhanQuanLyInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedUpdateManyWithoutVanBanNestedInput
@@ -1222,6 +1268,7 @@ export type VanBanUncheckedUpdateManyWithoutBoPhanQuanLyInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1236,6 +1283,7 @@ export type VanBanCreateManyTepTinInput = {
   boPhanQuanLyId?: string | null
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1247,6 +1295,7 @@ export type VanBanUpdateWithoutTepTinInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   loaiVanBan?: Prisma.LoaiVanBanUpdateOneRequiredWithoutVanBanNestedInput
@@ -1266,6 +1315,7 @@ export type VanBanUncheckedUpdateWithoutTepTinInput = {
   boPhanQuanLyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedUpdateManyWithoutVanBanNestedInput
@@ -1282,6 +1332,7 @@ export type VanBanUncheckedUpdateManyWithoutTepTinInput = {
   boPhanQuanLyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1296,6 +1347,7 @@ export type VanBanCreateManyLoaiVanBanInput = {
   tepTinId: string
   trangThai?: $Enums.TrangThaiVanBan
   nguoiTaiLenId: string
+  anLuc?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1307,6 +1359,7 @@ export type VanBanUpdateWithoutLoaiVanBanInput = {
   coQuanBanHanh?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   ngayBanHanh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   boPhanQuanLy?: Prisma.BoPhanUpdateOneWithoutVanBanQuanLyNestedInput
@@ -1326,6 +1379,7 @@ export type VanBanUncheckedUpdateWithoutLoaiVanBanInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   nhiemVu?: Prisma.VanBanNhiemVuUncheckedUpdateManyWithoutVanBanNestedInput
@@ -1342,6 +1396,7 @@ export type VanBanUncheckedUpdateManyWithoutLoaiVanBanInput = {
   tepTinId?: Prisma.StringFieldUpdateOperationsInput | string
   trangThai?: Prisma.EnumTrangThaiVanBanFieldUpdateOperationsInput | $Enums.TrangThaiVanBan
   nguoiTaiLenId?: Prisma.StringFieldUpdateOperationsInput | string
+  anLuc?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1397,6 +1452,7 @@ export type VanBanSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   tepTinId?: boolean
   trangThai?: boolean
   nguoiTaiLenId?: boolean
+  anLuc?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   loaiVanBan?: boolean | Prisma.LoaiVanBanDefaultArgs<ExtArgs>
@@ -1419,6 +1475,7 @@ export type VanBanSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   tepTinId?: boolean
   trangThai?: boolean
   nguoiTaiLenId?: boolean
+  anLuc?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   loaiVanBan?: boolean | Prisma.LoaiVanBanDefaultArgs<ExtArgs>
@@ -1438,6 +1495,7 @@ export type VanBanSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   tepTinId?: boolean
   trangThai?: boolean
   nguoiTaiLenId?: boolean
+  anLuc?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   loaiVanBan?: boolean | Prisma.LoaiVanBanDefaultArgs<ExtArgs>
@@ -1457,11 +1515,12 @@ export type VanBanSelectScalar = {
   tepTinId?: boolean
   trangThai?: boolean
   nguoiTaiLenId?: boolean
+  anLuc?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type VanBanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "soHieu" | "trichYeu" | "loaiVanBanId" | "coQuanBanHanh" | "ngayBanHanh" | "boPhanQuanLyId" | "tepTinId" | "trangThai" | "nguoiTaiLenId" | "createdAt" | "updatedAt", ExtArgs["result"]["vanBan"]>
+export type VanBanOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "soHieu" | "trichYeu" | "loaiVanBanId" | "coQuanBanHanh" | "ngayBanHanh" | "boPhanQuanLyId" | "tepTinId" | "trangThai" | "nguoiTaiLenId" | "anLuc" | "createdAt" | "updatedAt", ExtArgs["result"]["vanBan"]>
 export type VanBanInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   loaiVanBan?: boolean | Prisma.LoaiVanBanDefaultArgs<ExtArgs>
   boPhanQuanLy?: boolean | Prisma.VanBan$boPhanQuanLyArgs<ExtArgs>
@@ -1505,6 +1564,7 @@ export type $VanBanPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     tepTinId: string
     trangThai: $Enums.TrangThaiVanBan
     nguoiTaiLenId: string
+    anLuc: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["vanBan"]>
@@ -1946,6 +2006,7 @@ export interface VanBanFieldRefs {
   readonly tepTinId: Prisma.FieldRef<"VanBan", 'String'>
   readonly trangThai: Prisma.FieldRef<"VanBan", 'TrangThaiVanBan'>
   readonly nguoiTaiLenId: Prisma.FieldRef<"VanBan", 'String'>
+  readonly anLuc: Prisma.FieldRef<"VanBan", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"VanBan", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"VanBan", 'DateTime'>
 }

@@ -53,6 +53,7 @@ jobs:
       STORAGE_KEY_ID: ci-key-id
       STORAGE_APP_KEY: ci-app-key
       STORAGE_MAX_BYTES: 1048576
+      SO_NGAY_VAN_BAN_DUOC_AN: 7
 
     defaults:
       run:

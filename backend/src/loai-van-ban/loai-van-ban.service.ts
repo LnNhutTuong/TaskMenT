@@ -21,7 +21,7 @@ export class LoaiVanBanService {
     )
     
     try{
-        return this.prismaService.loaiVanBan.create({
+        return await this.prismaService.loaiVanBan.create({
           data:{
             ma: ma,
             ten: createLoaiVanBanDto.ten,
@@ -36,6 +36,7 @@ export class LoaiVanBanService {
           throw new ConflictException('Mã này đã tồn tại');
         }
       }
+      throw e;
     }
     
   }
