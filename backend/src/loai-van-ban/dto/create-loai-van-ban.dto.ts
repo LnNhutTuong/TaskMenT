@@ -4,7 +4,9 @@ export class CreateLoaiVanBanDto {
 
     @IsString()
     @IsNotEmpty()
-    // @Matches(/^[A-Z0-9_]+$/)
+    @Matches(/^[A-Z0-9_]+$/, {
+        message: 'Mã phải là chuỗi chữ hoa, số và dấu gạch dưới'
+    })
     ma: string;
 
     @IsString()
@@ -13,9 +15,9 @@ export class CreateLoaiVanBanDto {
 
     @IsOptional()
     @IsString()
-    moTa: string;
+    moTa?: string;
 
     @IsOptional()
     @IsInt()
-    thuTu: number;
+    thuTu?: number;
 }

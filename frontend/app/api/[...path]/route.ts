@@ -9,18 +9,19 @@ async function handleRequest(request: NextRequest) {
   // Lấy query params, ví dụ ?page=1
   const params = request.nextUrl.searchParams;
 
-  // Lấy body nếu request có gửi dữ liệu
-  const body =
+  // Đọc body dưới dạng bytes để không làm hỏng tệp nhị phân.
+  const buf =
     request.method === "GET" || request.method === "HEAD"
-      ? undefined
-      : await request.text();
+      ? Buffer.alloc(0)
+      : Buffer.from(await request.arrayBuffer());
 
   try {
     const response = await serverApi.request({
       method: request.method,
       url: path,
       params,
-      data: body || undefined,
+      data: buf.length ? buf : undefined,
+      timeout: 60000,
       headers: {
         "Content-Type":
           request.headers.get("content-type") || "application/json",

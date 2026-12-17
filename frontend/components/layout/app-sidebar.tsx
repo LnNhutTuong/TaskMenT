@@ -1,49 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSkeleton,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 import { DANH_SACH_MENU } from "@/constants/menu";
-import { useAuth } from "@/hooks/use-auth";
+import type { MucMenuCon } from "@/constants/menu";
 import { usePermission } from "@/hooks/use-permission";
 
 export function AppSidebar() {
 
   const pathname = usePathname();
-  const { user, logout, isLoggingOut } = useAuth();
-  const {coQuyen ,isLoading, laAdmin} = usePermission();
+  const { coQuyen, isLoading, laAdmin } = usePermission();
+  const [mucMo, setMucMo] = useState<Record<string, boolean>>({});
 
   // Mục đang đứng: đúng đường dẫn, hoặc là trang con (ví dụ /bo-phan/abc thuộc mục /bo-phan)
   const dangDung = (duongDan: string) =>
     pathname === duongDan || pathname.startsWith(`${duongDan}/`);
 
-  // Lọc menu theo quyền
-  const menuLoc = DANH_SACH_MENU.filter((muc) => {
-    // Chỉ ADMIN
-    if (muc.chiAdmin){
-      return laAdmin;
-    } 
-
-    // Có quyền tương ứng
-    if (muc.quyen){
-      return coQuyen(muc.quyen);
-    } 
-
-    // Không yêu cầu quyền
+  const coTheHien = (muc: Pick<MucMenuCon, "quyen" | "chiAdmin">) => {
+    if (muc.chiAdmin) return laAdmin;
+    if (muc.quyen) return coQuyen(muc.quyen);
     return true;
-  });
+  };
+
+  // Lọc menu và menu con theo quyền
+  const menuLoc = DANH_SACH_MENU.filter(coTheHien).map((muc) => ({
+    ...muc,
+    con: muc.con?.filter(coTheHien),
+  }));
 
   return (
       <Sidebar collapsible="icon">
@@ -55,7 +55,7 @@ export function AppSidebar() {
             </div>
             <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
               <p className="truncate text-md font-bold text-slate-900">
-                TaskMenT
+                Quản lý công việc
               </p>
               <p className="truncate text-[12px] text-slate-500">
                 Trường Đại học An Giang
@@ -74,19 +74,74 @@ export function AppSidebar() {
               ) : ( 
                 menuLoc.map((muc) => {
                   const Icon = muc.icon;
+                  const mucCon = muc.con ?? [];
+                  const coCon = mucCon.length > 0;
+                  const conDangDung = mucCon.some((c) => dangDung(c.duongDan));
+                  const dangMo =
+                    mucMo[muc.duongDan] ??
+                    (conDangDung || dangDung(muc.duongDan));
 
                   return (
                     <SidebarMenuItem key={muc.duongDan}>
                       <SidebarMenuButton
                         asChild
-                        isActive={dangDung(muc.duongDan)}
+                        isActive={dangDung(muc.duongDan) && !conDangDung}
                         tooltip={muc.ten}
+                        className={coCon ? "pr-7" : undefined}
                       >
                         <Link href={muc.duongDan}>
                           <Icon />
                           <span>{muc.ten}</span>
                         </Link>
                       </SidebarMenuButton>
+
+                      {coCon && (
+                        <>
+                          <SidebarMenuAction
+                            aria-label={
+                              dangMo
+                                ? `Thu gọn ${muc.ten}`
+                                : `Mở rộng ${muc.ten}`
+                            }
+                            aria-expanded={dangMo}
+                            onClick={() =>
+                              setMucMo((prev) => ({
+                                ...prev,
+                                [muc.duongDan]: !dangMo,
+                              }))
+                            }
+                            className="cursor-pointer"
+                          >
+                            <ChevronRight
+                              className={`transition-transform duration-200 ${
+                                dangMo ? "rotate-90" : ""
+                              }`}
+                            />
+                          </SidebarMenuAction>
+
+                          {dangMo && (
+                            <SidebarMenuSub>
+                              {mucCon.map((con) => {
+                                const ConIcon = con.icon;
+
+                                return (
+                                  <SidebarMenuSubItem key={con.duongDan}>
+                                    <SidebarMenuSubButton
+                                      asChild
+                                      isActive={dangDung(con.duongDan)}
+                                    >
+                                      <Link href={con.duongDan}>
+                                        <ConIcon />
+                                        <span>{con.ten}</span>
+                                      </Link>
+                                    </SidebarMenuSubButton>
+                                  </SidebarMenuSubItem>
+                                );
+                              })}
+                            </SidebarMenuSub>
+                          )}
+                        </>
+                      )}
                     </SidebarMenuItem>
                   );
                 }) 
@@ -95,33 +150,6 @@ export function AppSidebar() {
           </SidebarGroup>
         </SidebarContent>
 
-        {/* Người dùng và đăng xuất */}
-        <SidebarFooter>
-          <div className="px-2 py-1 group-data-[collapsible=icon]:hidden">
-            <p className="truncate text-sm font-medium text-slate-900">
-              {user?.ten}
-            </p>
-            <p className="truncate text-xs text-slate-500">
-              {user?.email}
-            </p>
-          </div>
-
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Đăng xuất"
-                disabled={isLoggingOut}
-                onClick={() => logout()}
-                className="cursor-pointer"
-              >
-                <LogOut />
-                <span>
-                  {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
-                </span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
       </Sidebar>
   );
 }

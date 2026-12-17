@@ -126,5 +126,24 @@
   }
   html {
     font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    scrollbar-width: thin;
+    scrollbar-color: var(--muted-foreground) transparent;
+  }
+  html::-webkit-scrollbar {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+  html::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  html::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    background: var(--border);
+    background-clip: content-box;
+  }
+  html::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+    background-clip: content-box;
   }
 }

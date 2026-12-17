@@ -46,7 +46,7 @@ export class LoaiVanBanService {
     return this.prismaService.loaiVanBan.findMany({
       where:
         baoGomKhongDung ? {} : {dangDung: true},
-        orderBy: [{ thuTu: 'asc' }, { ma: 'asc' }]
+        orderBy: [{ thuTu: 'asc' }, { ma: 'asc' }],
     })
   }
 

@@ -1,4 +1,5 @@
 import { AppSidebar } from "@/components/layout/app-sidebar";
+import { DashboardHeader } from "@/components/layout/dashboard-header";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
 
 export default function ClientLayout({
@@ -10,6 +11,7 @@ export default function ClientLayout({
         <SidebarProvider>
             <AppSidebar />
             <SidebarInset>
+                <DashboardHeader />
                 {children}
             </SidebarInset>
         </SidebarProvider>
