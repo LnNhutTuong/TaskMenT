@@ -50,6 +50,8 @@ export default function DialogLoaiVanBan({ open, onOpenChange, loaiVanBan, cacMa
             thuTu: 0,
         },
     });
+    const maField = form.register("ma");
+    const tenField = form.register("ten");
     const { reset } = form;
     const tao = useTaoLoaiVb();
     const sua = useSuaLoaiVb(loaiVanBan?.id ?? null);
@@ -135,7 +137,11 @@ export default function DialogLoaiVanBan({ open, onOpenChange, loaiVanBan, cacMa
                             <Input
                                 id="ma"
                                 className="border-input bg-background text-foreground"
-                                {...form.register("ma", { onChange: (event) => { daSuaMaTay.current = event.target.value !== ""; } })}
+                                {...maField}
+                                onChange={(event) => {
+                                    maField.onChange(event);
+                                    daSuaMaTay.current = event.target.value !== "";
+                                }}
                                 readOnly={isEdit}
                             />
                             <FieldError errors={[form.formState.errors.ma]} />
@@ -146,12 +152,12 @@ export default function DialogLoaiVanBan({ open, onOpenChange, loaiVanBan, cacMa
                             <Input
                                 id="ten"
                                 className="border-input bg-background text-foreground"
-                                {...form.register("ten", {
-                                    onChange: (event) => {
-                                        capNhatMaGoiY(event.target.value);
-                                        vietHoaChuCaiDau(event);
-                                    },
-                                })}
+                                {...tenField}
+                                onChange={(event) => {
+                                    tenField.onChange(event);
+                                    capNhatMaGoiY(event.target.value);
+                                    vietHoaChuCaiDau(event);
+                                }}
                             />
                             <FieldError errors={[form.formState.errors.ten]} />
                         </Field>
