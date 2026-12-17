@@ -1,4 +1,4 @@
-import { Building2, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { BookOpen, Building2, LayoutDashboard, ShieldCheck, Users, BookBookmark, BookMarked } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { QUYEN } from "@/constants/quyen";
 import type { MaQuyen } from "@/constants/quyen";
@@ -11,12 +11,21 @@ import type { MaQuyen } from "@/constants/quyen";
 // Chỉ thêm mục khi trang tương ứng đã có, để bấm vào không bị 404.
 // ==============================================================================
 
+export type MucMenuCon = {
+  ten: string;
+  duongDan: string;
+  icon: LucideIcon;
+  quyen?: MaQuyen;
+  chiAdmin?: boolean;
+};
+
 export type MucMenu = {
   ten: string;
   duongDan: string;
   icon: LucideIcon;
   quyen?: MaQuyen;
   chiAdmin?: boolean;
+  con?: MucMenuCon[];
 };
 
 export const DANH_SACH_MENU: MucMenu[] = [
@@ -25,6 +34,12 @@ export const DANH_SACH_MENU: MucMenu[] = [
     duongDan: "/trang-chu",
     icon: LayoutDashboard,
   },
+   {
+    ten: "Người dùng",
+    duongDan: "/nguoi-dung",
+    icon: Users,
+    quyen: QUYEN.NGUOI_DUNG_XEM,
+  },
   {
     ten: "Bộ phận",
     duongDan: "/bo-phan",
@@ -32,10 +47,18 @@ export const DANH_SACH_MENU: MucMenu[] = [
     quyen: QUYEN.BO_PHAN_XEM,
   },
   {
-    ten: "Người dùng",
-    duongDan: "/nguoi-dung",
-    icon: Users,
-    quyen: QUYEN.NGUOI_DUNG_XEM,
+    ten: "Văn bản",
+    duongDan: "/van-ban",
+    icon: BookOpen,
+    // quyen: QUYEN.VAN_BAN_XEM,
+    con: [
+      {
+        ten: "Loại văn bản",
+        duongDan: "/van-ban/loai-van-ban",
+        icon: BookMarked,
+        quyen: QUYEN.LOAI_VAN_BAN_QUAN_LY,
+      },
+    ],
   },
   {
     ten: "Vai trò và quyền",

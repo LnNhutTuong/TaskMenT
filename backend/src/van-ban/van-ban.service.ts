@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { CreateVanBanDto } from './dto/create-van-ban.dto.js';
 import { UpdateVanBanDto } from './dto/update-van-ban.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -72,6 +72,10 @@ export class VanBanService {
       throw new NotFoundException("Không tìm thấy tệp tin này");
     }
 
+    if(tepTin.mimeType !== "application/pdf" ){
+      throw new BadRequestException(`Định dạng tệp không hợp lệ ${tepTin.mimeType}, chỉ hỗ trợ PDF`);
+    }
+
     const loaiVanBan = await this.prisma.loaiVanBan.findUnique({
       where:{
         id: dto.loaiVanBanId,
@@ -126,20 +130,21 @@ export class VanBanService {
       }
     }
 
+    const laAdmin = await this.permissionService.laAdmin(userId);
+    const dsBoPhanCapNhat = laAdmin
+      ? undefined
+      : await this.permissionService.layBoPhanCoQuyen(userId, QUYEN.VAN_BAN_CAP_NHAT);
+
     let gioiHan: string[] | undefined;
 
-    if(trangThai === TrangThaiVanBan.DA_AN){
-      const laAdmin = await this.permissionService.laAdmin(userId);
-      if(!laAdmin){
-        const ds = await this.permissionService.layBoPhanCoQuyen(userId, QUYEN.VAN_BAN_CAP_NHAT)
-        if(ds.length === 0){
-          throw new ForbiddenException("Không có quyền xem văn bản này")
-        }
-        if(boPhanQuanLyId){
-          gioiHan = ds.filter(id => id === boPhanQuanLyId)
-        }else{
-          gioiHan= ds;
-        }
+    if(trangThai === TrangThaiVanBan.DA_AN && dsBoPhanCapNhat){
+      if(dsBoPhanCapNhat.length === 0){
+        throw new ForbiddenException("Không có quyền xem văn bản này")
+      }
+      if(boPhanQuanLyId){
+        gioiHan = dsBoPhanCapNhat.filter(id => id === boPhanQuanLyId)
+      }else{
+        gioiHan = dsBoPhanCapNhat;
       }
     }
 
@@ -149,12 +154,12 @@ export class VanBanService {
             { soHieu: { contains: tuKhoa, mode: 'insensitive' } },
             { trichYeu: { contains: tuKhoa, mode: 'insensitive' } },
           ] : undefined,
-          loaiVanBanId: loaiVanBanId ??  {},
+          loaiVanBanId: loaiVanBanId,
           boPhanQuanLyId: gioiHan ? { in: gioiHan } : boPhanQuanLyId,
           ngayBanHanh: ngayBanHanh,
     }
     
-    const[dsVanBan, total] = await Promise.all([ 
+    const[dsVanBan, total, countHieuLuc, countHetHieuLuc, countAn] = await Promise.all([ 
       this.prisma.vanBan.findMany({
         skip: page && limit ? (page - 1) * limit : 0,
         take: page && limit ? limit : undefined,
@@ -166,15 +171,53 @@ export class VanBanService {
           } 
         }, { 
           id: 'desc' 
-        }]
+        }],
+        include: { 
+          loaiVanBan: { 
+            select: { 
+              id: true, 
+              ten: true 
+            } 
+          }, 
+          boPhanQuanLy: { 
+            select: { 
+              id: true, 
+              ten: true 
+            } 
+          } 
+        }
       }),
       this.prisma.vanBan.count({
         where,
-      })
+      }),
+      this.prisma.vanBan.count({
+        where:{
+          trangThai: TrangThaiVanBan.CON_HIEU_LUC
+        }
+      }),
+      this.prisma.vanBan.count({
+        where:{
+          trangThai: TrangThaiVanBan.HET_HIEU_LUC
+        }
+      }),
+      laAdmin
+        ? this.prisma.vanBan.count({
+            where: {
+              trangThai: TrangThaiVanBan.DA_AN
+            }
+          })
+        : dsBoPhanCapNhat && dsBoPhanCapNhat.length > 0
+          ? this.prisma.vanBan.count({
+              where: {
+                trangThai: TrangThaiVanBan.DA_AN,
+                boPhanQuanLyId: { in: dsBoPhanCapNhat }
+              }
+            })
+          : Promise.resolve(0)
       ]
     )
 
-    return {total,page, limit, dsVanBan}
+    return {total, countHieuLuc, countHetHieuLuc, countAn, page, limit, dsVanBan}
   }
 
   async layLinkTai(vanBanId: string, userId: string){

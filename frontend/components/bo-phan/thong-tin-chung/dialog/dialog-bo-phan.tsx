@@ -14,12 +14,11 @@ import { Select } from "@/components/ui/select";
 import { goiYMaBoPhan } from "@/utils/bo-phan/goi-y-ma-bo-phan";
 import { ChuanHoaTenBp } from "@/utils/bo-phan/chuan-hoa-ten-bp";
 import { toast } from "sonner";
+import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 type Props = { open: boolean, onOpenChange: (open: boolean) => void, boPhan: boPhanType | null, boPhanChaMacDinh?: string }
 
 // tra ve cai mang cha` ba' nen viet func bien thanh mang
-const lamPhang = (cay: boPhanTreeType[]): boPhanTreeType[] => {
-    return cay.flatMap((nut) => [nut, ...lamPhang(nut.con ?? [])]);
-}
+
 
 export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacDinh }: Props){
 

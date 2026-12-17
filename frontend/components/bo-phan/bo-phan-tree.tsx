@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCayBoPhan, useThieuLanhDao } from "@/hooks/use-bo-phan";
 import { Skeleton } from "@/components/ui/skeleton";
-import {Alert} from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -19,7 +18,7 @@ import {
   THU_TU_NHOM,
   boPhanThieuLanhDaoType
 } from "@/features/bo-phan/type/boPhan.type";
-
+import {Plus} from "lucide-react";
 
 type NhomNode = {
   nhom: NhomDonViType;
@@ -108,11 +107,8 @@ type Props = { boPhanDangChon: string | null; onChon: (id: string) => void; onTh
 
 export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel }: Props) {
 
-
   const [baoGomDungHoatDong, setBaoGomDungHoatDong] = useState(false);
   const [tuKhoa, setTuKhoa] = useState("");
-
-  
 
   const [cacNhanhMo, setCacNhanhMo] = useState<Set<string>>(new Set());
   const daKhoiTaoMoNhanh = useRef(false);
@@ -395,8 +391,8 @@ export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel 
             )}
           </div>
           <DropdownMenu>
-            <DropdownMenuTrigger render={<Button type="button" size="sm" className="shrink-0" />}>
-              + Thêm bộ phận <ChevronDown aria-hidden="true" />
+            <DropdownMenuTrigger render={<Button type="button" variant="create" size="sm" className="shrink-0" />}>
+              <Plus/>Thêm bộ phận <ChevronDown aria-hidden="true" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
               <DropdownMenuItem onClick={onThem} className="flex-col items-start gap-0.5 py-2">

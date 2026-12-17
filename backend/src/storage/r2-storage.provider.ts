@@ -5,7 +5,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable } from "@nestjs/common";
 
 @Injectable()
-export class B2StorageProvider extends StorageProvider{
+export class R2StorageProvider extends StorageProvider{
 
     private client: S3Client;
     private bucketName: string;

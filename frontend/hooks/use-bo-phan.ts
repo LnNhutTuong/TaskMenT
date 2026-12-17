@@ -73,11 +73,14 @@ export const useThemThanhVien = (boPhanId: string | null) => {
       queryClient.invalidateQueries({
         queryKey: ['bo-phan', 'thieu-lanh-dao'], // tai lai bo phan thieu
       })
-      toast.success("Thêm thành viên vào bộ phận thành công");
+      toast.success("Thêm thành viên vào bộ phận thành công",
+        { description: new Date().toLocaleString(), }
+      );
     },
 
     onError: (error) => {
-      toast.error(layThongBaoLoi(error));
+      toast.error(layThongBaoLoi(error),
+    { description: new Date().toLocaleString(), });
     }
 
   })
@@ -100,11 +103,14 @@ export const useSuaThanhVien = (boPhanId: string | null) => {
         queryKey: ['bo-phan', 'thieu-lanh-dao']
       })
 
-      toast.success("Cập nhật thông tin thành công");
+      toast.success("Cập nhật thông tin thành công",
+        { description: new Date().toLocaleString(), }
+      );
     },
 
     onError: (e) => {
-      toast.error(layThongBaoLoi(e));
+      toast.error(layThongBaoLoi(e),
+    { description: new Date().toLocaleString(), });
     }
   })
 }
@@ -132,11 +138,14 @@ export const useCapNhatNgayKetThuc = (boPhanId: string | null) => {
         queryKey: ['bo-phan', boPhanId, 'ung-vien']
       })
 
-      toast.success("Cập nhật ngày kết thúc thành công");
+      toast.success("Cập nhật ngày kết thúc thành công",
+        { description: new Date().toLocaleString(), }
+      );
     },
 
     onError: (e) => {
-      toast.error(layThongBaoLoi(e));
+      toast.error(layThongBaoLoi(e),
+    { description: new Date().toLocaleString(), });
     }
   })
 }
@@ -159,7 +168,8 @@ export const useTaoBoPhan = () => {
     },
 
     onError: (error) => {
-      toast.error(layThongBaoLoi(error));
+      toast.error(layThongBaoLoi(error),
+    { description: new Date().toLocaleString(), });
     }
   })
 }
@@ -182,7 +192,8 @@ export const useSuaBoPhan = (boPhanId: string | null) => {
     },
 
     onError: (error) => {
-      toast.error(layThongBaoLoi(error));
+      toast.error(layThongBaoLoi(error),
+    { description: new Date().toLocaleString(), });
     }
   })
 }
@@ -206,7 +217,8 @@ export const useCapNhatTrangThai = (boPhanId: string | null) => {
     },
 
     onError: (error) => {
-      toast.error(layThongBaoLoi(error));
+      toast.error(layThongBaoLoi(error),
+    { description: new Date().toLocaleString(), });
     }
   })
 }
