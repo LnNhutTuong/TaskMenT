@@ -103,7 +103,7 @@ export class TepTinService {
           mimeType: file.mimetype,
           kichThuoc: file.size,
           khoaLuuTru: keyFile,
-          nhaCungCap: 'B2',
+          nhaCungCap: 'CloundFlare R2',
           nguoiTaiLenId: userId
         }
       })
