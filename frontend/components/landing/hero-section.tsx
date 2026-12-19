@@ -73,7 +73,7 @@ export default function HeroSection() {
             <div className="flex flex-col sm:flex-row gap-3">
               <Button
                 size="lg"
-                className="gap-2 w-full sm:w-auto shadow-md"
+                className="w-full sm:w-auto "
                 onClick={() => handleLogin()}
               >
                 Đăng nhập hệ thống <ArrowRight size={18} />

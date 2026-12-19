@@ -2,8 +2,11 @@
 
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
+import { useRouter } from "next/navigation";
 export default function CTASection() {
+
+  const router = useRouter();
+
   return (
     <section className="py-20 bg-blue-900 relative overflow-hidden">
       {/* Decorative patterns */}
@@ -26,7 +29,7 @@ export default function CTASection() {
         <Button
           size="lg"
           className="bg-white text-blue-900 hover:bg-slate-50 font-semibold px-8 h-12 rounded-md shadow-lg hover:shadow-xl transition-all"
-          onClick={() => alert("Chuyển hướng đến Đăng nhập")}
+          onClick={() => router.push("/auth/login")}
         >
           Đăng nhập hệ thống <ChevronRight size={18} className="ml-1" />
         </Button>
