@@ -38,3 +38,19 @@ export type KetQuaVanBanQueryType = {
   limit: number,
   dsVanBan: VanBanType[]
 }
+
+export type TepTinType = {
+  id: string,
+  tenGoc: string,
+  kichThuoc: number
+}
+
+export type TaoVanBanBody = {
+  tepTinId: string,
+  loaiVanBanId: string,
+  boPhanQuanLyId: string,
+  soHieu?: string,
+  trichYeu: string,
+  coQuanBanHanh?: string, 
+  ngayBanHanh: string
+}

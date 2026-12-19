@@ -15,6 +15,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { useDsLoaiVanBan } from "@/hooks/use-loai-van-ban";
 import { usePermission } from "@/hooks/use-permission";
 import { useDsVanBan } from "@/hooks/use-van-ban";
+import DialogVanBan from "@/components/van-ban/dialog/dialog-van-ban";
 import { X, Plus } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 
@@ -60,10 +61,10 @@ function DongVanBan({
             onKeyDown={xuLyPhimDong}
             aria-label={`Mở văn bản ${vanBan.soHieu ?? vanBan.trichYeu}`}
         >
-            <TableCell className="font-medium">{vanBan.soHieu ?? "—"}</TableCell>
+            <TableCell className="font-medium">{vanBan.soHieu || "—"}</TableCell>
             <TableCell className="min-w-64 max-w-md whitespace-normal">{vanBan.trichYeu}</TableCell>
             <TableCell>{vanBan.loaiVanBan.ten}</TableCell>
-            <TableCell>{vanBan.coQuanBanHanh ?? "—"}</TableCell>
+            <TableCell>{vanBan.coQuanBanHanh || "—"}</TableCell>
             <TableCell>{vanBan.boPhanQuanLy?.ten ?? "—"}</TableCell>
             <TableCell>{dinhDangNgay(vanBan.ngayBanHanh)}</TableCell>
             <TableCell><HienThiTrangThai trangThai={vanBan.trangThai} /></TableCell>
@@ -79,6 +80,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
     const { coQuyen } = usePermission();
     const coQuyenXemVanBanAn = coQuyen(QUYEN.VAN_BAN_CAP_NHAT);
     const [params, setParams] = useState<QueryVanBanType>({ limit: SO_DONG_MOI_TRANG, page: 1 });
+    const [moDialogThem, setMoDialogThem] = useState(false);
     const [tuKhoa, setTuKhoa] = useState("");
     const tuKhoaTre = useDebounce(tuKhoa, 400);
     const paramsTruyVan = { ...params, tuKhoa: tuKhoaTre.trim() || undefined };
@@ -122,7 +124,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                 <Button type="button" variant="outline" onClick={datLaiBoLoc}>Đặt lại bộ lọc</Button>
                 
                 {coQuyen(QUYEN.VAN_BAN_TAI_LEN) &&
-                    <Button type="button" variant="create" onClick={()=>{}}><Plus/>Thêm văn bản</Button>
+                    <Button type="button" variant="create" onClick={() => setMoDialogThem(true)}><Plus/>Thêm văn bản</Button>
                 }
             </div>    
 
@@ -287,6 +289,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                     <Button type="button" variant="outline" size="sm" disabled={trangHienTai >= soTrang || isLoading} onClick={() => setParams((giaTriCu) => ({ ...giaTriCu, page: trangHienTai + 1 }))}>Sau</Button>
                 </div>
             </div>
+            <DialogVanBan open={moDialogThem} onOpenChange={setMoDialogThem} />
         </section>
     );
 };

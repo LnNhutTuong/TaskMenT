@@ -6,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 // }
 
 // 1. Định nghĩa các tiền tố route cần bảo vệ
-const protectedPrefixes = ["/trang-chu"];
+const protectedPrefixes = ["/trang-chu", "/bo-phan", "/nguoi-dung", "/vai-tro", "/van-ban" ];
 
 // 2. Định nghĩa các route đăng nhập/đăng ký
 const authPrefixes = ["/auth/login"];

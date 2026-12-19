@@ -1,11 +1,35 @@
-import { QueryVanBanType } from "@/features/van-ban/type/van-ban.type";
+import { QueryVanBanType, TaoVanBanBody } from "@/features/van-ban/type/van-ban.type";
 import { VanBanApi } from "@/services/van-ban.service";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { layThongBaoLoi } from "@/utils/lay-thong-bao";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export const useDsVanBan = (params: QueryVanBanType) => {
     return useQuery({
         queryKey: ["van-ban", params],
         placeholderData: keepPreviousData,
         queryFn: () => VanBanApi.getDs(params)
+    })
+}
+
+export const useTaiVanBan = () => {
+
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: TaoVanBanBody) => VanBanApi.taoVanBan(body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["van-ban"] });
+            toast.success("Tải văn bản lên thành công",
+                { description: new Date().toLocaleString(), }
+            );
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                { description: new Date().toLocaleString(), });
+        }
+
     })
 }
