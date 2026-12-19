@@ -22,8 +22,11 @@ import {
 import { DANH_SACH_MENU } from "@/constants/menu";
 import type { MucMenuCon } from "@/constants/menu";
 import { usePermission } from "@/hooks/use-permission";
+import { useRouter } from "next/navigation";
 
 export function AppSidebar() {
+
+  const router = useRouter();
 
   const pathname = usePathname();
   const { coQuyen, isLoading, laAdmin } = usePermission();
@@ -49,7 +52,7 @@ export function AppSidebar() {
       <Sidebar collapsible="icon">
         {/* Logo */}
         <SidebarHeader>
-          <div className="flex items-center gap-3 px-2 py-1.5">
+          <div onClick={() => router.push("/")} className="flex items-center gap-3 px-2 py-1.5 cursor-pointer hover:bg-slate-100">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#003B5C] text-sx font-bold tracking-wider text-white">
               AGU
             </div>
