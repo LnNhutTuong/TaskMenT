@@ -1,4 +1,4 @@
-import { KetQuaVanBanQueryType, QueryVanBanType } from "@/features/van-ban/type/van-ban.type";
+import { KetQuaVanBanQueryType, QueryVanBanType, TaoVanBanBody, VanBanType } from "@/features/van-ban/type/van-ban.type";
 import { clientApi } from "@/lib/axios/client";
 
 export const VanBanApi = {
@@ -14,6 +14,13 @@ export const VanBanApi = {
         const { data } = await clientApi.get<{linkTai: string}>(`/van-ban/${vanBanId}/tai-ve`);
 
         return data.linkTai;
+    },
+
+    taoVanBan: async (body: TaoVanBanBody ) => {
+        const {data} = await clientApi.post<VanBanType>('/van-ban', body);
+        return data; 
     }
+
+    
 
 }
