@@ -19,14 +19,18 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { QUYEN } from "@/constants/quyen";
 import {
-  vanBanSchema,
-  type VanBanFormValues,
+  taoVanBanDialogSchema,
+  type VanBanDialogFormValues,
 } from "@/features/van-ban/schema/van-ban.schema";
+import {
+  TrangThaiVanBan,
+  type VanBanType,
+} from "@/features/van-ban/type/van-ban.type";
 import { useCayBoPhan } from "@/hooks/use-bo-phan";
 import { useDsLoaiVanBan } from "@/hooks/use-loai-van-ban";
 import { usePermission } from "@/hooks/use-permission";
 import { useTaiTepTin } from "@/hooks/use-tep-tin";
-import { useTaiVanBan } from "@/hooks/use-van-ban";
+import { useSuaVanBan, useTaiVanBan } from "@/hooks/use-van-ban";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText } from "lucide-react";
@@ -36,13 +40,16 @@ import { useForm } from "react-hook-form";
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  vanBan?: VanBanType | null;
 };
 
 type NoiDungProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  vanBan?: VanBanType | null;
   taiTepTin: ReturnType<typeof useTaiTepTin>;
   taiVanBan: ReturnType<typeof useTaiVanBan>;
+  suaVanBan: ReturnType<typeof useSuaVanBan>;
   dangGui: boolean;
 };
 
@@ -55,10 +62,13 @@ function dinhDangDungLuong(bytes: number): string {
 function NoiDungDialogVanBan({
   open,
   onOpenChange,
+  vanBan,
   taiTepTin,
   taiVanBan,
+  suaVanBan,
   dangGui,
 }: NoiDungProps) {
+  const isEdit = !!vanBan;
   const [tepTinId, setTepTinId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -76,8 +86,10 @@ function NoiDungDialogVanBan({
   } = useCayBoPhan(false);
   const { coQuyenTaiBoPhan, isLoading: dangTaiQuyen } = usePermission();
 
-  const form = useForm<VanBanFormValues>({
-    resolver: zodResolver(vanBanSchema),
+  const schema = useMemo(() => taoVanBanDialogSchema(isEdit), [isEdit]);
+
+  const form = useForm<VanBanDialogFormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
       loaiVanBanId: "",
       boPhanQuanLyId: "",
@@ -85,6 +97,7 @@ function NoiDungDialogVanBan({
       trichYeu: "",
       coQuanBanHanh: "",
       ngayBanHanh: "",
+      trangThai: TrangThaiVanBan.CON_HIEU_LUC,
     },
   });
 
@@ -94,26 +107,67 @@ function NoiDungDialogVanBan({
     if (!open) return;
 
     setTepTinId(null);
-    reset({
-      loaiVanBanId: "",
-      boPhanQuanLyId: "",
-      soHieu: "",
-      trichYeu: "",
-      coQuanBanHanh: "",
-      ngayBanHanh: "",
-    });
+    reset(
+      vanBan
+        ? {
+            file: undefined,
+            loaiVanBanId: vanBan.loaiVanBan.id,
+            boPhanQuanLyId: vanBan.boPhanQuanLy?.id ?? "",
+            soHieu: vanBan.soHieu ?? "",
+            trichYeu: vanBan.trichYeu,
+            coQuanBanHanh: vanBan.coQuanBanHanh ?? "",
+            ngayBanHanh: vanBan.ngayBanHanh
+              ? vanBan.ngayBanHanh.slice(0, 10)
+              : "",
+            trangThai: vanBan.trangThai,
+          }
+        : {
+            file: undefined,
+            loaiVanBanId: "",
+            boPhanQuanLyId: "",
+            soHieu: "",
+            trichYeu: "",
+            coQuanBanHanh: "",
+            ngayBanHanh: "",
+            trangThai: TrangThaiVanBan.CON_HIEU_LUC,
+          },
+    );
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
-  }, [open, reset]);
+  }, [open, vanBan, reset]);
 
   const dsBoPhanCoQuyen = useMemo(() => {
     if (!cayBoPhan) return [];
-    return lamPhang(cayBoPhan).filter(
+    const ds = lamPhang(cayBoPhan).filter(
       (bp) =>
         !bp.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.VAN_BAN_TAI_LEN, bp.id),
     );
-  }, [cayBoPhan, coQuyenTaiBoPhan]);
+    if (
+      vanBan?.boPhanQuanLy &&
+      !ds.some((bp) => bp.id === vanBan.boPhanQuanLy?.id)
+    ) {
+      return [
+        { id: vanBan.boPhanQuanLy.id, ten: vanBan.boPhanQuanLy.ten },
+        ...ds,
+      ];
+    }
+    return ds;
+  }, [cayBoPhan, coQuyenTaiBoPhan, vanBan]);
+
+  const dsLoaiVanBanChon = useMemo(() => {
+    if (!dsLoaiVanBan) return [];
+    if (
+      vanBan?.loaiVanBan &&
+      !dsLoaiVanBan.some((loai) => loai.id === vanBan.loaiVanBan.id)
+    ) {
+      return [
+        { id: vanBan.loaiVanBan.id, ten: vanBan.loaiVanBan.ten, ma: "" },
+        ...dsLoaiVanBan,
+      ];
+    }
+    return dsLoaiVanBan;
+  }, [dsLoaiVanBan, vanBan]);
 
   // eslint-disable-next-line react-hooks/incompatible-library
   const tepDaChon = form.watch("file");
@@ -186,7 +240,27 @@ function NoiDungDialogVanBan({
     form.resetField("file");
   };
 
-  const onSubmit = async (giaTri: VanBanFormValues) => {
+  const onSubmit = async (giaTri: VanBanDialogFormValues) => {
+    if (isEdit) {
+      try {
+        await suaVanBan.mutateAsync({
+          loaiVanBanId: giaTri.loaiVanBanId,
+          boPhanQuanLyId: giaTri.boPhanQuanLyId,
+          soHieu: giaTri.soHieu.trim() || undefined,
+          trichYeu: giaTri.trichYeu.trim(),
+          coQuanBanHanh: giaTri.coQuanBanHanh.trim() || undefined,
+          ngayBanHanh: giaTri.ngayBanHanh,
+          trangThai: giaTri.trangThai,
+        });
+        reset();
+        onOpenChange(false);
+      } catch {
+        // Lỗi đã được xử lý và hiển thị toast trong hook mutation
+      }
+      return;
+    }
+
+    if (!giaTri.file) return;
     const loaiVanBan = dsLoaiVanBan.find(
       (loai) => loai.id === giaTri.loaiVanBanId,
     );
@@ -225,44 +299,50 @@ function NoiDungDialogVanBan({
     }
   };
 
-  const nhanNutGui = taiTepTin.isPending
-    ? "Đang tải tệp lên..."
-    : taiVanBan.isPending
-      ? "Đang lưu văn bản..."
-      : "Lưu văn bản";
+  const nhanNutGui = isEdit
+    ? suaVanBan.isPending
+      ? "Đang cập nhật..."
+      : "Cập nhật"
+    : taiTepTin.isPending
+      ? "Đang tải tệp lên..."
+      : taiVanBan.isPending
+        ? "Đang lưu văn bản..."
+        : "Lưu văn bản";
 
   const khongCoDuLieuChon =
-    dsLoaiVanBan.length === 0 || dsBoPhanCoQuyen.length === 0;
+    dsLoaiVanBanChon.length === 0 || dsBoPhanCoQuyen.length === 0;
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
       <FieldGroup>
-        <Field>
-          <FieldLabel htmlFor="file">
-            Tệp văn bản (PDF) <span className="text-destructive">*</span>
-          </FieldLabel>
-          <input
-            ref={fileInputRef}
-            id="file"
-            type="file"
-            accept="application/pdf"
-            disabled={dangGui}
-            onChange={xuLyChonTep}
-            className="block w-full cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted/80 disabled:cursor-not-allowed disabled:opacity-50"
-          />
-          {tepDaChon instanceof File && (
-            <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-              <FileText className="h-4 w-4 shrink-0 text-foreground" />
-              <span className="truncate font-medium text-foreground">
-                {tepDaChon.name}
-              </span>
-              <span className="shrink-0 tabular-nums">
-                ({dinhDangDungLuong(tepDaChon.size)})
-              </span>
-            </div>
-          )}
-          <FieldError errors={[form.formState.errors.file]} />
-        </Field>
+        {!isEdit && (
+          <Field>
+            <FieldLabel htmlFor="file">
+              Tệp văn bản (PDF) <span className="text-destructive">*</span>
+            </FieldLabel>
+            <input
+              ref={fileInputRef}
+              id="file"
+              type="file"
+              accept="application/pdf"
+              disabled={dangGui}
+              onChange={xuLyChonTep}
+              className="block w-full cursor-pointer rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1 file:text-xs file:font-medium file:text-foreground hover:file:bg-muted/80 disabled:cursor-not-allowed disabled:opacity-50"
+            />
+            {tepDaChon instanceof File && (
+              <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+                <FileText className="h-4 w-4 shrink-0 text-foreground" />
+                <span className="truncate font-medium text-foreground">
+                  {tepDaChon.name}
+                </span>
+                <span className="shrink-0 tabular-nums">
+                  ({dinhDangDungLuong(tepDaChon.size)})
+                </span>
+              </div>
+            )}
+            <FieldError errors={[form.formState.errors.file]} />
+          </Field>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field>
@@ -271,18 +351,18 @@ function NoiDungDialogVanBan({
             </FieldLabel>
             <Select
               id="loaiVanBanId"
-              disabled={dangGui || dsLoaiVanBan.length === 0}
+              disabled={dangGui || dsLoaiVanBanChon.length === 0}
               className="h-10 w-full border-input bg-background text-sm text-foreground"
               {...form.register("loaiVanBanId")}
             >
               <option value="">Chọn loại văn bản</option>
-              {dsLoaiVanBan.map((loai) => (
+              {dsLoaiVanBanChon.map((loai) => (
                 <option key={loai.id} value={loai.id}>
                   {loai.ten}
                 </option>
               ))}
             </Select>
-            {dsLoaiVanBan.length === 0 && (
+            {dsLoaiVanBanChon.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 Chưa có loại văn bản nào đang sử dụng.
               </p>
@@ -370,6 +450,25 @@ function NoiDungDialogVanBan({
           />
           <FieldError errors={[form.formState.errors.trichYeu]} />
         </Field>
+
+        {isEdit && (
+          <Field>
+            <FieldLabel htmlFor="trangThai">
+              Trạng thái <span className="text-destructive">*</span>
+            </FieldLabel>
+            <Select
+              id="trangThai"
+              disabled={dangGui}
+              className="h-10 w-full border-input bg-background text-sm text-foreground"
+              {...form.register("trangThai")}
+            >
+              <option value={TrangThaiVanBan.CON_HIEU_LUC}>Còn hiệu lực</option>
+              <option value={TrangThaiVanBan.HET_HIEU_LUC}>Hết hiệu lực</option>
+              <option value={TrangThaiVanBan.DA_AN}>Đã ẩn</option>
+            </Select>
+            <FieldError errors={[form.formState.errors.trangThai]} />
+          </Field>
+        )}
       </FieldGroup>
 
       <div className="flex justify-end gap-2">
@@ -389,10 +488,14 @@ function NoiDungDialogVanBan({
   );
 }
 
-export default function DialogVanBan({ open, onOpenChange }: Props) {
+export default function DialogVanBan({ open, onOpenChange, vanBan }: Props) {
+  const isEdit = !!vanBan;
   const taiTepTin = useTaiTepTin();
   const taiVanBan = useTaiVanBan();
-  const dangGui = taiTepTin.isPending || taiVanBan.isPending;
+  const suaVanBan = useSuaVanBan(vanBan?.id ?? null);
+  const dangGui = isEdit
+    ? suaVanBan.isPending
+    : taiTepTin.isPending || taiVanBan.isPending;
 
   const xuLyDongMo = (trangThaiMoi: boolean) => {
     if (dangGui) return;
@@ -411,17 +514,23 @@ export default function DialogVanBan({ open, onOpenChange }: Props) {
         }}
       >
         <DialogHeader>
-          <DialogTitle>Thêm văn bản</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Chỉnh sửa văn bản" : "Thêm văn bản"}
+          </DialogTitle>
           <DialogDescription>
-            Tải lên tệp PDF và nhập thông tin văn bản mới.
+            {isEdit
+              ? "Cập nhật thông tin văn bản."
+              : "Tải lên tệp PDF và nhập thông tin văn bản mới."}
           </DialogDescription>
         </DialogHeader>
 
         <NoiDungDialogVanBan
           open={open}
           onOpenChange={xuLyDongMo}
+          vanBan={vanBan}
           taiTepTin={taiTepTin}
           taiVanBan={taiVanBan}
+          suaVanBan={suaVanBan}
           dangGui={dangGui}
         />
       </DialogContent>

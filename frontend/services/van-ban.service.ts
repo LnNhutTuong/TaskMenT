@@ -1,4 +1,4 @@
-import { KetQuaVanBanQueryType, QueryVanBanType, TaoVanBanBody, VanBanType } from "@/features/van-ban/type/van-ban.type";
+import { KetQuaVanBanQueryType, QueryVanBanType, SuaVanBanBody, TaoVanBanBody, VanBanType } from "@/features/van-ban/type/van-ban.type";
 import { clientApi } from "@/lib/axios/client";
 
 export const VanBanApi = {
@@ -19,8 +19,10 @@ export const VanBanApi = {
     taoVanBan: async (body: TaoVanBanBody ) => {
         const {data} = await clientApi.post<VanBanType>('/van-ban', body);
         return data; 
+    },
+
+    suaVanBan: async (vanBanId: string, body: SuaVanBanBody) => {
+        const {data} = await clientApi.patch<VanBanType>(`/van-ban/${vanBanId}`, body);
+        return data;
     }
-
-    
-
 }

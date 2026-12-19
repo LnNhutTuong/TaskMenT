@@ -41,12 +41,21 @@ function HienThiTrangThai({ trangThai }: { trangThai: VanBanType["trangThai"] })
 function DongVanBan({
     vanBan,
     onClickVanBan,
+    hienCotThaoTac,
+    coQuyenSua,
+    hienNgayAn,
+    onSua,
 }: {
     vanBan: VanBanType;
     onClickVanBan?: (vanBan: VanBanType) => void;
+    hienCotThaoTac: boolean;
+    coQuyenSua: boolean;
+    hienNgayAn: boolean;
+    onSua?: (vanBan: VanBanType) => void;
 }) {
     const xuLyClickDong = () => onClickVanBan?.(vanBan);
     const xuLyPhimDong = (event: KeyboardEvent<HTMLTableRowElement>) => {
+        if (event.target instanceof HTMLElement && event.target.closest("button")) return;
         if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             xuLyClickDong();
@@ -67,7 +76,33 @@ function DongVanBan({
             <TableCell>{vanBan.coQuanBanHanh || "—"}</TableCell>
             <TableCell>{vanBan.boPhanQuanLy?.ten ?? "—"}</TableCell>
             <TableCell>{dinhDangNgay(vanBan.ngayBanHanh)}</TableCell>
-            <TableCell><HienThiTrangThai trangThai={vanBan.trangThai} /></TableCell>
+            <TableCell>
+                <div className="flex flex-col items-start gap-1">
+                    <HienThiTrangThai trangThai={vanBan.trangThai} />
+                    {hienNgayAn && vanBan.anLuc && (
+                        <span className="text-xs text-muted-foreground tabular-nums">
+                            Ẩn: {dinhDangNgay(vanBan.anLuc)}
+                        </span>
+                    )}
+                </div>
+            </TableCell>
+            {hienCotThaoTac && (
+                <TableCell className="text-right">
+                    {coQuyenSua && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={(event) => {
+                                event.stopPropagation();
+                                onSua?.(vanBan);
+                            }}
+                        >
+                            Chỉnh sửa
+                        </Button>
+                    )}
+                </TableCell>
+            )}
         </TableRow>
     );
 }
@@ -77,10 +112,11 @@ type Props = {
 }
 
 export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
-    const { coQuyen } = usePermission();
+    const { coQuyen, coQuyenTaiBoPhan } = usePermission();
     const coQuyenXemVanBanAn = coQuyen(QUYEN.VAN_BAN_CAP_NHAT);
     const [params, setParams] = useState<QueryVanBanType>({ limit: SO_DONG_MOI_TRANG, page: 1 });
     const [moDialogThem, setMoDialogThem] = useState(false);
+    const [vanBanDangSua, setVanBanDangSua] = useState<VanBanType | null>(null);
     const [tuKhoa, setTuKhoa] = useState("");
     const tuKhoaTre = useDebounce(tuKhoa, 400);
     const paramsTruyVan = { ...params, tuKhoa: tuKhoaTre.trim() || undefined };
@@ -91,7 +127,14 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
     const soTrang = Math.max(1, Math.ceil((data?.total ?? 0) / SO_DONG_MOI_TRANG));
     const trangHienTai = Math.min(params.page ?? 1, soTrang);
     const dsVanBan = data?.dsVanBan ?? [];
-    const soCot = 7;
+    const soCot = coQuyenXemVanBanAn ? 8 : 7;
+
+    const dongDialogVanBan = (open: boolean) => {
+        if (!open) {
+            setMoDialogThem(false);
+            setVanBanDangSua(null);
+        }
+    };
 
     const capNhatBoLoc = (thayDoi: Partial<QueryVanBanType>) => {
         setParams((giaTriCu) => ({ ...giaTriCu, ...thayDoi, page: 1 }));
@@ -230,6 +273,13 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                 </div>
             )}
 
+            {coQuyenXemVanBanAn && (
+                <div className="space-y-1 rounded-lg border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+                    <p>• Danh sách mặc định (“Tất cả trạng thái”) không hiển thị văn bản đã ẩn; hãy chọn lọc theo trạng thái “Đã ẩn” để xem lại.</p>
+                    <p>• Văn bản ở trạng thái “Đã ẩn” quá 7 ngày sẽ bị hệ thống xóa vĩnh viễn.</p>
+                </div>
+            )}
+
             <div className="relative h-[32rem] overflow-x-auto overflow-y-hidden rounded-lg border border-border">
                 <Table className="h-full">
                     <TableHeader>
@@ -241,6 +291,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                             <TableHead>Bộ phận quản lý</TableHead>
                             <TableHead>Ngày ban hành</TableHead>
                             <TableHead>Trạng thái</TableHead>
+                            {coQuyenXemVanBanAn && <TableHead className="text-right">Thao tác</TableHead>}
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -268,7 +319,17 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                             </>
                         ) : (
                             <>
-                                {dsVanBan.map((vanBan) => <DongVanBan key={vanBan.id} vanBan={vanBan} onClickVanBan={onClickVanBan} />)}
+                                {dsVanBan.map((vanBan) => (
+                                    <DongVanBan
+                                        key={vanBan.id}
+                                        vanBan={vanBan}
+                                        onClickVanBan={onClickVanBan}
+                                        hienCotThaoTac={coQuyenXemVanBanAn}
+                                        coQuyenSua={coQuyenTaiBoPhan(QUYEN.VAN_BAN_CAP_NHAT, vanBan.boPhanQuanLy?.id)}
+                                        hienNgayAn={params.trangThai === TrangThaiVanBan.DA_AN}
+                                        onSua={setVanBanDangSua}
+                                    />
+                                ))}
                                 {Array.from({ length: SO_DONG_MOI_TRANG - dsVanBan.length }, (_, index) => <TableRow key={`dong-trong-${index}`} aria-hidden="true" className="border-0 hover:bg-transparent"><TableCell colSpan={soCot} className="h-11 p-0" /></TableRow>)}
                             </>
                         )}
@@ -289,7 +350,11 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                     <Button type="button" variant="outline" size="sm" disabled={trangHienTai >= soTrang || isLoading} onClick={() => setParams((giaTriCu) => ({ ...giaTriCu, page: trangHienTai + 1 }))}>Sau</Button>
                 </div>
             </div>
-            <DialogVanBan open={moDialogThem} onOpenChange={setMoDialogThem} />
+            <DialogVanBan
+                open={moDialogThem || !!vanBanDangSua}
+                onOpenChange={dongDialogVanBan}
+                vanBan={vanBanDangSua}
+            />
         </section>
     );
 };
