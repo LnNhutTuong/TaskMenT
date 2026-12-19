@@ -54,7 +54,3 @@ export type TaoVanBanBody = {
   coQuanBanHanh?: string, 
   ngayBanHanh: string
 }
-
-export type TaoVanBanResponse = {
-  
-}
