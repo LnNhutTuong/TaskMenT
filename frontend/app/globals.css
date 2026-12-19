@@ -147,3 +147,15 @@
     background-clip: content-box;
   }
 }
+
+@keyframes dialog-pop {
+  0% {
+    scale: 1;
+  }
+  45% {
+    scale: 1.02;
+  }
+  100% {
+    scale: 1;
+  }
+}

@@ -14,6 +14,7 @@ export type VanBanType = {
     coQuanBanHanh: string | null,
     ngayBanHanh: string | null,
     trangThai: TrangThaiVanBan
+    anLuc: string | null,
     loaiVanBan: { id: string, ten: string },
     boPhanQuanLy: { id: string, ten: string } | null
 }
@@ -53,4 +54,8 @@ export type TaoVanBanBody = {
   trichYeu: string,
   coQuanBanHanh?: string, 
   ngayBanHanh: string
+}
+
+export type SuaVanBanBody = Partial<Omit<TaoVanBanBody, 'tepTinId'>> & {
+  trangThai?: TrangThaiVanBan
 }
