@@ -7,3 +7,6 @@ plan
 AI_NOTE
 
 .agents
+
+backend/postman/fixtures/*.pdf
+backend/postman/fixtures/*.txt
