@@ -1,0 +1,71 @@
+```mermaid
+erDiagram
+    ChiSo {
+        String id PK
+        String boPhanId FK
+        String khoa UK
+        String ten
+        String moTa
+        String donViDo
+        NhomChiSo nhom
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    CongThuc {
+        String id PK
+        String boPhanId FK
+        String ten
+        String bieuThuc
+        String bieuThucToiDa
+        String moTa
+        Int phienBan
+        CapApDungCongThuc capApDung
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    GiaTriChiSo {
+        String id PK
+        String nhiemVuId UK,FK
+        String nguoiDungId UK,FK
+        String chiSoId UK,FK
+        Float giaTri
+    }
+
+    KpiChot {
+        String id PK
+        String nhiemVuId UK,FK
+        String nguoiDungId UK,FK
+        Float diemDat
+        Float diemToiDa
+        String bieuThuc
+        String bieuThucToiDa
+        Int phienBan
+        Json giaTriChiSo
+        DateTime tinhLuc
+    }
+
+    BoPhan {
+        String id PK
+    }
+    NhiemVu {
+        String id PK
+    }
+    NhiemVuNguoiThucHien {
+        String nhiemVuId PK,FK
+        String nguoiDungId PK,FK
+    }
+    CauHinhKyBoPhan {
+        String kyId PK,FK
+        String boPhanId PK,FK
+    }
+
+    BoPhan ||--o{ ChiSo : "dinh nghia"
+    BoPhan ||--o{ CongThuc : "dinh nghia"
+    CongThuc |o--o{ NhiemVu : "tinh KPI nhiem vu"
+    CongThuc |o--o{ CauHinhKyBoPhan : "tong hop ky"
+    NhiemVuNguoiThucHien ||--o{ GiaTriChiSo : "nhap chi so"
+    ChiSo ||--o{ GiaTriChiSo : "gia tri"
+    NhiemVuNguoiThucHien ||--o| KpiChot : "chot KPI"
+```

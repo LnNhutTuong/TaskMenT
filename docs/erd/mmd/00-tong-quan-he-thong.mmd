@@ -1,0 +1,88 @@
+```mermaid
+erDiagram
+    %% NHOM A: To chuc va phan quyen
+    BoPhan ||--o{ BoPhan : "boPhanChaId"
+    NguoiDung ||--o{ ThanhVienBoPhan : ""
+    BoPhan ||--o{ ThanhVienBoPhan : ""
+    VaiTro ||--o{ ThanhVienBoPhan : ""
+    VaiTro ||--o{ VaiTroQuyenHan : ""
+    QuyenHan ||--o{ VaiTroQuyenHan : ""
+    NguoiDung ||--o{ NguoiDungVaiTro : ""
+    VaiTro ||--o{ NguoiDungVaiTro : ""
+
+    %% NHOM B: Tep va van ban
+    NguoiDung ||--o{ TepTin : "tai len"
+    LoaiVanBan ||--o{ VanBan : ""
+    BoPhan |o--o{ VanBan : "quan ly"
+    TepTin ||--o{ VanBan : ""
+    NguoiDung ||--o{ VanBan : "tai len"
+    VanBan ||--o{ VanBanNhiemVu : ""
+    NhiemVu ||--o{ VanBanNhiemVu : ""
+    VanBan ||--o{ VanBanDeTai : ""
+    DeTaiDeAn ||--o{ VanBanDeTai : ""
+
+    %% NHOM C: De tai/de an va nhiem vu
+    BoPhan ||--o{ DeTaiDeAn : "chu tri"
+    DeTaiDeAn ||--o{ DeTaiBoPhan : ""
+    BoPhan ||--o{ DeTaiBoPhan : "phoi hop"
+    DeTaiDeAn ||--o{ ThanhVienDeTai : ""
+    NguoiDung ||--o{ ThanhVienDeTai : ""
+    VaiTro ||--o{ ThanhVienDeTai : ""
+    BoPhan ||--o{ NhiemVu : "quan ly"
+    DeTaiDeAn |o--o{ NhiemVu : ""
+    NhiemVu |o--o{ NhiemVu : "nhiemVuChaId"
+    NguoiDung ||--o{ NhiemVu : "tao"
+    CongThuc |o--o{ NhiemVu : ""
+    BuocQuyTrinh |o--o{ NhiemVu : "buoc tong"
+    NhiemVu ||--o{ NhiemVuNguoiThucHien : ""
+    NguoiDung ||--o{ NhiemVuNguoiThucHien : ""
+    BoPhan ||--o{ NhiemVuNguoiThucHien : "thay mat"
+    BuocQuyTrinh |o--o{ NhiemVuNguoiThucHien : "buoc rieng"
+    NhiemVu ||--o{ PheDuyetNhiemVu : ""
+    BoPhan ||--o{ PheDuyetNhiemVu : "duyet"
+    NhiemVu ||--o{ DauRaNhiemVu : ""
+    DauRaNhiemVu ||--o{ MinhChung : ""
+    TepTin ||--o{ MinhChung : ""
+    NguoiDung ||--o{ MinhChung : "nop / duyet"
+
+    %% NHOM D: Quy trinh trang thai
+    BoPhan |o--o| QuyTrinh : ""
+    QuyTrinh ||--o{ BuocQuyTrinh : ""
+    QuyTrinh ||--o{ ChuyenBuoc : ""
+    BuocQuyTrinh ||--o{ ChuyenBuoc : "tu / den"
+
+    %% NHOM E: OKR theo bo phan
+    BoPhan ||--o{ MucTieu : ""
+    MucTieu ||--o{ KetQuaChinh : ""
+    NhiemVu ||--o{ NhiemVuKetQuaChinh : ""
+    KetQuaChinh ||--o{ NhiemVuKetQuaChinh : ""
+
+    %% NHOM F: KPI dong
+    BoPhan ||--o{ ChiSo : ""
+    BoPhan ||--o{ CongThuc : ""
+    NhiemVuNguoiThucHien ||--o{ GiaTriChiSo : ""
+    ChiSo ||--o{ GiaTriChiSo : ""
+    NhiemVuNguoiThucHien ||--o| KpiChot : ""
+
+    %% NHOM G: Danh gia
+    KyDanhGia ||--o{ CauHinhKyBoPhan : ""
+    BoPhan ||--o{ CauHinhKyBoPhan : ""
+    CongThuc |o--o{ CauHinhKyBoPhan : ""
+    KyDanhGia ||--o{ TieuChiDanhGia : ""
+    BoPhan ||--o{ TieuChiDanhGia : ""
+    TieuChiDanhGia |o--o{ TieuChiDanhGia : "tieuChiChaId"
+    BoPhan ||--o{ QuyTacXepLoai : ""
+    KyDanhGia ||--o{ PhieuDanhGia : ""
+    NguoiDung ||--o{ PhieuDanhGia : ""
+    BoPhan ||--o{ PhieuDanhGia : ""
+    PhieuDanhGia ||--o{ KetQuaTuDanhGia : ""
+    TieuChiDanhGia ||--o{ KetQuaTuDanhGia : ""
+    PhieuDanhGia ||--o{ NguoiChamPhieu : ""
+    NguoiDung ||--o{ NguoiChamPhieu : ""
+    NguoiChamPhieu ||--o{ DiemChamTieuChi : ""
+    TieuChiDanhGia ||--o{ DiemChamTieuChi : ""
+
+    %% NHOM H: Thong bao va import Excel
+    NguoiDung ||--o{ ThongBao : ""
+    NguoiDung ||--o{ PhienNhapExcel : ""
+```

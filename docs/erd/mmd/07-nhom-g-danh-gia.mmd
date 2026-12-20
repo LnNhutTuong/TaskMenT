@@ -1,0 +1,122 @@
+```mermaid
+erDiagram
+    KyDanhGia {
+        String id PK
+        String ten
+        Date ngayBatDau
+        Date ngayKetThuc
+        Float tyTrongKpiMacDinh
+        Float tyTrongTieuChiMacDinh
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    CauHinhKyBoPhan {
+        String kyId PK,FK
+        String boPhanId PK,FK
+        Float tyTrongKpi
+        Float tyTrongTieuChi
+        String congThucKyId FK
+    }
+
+    TieuChiDanhGia {
+        String id PK
+        String kyId FK
+        String boPhanId FK
+        String tieuChiChaId FK
+        String ten
+        String moTa
+        KieuChamTieuChi kieuCham
+        Float diemToiDa
+        Int thuTu
+    }
+
+    QuyTacXepLoai {
+        String id PK
+        String boPhanId FK
+        String grade UK
+        String nhan
+        Float diemTu
+        Float diemDen
+        String moTa
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    PhieuDanhGia {
+        String id PK
+        String kyId UK,FK
+        String nguoiDungId UK,FK
+        String boPhanId UK,FK
+        TrangThaiPhieu trangThai
+        Float diemKpi
+        Float diemTieuChi
+        Float diemTong
+        String xepLoai
+        String tuNhanXet
+        String nguoiXacNhanId FK
+        DateTime xacNhanLuc
+        String nhanXetXacNhan
+        DateTime createdAt
+        DateTime updatedAt
+        DateTime deletedAt
+    }
+
+    KetQuaTuDanhGia {
+        String phieuId PK,FK
+        String tieuChiId PK,FK
+        Float diemTuCham
+        Boolean damBao
+        String nhanXet
+    }
+
+    NguoiChamPhieu {
+        String id PK
+        String phieuId UK,FK
+        String nguoiChamId UK,FK
+        LoaiNguoiCham loai UK
+        String nhanXet
+        DateTime chamLuc
+        DateTime createdAt
+    }
+
+    DiemChamTieuChi {
+        String nguoiChamPhieuId PK,FK
+        String tieuChiId PK,FK
+        Float diem
+        String nhanXet
+    }
+
+    BoPhan {
+        String id PK
+    }
+    NguoiDung {
+        String id PK
+    }
+    CongThuc {
+        String id PK
+    }
+
+    KyDanhGia ||--o{ CauHinhKyBoPhan : "cau hinh"
+    BoPhan ||--o{ CauHinhKyBoPhan : "ap dung"
+    CongThuc |o--o{ CauHinhKyBoPhan : "congThucKyId"
+
+    KyDanhGia ||--o{ TieuChiDanhGia : "tieu chi"
+    BoPhan ||--o{ TieuChiDanhGia : "cua bo phan"
+    TieuChiDanhGia |o--o{ TieuChiDanhGia : "tieuChiChaId"
+
+    BoPhan ||--o{ QuyTacXepLoai : "xep loai"
+
+    KyDanhGia ||--o{ PhieuDanhGia : "phieu ky"
+    NguoiDung ||--o{ PhieuDanhGia : "duoc danh gia"
+    BoPhan ||--o{ PhieuDanhGia : "thuoc bo phan"
+
+    PhieuDanhGia ||--o{ KetQuaTuDanhGia : "tu danh gia"
+    TieuChiDanhGia ||--o{ KetQuaTuDanhGia : "theo tieu chi"
+
+    PhieuDanhGia ||--o{ NguoiChamPhieu : "chuoi cham"
+    NguoiDung ||--o{ NguoiChamPhieu : "nguoi cham"
+
+    NguoiChamPhieu ||--o{ DiemChamTieuChi : "cham diem"
+    TieuChiDanhGia ||--o{ DiemChamTieuChi : "theo tieu chi"
+```

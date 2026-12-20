@@ -1,0 +1,74 @@
+```mermaid
+erDiagram
+    TepTin {
+        String id PK
+        String tenGoc
+        String mimeType
+        Int kichThuoc
+        String khoaLuuTru UK
+        String nhaCungCap UK
+        String nguoiTaiLenId FK
+        DateTime taiLenLuc
+    }
+
+    LoaiVanBan {
+        String id PK
+        String ma UK
+        String ten
+        String moTa
+        Int thuTu
+        Boolean dangDung
+    }
+
+    VanBan {
+        String id PK
+        String soHieu
+        String trichYeu
+        String loaiVanBanId FK
+        String coQuanBanHanh
+        Date ngayBanHanh
+        String boPhanQuanLyId FK
+        String tepTinId FK
+        TrangThaiVanBan trangThai
+        String nguoiTaiLenId FK
+        DateTime anLuc
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    VanBanNhiemVu {
+        String vanBanId PK,FK
+        String nhiemVuId PK,FK
+    }
+
+    VanBanDeTai {
+        String vanBanId PK,FK
+        String deTaiId PK,FK
+    }
+
+    NguoiDung {
+        String id PK
+    }
+
+    BoPhan {
+        String id PK
+    }
+
+    NhiemVu {
+        String id PK
+    }
+
+    DeTaiDeAn {
+        String id PK
+    }
+
+    NguoiDung ||--o{ TepTin : "tai len"
+    LoaiVanBan ||--o{ VanBan : "phan loai"
+    TepTin ||--o{ VanBan : "tep dinh kem"
+    BoPhan |o--o{ VanBan : "quan ly"
+    NguoiDung ||--o{ VanBan : "tai len"
+    VanBan ||--o{ VanBanNhiemVu : "can cu"
+    NhiemVu ||--o{ VanBanNhiemVu : "gan van ban"
+    VanBan ||--o{ VanBanDeTai : "can cu"
+    DeTaiDeAn ||--o{ VanBanDeTai : "gan van ban"
+```

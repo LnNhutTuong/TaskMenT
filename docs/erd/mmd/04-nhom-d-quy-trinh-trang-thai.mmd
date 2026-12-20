@@ -1,0 +1,49 @@
+```mermaid
+erDiagram
+    QuyTrinh {
+        String id PK
+        String ten
+        String moTa
+        String boPhanId UK,FK
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    BuocQuyTrinh {
+        String id PK
+        String quyTrinhId FK
+        String ten UK
+        String nhan
+        Boolean laBuocDau
+        Boolean laBuocCuoi
+        String mau
+        Int thuTu
+    }
+
+    ChuyenBuoc {
+        String id PK
+        String quyTrinhId FK
+        String tuBuocId FK
+        String denBuocId FK
+        String nhan
+    }
+
+    BoPhan {
+        String id PK
+    }
+    NhiemVu {
+        String id PK
+    }
+    NhiemVuNguoiThucHien {
+        String nhiemVuId PK,FK
+        String nguoiDungId PK,FK
+    }
+
+    BoPhan |o--o| QuyTrinh : "cau hinh"
+    QuyTrinh ||--o{ BuocQuyTrinh : "gom cac buoc"
+    QuyTrinh ||--o{ ChuyenBuoc : "quy tac chuyen"
+    BuocQuyTrinh ||--o{ ChuyenBuoc : "tu buoc"
+    BuocQuyTrinh ||--o{ ChuyenBuoc : "den buoc"
+    BuocQuyTrinh |o--o{ NhiemVu : "buoc tong"
+    BuocQuyTrinh |o--o{ NhiemVuNguoiThucHien : "buoc rieng"
+```

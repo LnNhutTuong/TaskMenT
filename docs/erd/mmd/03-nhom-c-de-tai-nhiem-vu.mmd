@@ -1,0 +1,145 @@
+```mermaid
+erDiagram
+    DeTaiDeAn {
+        String id PK
+        String ma UK
+        String ten
+        String moTa
+        LoaiDeTai loai
+        String boPhanChuTriId FK
+        Date ngayBatDau
+        Date ngayKetThuc
+        Boolean daKichHoat
+        Json thongTinThem
+        DateTime createdAt
+        DateTime updatedAt
+        DateTime deletedAt
+    }
+
+    DeTaiBoPhan {
+        String deTaiId PK,FK
+        String boPhanId PK,FK
+    }
+
+    ThanhVienDeTai {
+        String deTaiId PK,FK
+        String nguoiDungId PK,FK
+        String vaiTroId FK
+    }
+
+    NhiemVu {
+        String id PK
+        String ma UK
+        String tieuDe
+        String moTa
+        MucUuTien mucUuTien
+        DateTime hanHoanThanh
+        NguonTaoNhiemVu nguonTao
+        String moTaKpi
+        Json thongTinThem
+        String boPhanQuanLyId FK
+        String deTaiId FK
+        String nhiemVuChaId FK
+        String nguoiTaoId FK
+        String congThucId FK
+        String buocQuyTrinhId FK
+        Boolean coHieuLuc
+        DateTime createdAt
+        DateTime updatedAt
+        DateTime deletedAt
+    }
+
+    NhiemVuNguoiThucHien {
+        String nhiemVuId PK,FK
+        String nguoiDungId PK,FK
+        String boPhanId FK
+        String buocQuyTrinhId FK
+        String nguoiGiaoId FK
+        DateTime ngayGiao
+        DateTime ngayHoanThanh
+    }
+
+    PheDuyetNhiemVu {
+        String id PK
+        String nhiemVuId FK
+        LoaiPheDuyet loai
+        String boPhanGiaoId FK
+        String boPhanNhanId FK
+        String boPhanDuyetId FK
+        TrangThaiPheDuyet trangThai
+        String nguoiYeuCauId FK
+        String nguoiDuyetId FK
+        String lyDo
+        DateTime thoiGianYeuCau
+        DateTime thoiGianXuLy
+    }
+
+    DauRaNhiemVu {
+        String id PK
+        String nhiemVuId FK
+        String tieuDe
+        String moTa
+        LoaiDauRa loaiDauRa
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    MinhChung {
+        String id PK
+        String dauRaId FK
+        String tepTinId FK
+        TrangThaiMinhChung trangThai
+        String ghiChuDuyet
+        String nguoiNopId FK
+        DateTime nopLuc
+        String nguoiDuyetId FK
+        DateTime duyetLuc
+    }
+
+    BoPhan {
+        String id PK
+    }
+    NguoiDung {
+        String id PK
+    }
+    VaiTro {
+        String id PK
+    }
+    BuocQuyTrinh {
+        String id PK
+    }
+    CongThuc {
+        String id PK
+    }
+    TepTin {
+        String id PK
+    }
+
+    BoPhan ||--o{ DeTaiDeAn : "chu tri"
+    DeTaiDeAn ||--o{ DeTaiBoPhan : "phoi hop"
+    BoPhan ||--o{ DeTaiBoPhan : "tham gia"
+    DeTaiDeAn ||--o{ ThanhVienDeTai : "co thanh vien"
+    NguoiDung ||--o{ ThanhVienDeTai : "tham gia"
+    VaiTro ||--o{ ThanhVienDeTai : "vai tro"
+
+    DeTaiDeAn |o--o{ NhiemVu : "chua"
+    BoPhan ||--o{ NhiemVu : "quan ly"
+    NhiemVu |o--o{ NhiemVu : "nhiemVuChaId"
+    NguoiDung ||--o{ NhiemVu : "tao"
+    CongThuc |o--o{ NhiemVu : "ap dung"
+    BuocQuyTrinh |o--o{ NhiemVu : "trang thai tong"
+
+    NhiemVu ||--o{ NhiemVuNguoiThucHien : "giao cho"
+    NguoiDung ||--o{ NhiemVuNguoiThucHien : "thuc hien"
+    BoPhan ||--o{ NhiemVuNguoiThucHien : "thay mat"
+    BuocQuyTrinh |o--o{ NhiemVuNguoiThucHien : "trang thai rieng"
+
+    NhiemVu ||--o{ PheDuyetNhiemVu : "phe duyet"
+    BoPhan ||--o{ PheDuyetNhiemVu : "duyet"
+    NguoiDung ||--o{ PheDuyetNhiemVu : "yeu cau / duyet"
+
+    NhiemVu ||--o{ DauRaNhiemVu : "dau ra"
+    DauRaNhiemVu ||--o{ MinhChung : "minh chung"
+    TepTin ||--o{ MinhChung : "tep"
+    NguoiDung ||--o{ MinhChung : "nop / duyet"
+```

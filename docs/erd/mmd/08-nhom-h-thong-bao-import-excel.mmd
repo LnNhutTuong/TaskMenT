@@ -1,0 +1,35 @@
+```mermaid
+erDiagram
+    ThongBao {
+        String id PK
+        String nguoiNhanId FK
+        String loai
+        String tieuDe
+        String noiDung
+        String duongDan
+        Boolean daDoc
+        Boolean daGuiEmail
+        DateTime taoLuc
+    }
+
+    PhienNhapExcel {
+        String id PK
+        LoaiNhapExcel loai
+        String nguoiTaoId FK
+        String tenFile
+        TrangThaiPhienNhap trangThai
+        Json duLieuXemTruoc
+        Json loi
+        Json tomTat
+        DateTime taoLuc
+        DateTime hetHanLuc
+        DateTime duyetLuc
+    }
+
+    NguoiDung {
+        String id PK
+    }
+
+    NguoiDung ||--o{ ThongBao : "nhan"
+    NguoiDung ||--o{ PhienNhapExcel : "tao phien nhap"
+```
