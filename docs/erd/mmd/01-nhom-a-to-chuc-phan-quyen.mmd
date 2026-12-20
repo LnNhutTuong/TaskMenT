@@ -1,0 +1,73 @@
+```mermaid
+erDiagram
+    NguoiDung {
+        String id PK
+        String email UK
+        String ten
+        String anhDaiDien
+        Date ngaySinh
+        DateTime createdAt
+        DateTime updatedAt
+        DateTime deletedAt
+    }
+
+    BoPhan {
+        String id PK
+        String ma UK
+        String ten
+        LoaiBoPhan loai
+        NhomDonVi nhom
+        String boPhanChaId FK
+        Boolean ngungHoatDong
+        Json thongTinThem
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    VaiTro {
+        String id PK
+        String ma UK
+        String ten
+        PhamViVaiTro phamVi
+        LoaiBoPhan loaiBoPhan
+        CapBac capBac
+        Int soLuongToiDa
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    QuyenHan {
+        String id PK
+        String ma UK
+        String moTa
+        DateTime createdAt
+    }
+
+    ThanhVienBoPhan {
+        String nguoiDungId PK,FK
+        String boPhanId PK,FK
+        String vaiTroId FK
+        CapBac capBac
+        DateTime ngayThamGia
+        DateTime ngayKetThuc
+    }
+
+    VaiTroQuyenHan {
+        String vaiTroId PK,FK
+        String quyenHanId PK,FK
+    }
+
+    NguoiDungVaiTro {
+        String nguoiDungId PK,FK
+        String vaiTroId PK,FK
+    }
+
+    BoPhan ||--o{ BoPhan : "boPhanChaId (CayBoPhan)"
+    NguoiDung ||--o{ ThanhVienBoPhan : "tham gia"
+    BoPhan ||--o{ ThanhVienBoPhan : "co thanh vien"
+    VaiTro ||--o{ ThanhVienBoPhan : "giu vai tro"
+    VaiTro ||--o{ VaiTroQuyenHan : "duoc gan"
+    QuyenHan ||--o{ VaiTroQuyenHan : "thuoc vai tro"
+    NguoiDung ||--o{ NguoiDungVaiTro : "vai tro he thong"
+    VaiTro ||--o{ NguoiDungVaiTro : "gan cho nguoi"
+```

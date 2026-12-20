@@ -1,0 +1,44 @@
+```mermaid
+erDiagram
+    MucTieu {
+        String id PK
+        String tieuDe
+        String moTa
+        Date ngayBatDau
+        Date ngayKetThuc
+        String boPhanId FK
+        DateTime createdAt
+        DateTime updatedAt
+        DateTime deletedAt
+    }
+
+    KetQuaChinh {
+        String id PK
+        String mucTieuId FK
+        String tieuDe
+        String moTa
+        Float giaTriBatDau
+        Float giaTriHienTai
+        Float giaTriMucTieu
+        String donViDo
+        DateTime createdAt
+        DateTime updatedAt
+    }
+
+    NhiemVuKetQuaChinh {
+        String nhiemVuId PK,FK
+        String ketQuaChinhId PK,FK
+    }
+
+    BoPhan {
+        String id PK
+    }
+    NhiemVu {
+        String id PK
+    }
+
+    BoPhan ||--o{ MucTieu : "so huu"
+    MucTieu ||--o{ KetQuaChinh : "co ket qua chinh"
+    NhiemVu ||--o{ NhiemVuKetQuaChinh : "dong gop"
+    KetQuaChinh ||--o{ NhiemVuKetQuaChinh : "lien ket"
+```
