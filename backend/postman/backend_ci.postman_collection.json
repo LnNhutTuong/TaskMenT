@@ -4,7 +4,7 @@
 		"name": "backend_ci",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "49420529",
-		"_collection_link": "https://lnnhuttuong-4213230.postman.co/workspace/52f0d478-b452-4a26-aee7-b2d298f15c20/collection/49420529-aee6a7ef-c525-46f9-a823-9801103e101f?action=share&source=collection_link&creator=49420529"
+		"_collection_link": "https://lnnhuttuong-4213230.postman.co/workspace/S%E1%BB%B1-th%E1%BA%ADt-v%E1%BB%81-Kh%C3%B3a-Lu%C3%A2n~52f0d478-b452-4a26-aee7-b2d298f15c20/collection/49420529-aee6a7ef-c525-46f9-a823-9801103e101f?action=share&source=collection_link&creator=49420529"
 	},
 	"item": [
 		{
@@ -631,7 +631,7 @@
 					"response": []
 				},
 				{
-					"name": "6f. Me pho Copy",
+					"name": "6f. Me tv",
 					"event": [
 						{
 							"listen": "test",
@@ -2826,6 +2826,1397 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Văn bản và tệp",
+			"item": [
+				{
+					"name": "V0a. Tạo Khoa cho văn bản",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"tao Khoa 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"idKhoaVb\", pm.response.json().id)"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"maKhoaVb\", \"KVB\" + Date.now().toString().slice(-6));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ma\":\"{{maKhoaVb}}\",\n    \"ten\":\"Khoa Van Ban\",\n    \"loai\":\"KHOA\",\n    \"boPhanChaId\":\"{{idBgh}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V0b. Thêm Trưởng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"gan Truong 201\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nguoiDungId\":\"{{idTruong}}\",\n    \"vaiTroId\":\"{{vtTruong}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{idKhoaVb}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{idKhoaVb}}",
+								"thanh-vien"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V0c. Thêm thành viên thường",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nguoiDungId\":\"{{idTv}}\",\n    \"vaiTroId\":\"{{vtTv}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{idKhoaVb}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{idKhoaVb}}",
+								"thanh-vien"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U1. Upload PDF hợp lệ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"upload 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"tepTinId\", pm.response.json().id);",
+									"pm.test(\"co khoaLuuTru\", () => pm.expect(pm.response.json().khoaLuuTru).to.include(\"Văn bản/Quyết định\"));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "mau.pdf"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U2. Không có file",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "mau.pdf",
+									"disabled": true
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U3. Sai loại",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "sai-loai.txt"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U4. Quá dung lượng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"413\", () => pm.response.to.have.status(413));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "lon.pdf"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U5. Văn bản thiếu loại",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "mau.pdf"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U6. Thư mục sai",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "mau.pdf"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "ABC",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text",
+									"disabled": true
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U7. Loại không tồn tại",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"404\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "mau.pdf"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "KHONG_CO",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G1. Lấy id loại QUYET_DINH",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const l = pm.response.json().find(x => x.ma === \"QUYET_DINH\"); ",
+									"pm.collectionVariables.set(\"loaiVanBanId\", l.id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/loai-van-ban",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"loai-van-ban"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "U8. Upload bằng Trưởng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"upload 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"tepTinTruongId\", pm.response.json().id);",
+									"pm.test(\"co khoaLuuTru\", () => pm.expect(pm.response.json().khoaLuuTru).to.include(\"Văn bản/Quyết định\"));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "mau.pdf"
+								},
+								{
+									"key": "loaiThuMuc",
+									"value": "VAN_BAN",
+									"type": "text"
+								},
+								{
+									"key": "loaiVanBan",
+									"value": "QUYET_DINH",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V1. Trưởng tạo văn bản",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"create 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"vanBanId\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{    \n    \"tepTinId\": \"{{tepTinTruongId}}\", \n    \"loaiVanBanId\": \"{{loaiVanBanId}}\",\n    \"boPhanQuanLyId\": \"{{idKhoaVb}}\",\n    \"soHieu\": \"01/CI\",\n    \"trichYeu\": \"Van ban test\",\n    \"coQuanBanHanh\": \"AGU\",\n    \"ngayBanHanh\": \"2026-12-01\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V2. Dùng lại tệp đã gắn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"create 404\", () => pm.response.to.have.status(404));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{    \n    \"tepTinId\": \"{{tepTinTruongId}}\", \n    \"loaiVanBanId\": \"{{loaiVanBanId}}\",\n    \"boPhanQuanLyId\": \"{{idKhoaVb}}\",\n    \"soHieu\": \"01/CI\",\n    \"trichYeu\": \"Van ban test\",\n    \"coQuanBanHanh\": \"AGU\",\n    \"ngayBanHanh\": \"2026-12-01\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V3. Thành viên không có quyền",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"create 403\", () => pm.response.to.have.status(403));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{    \n    \"tepTinId\": \"{{tepTinTruongId}}\", \n    \"loaiVanBanId\": \"{{loaiVanBanId}}\",\n    \"boPhanQuanLyId\": \"{{idKhoaVb}}\",\n    \"soHieu\": \"01/CI\",\n    \"trichYeu\": \"Van ban test\",\n    \"coQuanBanHanh\": \"AGU\",\n    \"ngayBanHanh\": \"2026-12-01\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V4. Người ngoài",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"create 403\", () => pm.response.to.have.status(403));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenNgoai}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{    \n    \"tepTinId\": \"{{tepTinTruongId}}\", \n    \"loaiVanBanId\": \"{{loaiVanBanId}}\",\n    \"boPhanQuanLyId\": \"{{idKhoaVb}}\",\n    \"soHieu\": \"01/CI\",\n    \"trichYeu\": \"Van ban test\",\n    \"coQuanBanHanh\": \"AGU\",\n    \"ngayBanHanh\": \"2026-12-01\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V5. Thành viên tra cứu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"create 200\", () => pm.response.to.have.status(200));",
+									"pm.expect(pm.response.json().dsVanBan.map(v => v.id)).to.include(pm.collectionVariables.get(\"vanBanId\"));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban?tuKhoa=01/CI",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							],
+							"query": [
+								{
+									"key": "tuKhoa",
+									"value": "01/CI"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "V6. Thành viên lấy link tải",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"create 200\", () => pm.response.to.have.status(200));",
+									"pm.expect(pm.response.json().linkTai).to.be.a(\"string\");"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}/tai-ve",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}",
+								"tai-ve"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H1. Trưởng ẩn văn bản",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"da an\", () => pm.expect(pm.response.json().trangThai).to.eql(\"DA_AN\"));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"trangThai\":\"DA_AN\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H2. Danh sách văn bản khon chứa văn bản ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"khong thay\", () => pm.expect(pm.response.json().dsVanBan.map(v => v.id)).to.not.include(pm.collectionVariables.get(\"vanBanId\")));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban?tuKhoa=01/CI",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							],
+							"query": [
+								{
+									"key": "tuKhoa",
+									"value": "01/CI"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H3. Tv tìm văn bản bằng văn bản ID",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"404\", () => pm.response.to.have.status(404));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H4. Tv tìm văn bản đã ẩn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban?trangThai=DA_AN",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							],
+							"query": [
+								{
+									"key": "trangThai",
+									"value": "DA_AN"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H5. Trưởng tìm văn bản bình thường",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H6. Trưởng tìm văn bản ẩn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"thay\", () => pm.expect(pm.response.json().dsVanBan.map(v => v.id)).to.include(pm.collectionVariables.get(\"vanBanId\")));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban?trangThai=DA_AN",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban"
+							],
+							"query": [
+								{
+									"key": "trangThai",
+									"value": "DA_AN"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H7. Trưởng sửa văn bản ẩn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"van an, con anLuc\", () => {",
+									"    pm.expect(pm.response.json().trangThai).to.eql(\"DA_AN\");",
+									"    pm.expect(pm.response.json().anLuc).to.not.be.null;",
+									"});",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"trichYeu\":\"Sua khi dang an\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H8. Trưởng cập nhật trạng thái văn bản",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"het an\", () => {",
+									"    pm.expect(pm.response.json().trangThai).to.eql(\"CON_HIEU_LUC\");",
+									"    pm.expect(pm.response.json().anLuc).to.be.null;",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"trangThai\":\"CON_HIEU_LUC\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "H9. Tv tìm văn bản đã được mở phong ấn bởi Trưởng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"trangThai\":\"CON_HIEU_LUC\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/{{vanBanId}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"{{vanBanId}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D1. Dọn văn bản ẩn nhưng thiếu key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"401\", () => pm.response.to.have.status(401));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/don-an",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"don-an"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D2. Dọn mồ côi không key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"401\", () => pm.response.to.have.status(401));",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin/don-mo-coi",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin",
+								"don-mo-coi"
+							]
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"auth": {
@@ -2945,6 +4336,30 @@
 		},
 		{
 			"key": "vtPhoBoMon",
+			"value": ""
+		},
+		{
+			"key": "tepTinId",
+			"value": ""
+		},
+		{
+			"key": "idKhoaVb",
+			"value": ""
+		},
+		{
+			"key": "maKhoaVb",
+			"value": ""
+		},
+		{
+			"key": "loaiVanBanId",
+			"value": ""
+		},
+		{
+			"key": "tepTinTruongId",
+			"value": ""
+		},
+		{
+			"key": "vanBanId",
 			"value": ""
 		}
 	]

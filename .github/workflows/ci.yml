@@ -108,9 +108,13 @@ jobs:
           done
           echo "API did not start"; cat server.log; exit 1
 
+      - name: Tạo tệp mẫu lớn
+        run: head -c 16000000 /dev/zero > postman/fixtures/lon.pdf
+
       - name: Run Postman collection (Newman)
         run: |
           npx newman run postman/backend_ci.postman_collection.json \
+            --working-dir postman/fixtures \
             -e postman/backend_ci.postman_environment.json \
             --env-var BASE_URL=http://localhost:2202/api/v1 \
             --env-var INTERNAL_API_KEY=$INTERNAL_API_KEY \

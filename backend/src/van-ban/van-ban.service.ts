@@ -325,7 +325,7 @@ export class VanBanService {
 
     if (dto.trangThai === TrangThaiVanBan.DA_AN) {
       anLuc = vanBan.trangThai === TrangThaiVanBan.DA_AN ? undefined : new Date();
-    } else {
+    } else if (dto.trangThai !== undefined) {
       anLuc = vanBan.trangThai === TrangThaiVanBan.DA_AN ? null : undefined;
     }
 
