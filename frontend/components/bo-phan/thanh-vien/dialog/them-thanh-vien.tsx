@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import {Loader2} from "lucide-react";
 
 type Props = {boPhanId: string, open: boolean; onOpenChange: (open: boolean) => void}
@@ -20,7 +20,7 @@ type Props = {boPhanId: string, open: boolean; onOpenChange: (open: boolean) => 
 export default function DialogThemThanhVien({boPhanId, open, onOpenChange}: Props){
 
     //định nghĩa input from cần thiết
-    const {register, handleSubmit, setValue, reset, formState: {errors}} = useForm<ThemThanhVienForm>({
+    const {control, handleSubmit, setValue, reset, formState: {errors}} = useForm<ThemThanhVienForm>({
         resolver: zodResolver(themThanhVienSchema),
         defaultValues: {nguoiDungId: "", vaiTroId: ""}
     })
@@ -122,7 +122,7 @@ export default function DialogThemThanhVien({boPhanId, open, onOpenChange}: Prop
 
                         <Field>
                             <FieldLabel htmlFor="vaiTroId">Vai trò</FieldLabel>
-                            <Select id="vaiTroId" className="border-input bg-background text-foreground w-full" defaultValue="" {...register("vaiTroId")}>
+                            <Controller control={control} name="vaiTroId" render={({ field }) => <Select id="vaiTroId" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} className="border-input bg-background text-foreground w-full">
                                 <option value="" disabled>Chọn vai trò</option>
                                 {dangTaiVaiTro ? (
                                     <option value="" disabled>Đang tải vai trò...</option>
@@ -131,7 +131,7 @@ export default function DialogThemThanhVien({boPhanId, open, onOpenChange}: Prop
                                 ) : dsVaiTro?.map((vaiTro) => (
                                     <option key={vaiTro.id} value={vaiTro.id}>{vaiTro.ten}</option>
                                 ))}
-                            </Select>
+                            </Select>} />
                             <FieldError errors={[errors.vaiTroId]} />
                         </Field>
                     </FieldGroup>

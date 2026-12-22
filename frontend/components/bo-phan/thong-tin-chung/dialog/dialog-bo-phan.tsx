@@ -3,7 +3,7 @@
 import { boPhanTreeType, boPhanType, CHA_HOP_LE, LoaiBoPhan, LoaiBpCanChonNhom, NhomDonVi, suaBoPhanBody, taoBoPhanBody, TEN_LOAI_BO_PHAN, TEN_NHOM_BO_PHAN } from "@/features/bo-phan/type/boPhan.type";
 import { boPhanForm, boPhanSchema } from "@/features/bo-phan/schema/bo-phan.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { useEffect, useMemo, useRef } from "react";
 import { useCayBoPhan, useSuaBoPhan, useTaoBoPhan } from "@/hooks/use-bo-phan";
 import { Button } from "@/components/ui/button";
@@ -221,12 +221,12 @@ export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacD
                             {boPhan ? (
                                 <Input id="loai" className="border-input bg-background text-foreground" value={TEN_LOAI_BO_PHAN[boPhan.loai]} readOnly />
                             ) : !dangTaiCay ? (
-                                <Select id="loai" className="w-full border-input bg-background text-foreground" {...form.register("loai", { onChange: (e) => handleChangeLoai(e.target.value as LoaiBoPhan) })}>
+                                <Controller control={form.control} name="loai" render={({ field }) => <Select id="loai" name={field.name} value={field.value ?? ""} onValueChange={(value) => { field.onChange(value); handleChangeLoai(value as LoaiBoPhan); }} onBlur={field.onBlur} ref={field.ref} className="w-full border-input bg-background text-foreground">
                                     <option value="">Chọn loại</option>
                                     {danhSachLoai.map((loaiBoPhan) => (
                                         <option key={loaiBoPhan} value={loaiBoPhan}>{TEN_LOAI_BO_PHAN[loaiBoPhan]}</option>
                                     ))}
-                                </Select>
+                                </Select>} />
                             ) : null}
                             <FieldError errors={[form.formState.errors.loai]} />
                         </Field>
@@ -234,12 +234,12 @@ export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacD
                         {loai && loai !== LoaiBoPhan.BAN_GIAM_HIEU && (
                             <Field>
                                 <FieldLabel htmlFor="boPhanChaId">Bộ phận cha</FieldLabel>
-                                <Select key={loai} id="boPhanChaId" className="w-full border-input bg-background text-foreground" {...form.register("boPhanChaId")}>
+                                <Controller control={form.control} name="boPhanChaId" render={({ field }) => <Select key={loai} id="boPhanChaId" name={field.name} value={field.value ?? ""} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} className="w-full border-input bg-background text-foreground">
                                     <option value="">Chọn bộ phận cha</option>
                                     {danhSachCha.map((b) => (
                                         <option key={b.id} value={b.id}>{b.ten} ({TEN_LOAI_BO_PHAN[b.loai]})</option>
                                     ))}
-                                </Select>
+                                </Select>} />
                                 <FieldError errors={[form.formState.errors.boPhanChaId]} />
                             </Field>
                         )}
@@ -247,12 +247,12 @@ export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacD
                         {LoaiBpCanChonNhom.includes(loai as LoaiBoPhan) && (
                             <Field>
                                 <FieldLabel htmlFor="nhom">Nhóm</FieldLabel>
-                                <Select id="nhom" className="w-full border-input bg-background text-foreground" {...form.register("nhom")}>
+                                <Controller control={form.control} name="nhom" render={({ field }) => <Select id="nhom" name={field.name} value={field.value ?? ""} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} className="w-full border-input bg-background text-foreground">
                                     <option value="">Chọn nhóm</option>
                                     {Object.values(NhomDonVi).map((nhom) => (
                                         <option key={nhom} value={nhom}>{TEN_NHOM_BO_PHAN[nhom]}</option>
                                     ))}
-                                </Select>
+                                </Select>} />
                                 <FieldError errors={[form.formState.errors.nhom]} />
                             </Field>
                         )}

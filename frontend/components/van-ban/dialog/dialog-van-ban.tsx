@@ -35,7 +35,7 @@ import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FileText } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 type Props = {
   open: boolean;
@@ -349,11 +349,15 @@ function NoiDungDialogVanBan({
             <FieldLabel htmlFor="loaiVanBanId">
               Loại văn bản <span className="text-destructive">*</span>
             </FieldLabel>
-            <Select
+            <Controller control={form.control} name="loaiVanBanId" render={({ field }) => <Select
               id="loaiVanBanId"
+              name={field.name}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
               disabled={dangGui || dsLoaiVanBanChon.length === 0}
               className="h-10 w-full border-input bg-background text-sm text-foreground"
-              {...form.register("loaiVanBanId")}
             >
               <option value="">Chọn loại văn bản</option>
               {dsLoaiVanBanChon.map((loai) => (
@@ -361,7 +365,7 @@ function NoiDungDialogVanBan({
                   {loai.ten}
                 </option>
               ))}
-            </Select>
+            </Select>} />
             {dsLoaiVanBanChon.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 Chưa có loại văn bản nào đang sử dụng.
@@ -374,11 +378,15 @@ function NoiDungDialogVanBan({
             <FieldLabel htmlFor="boPhanQuanLyId">
               Bộ phận quản lý <span className="text-destructive">*</span>
             </FieldLabel>
-            <Select
+            <Controller control={form.control} name="boPhanQuanLyId" render={({ field }) => <Select
               id="boPhanQuanLyId"
+              name={field.name}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
               disabled={dangGui || dsBoPhanCoQuyen.length === 0}
               className="h-10 w-full border-input bg-background text-sm text-foreground"
-              {...form.register("boPhanQuanLyId")}
             >
               <option value="">Chọn bộ phận quản lý</option>
               {dsBoPhanCoQuyen.map((bp) => (
@@ -386,7 +394,7 @@ function NoiDungDialogVanBan({
                   {bp.ten}
                 </option>
               ))}
-            </Select>
+            </Select>} />
             {dsBoPhanCoQuyen.length === 0 && (
               <p className="text-xs text-muted-foreground">
                 Bạn chưa có quyền tải văn bản lên ở bộ phận nào.
@@ -456,16 +464,20 @@ function NoiDungDialogVanBan({
             <FieldLabel htmlFor="trangThai">
               Trạng thái <span className="text-destructive">*</span>
             </FieldLabel>
-            <Select
+            <Controller control={form.control} name="trangThai" render={({ field }) => <Select
               id="trangThai"
+              name={field.name}
+              value={field.value}
+              onValueChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
               disabled={dangGui}
               className="h-10 w-full border-input bg-background text-sm text-foreground"
-              {...form.register("trangThai")}
             >
               <option value={TrangThaiVanBan.CON_HIEU_LUC}>Còn hiệu lực</option>
               <option value={TrangThaiVanBan.HET_HIEU_LUC}>Hết hiệu lực</option>
               <option value={TrangThaiVanBan.DA_AN}>Đã ẩn</option>
-            </Select>
+            </Select>} />
             <FieldError errors={[form.formState.errors.trangThai]} />
           </Field>
         )}

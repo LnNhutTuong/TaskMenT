@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { QUYEN } from "@/constants/quyen";
@@ -156,7 +157,7 @@ export default function QuanLyLoaiVanBan() {
                         className="border-input bg-background text-foreground sm:max-w-sm"
                     />
                     <label className="sr-only" htmlFor="loc-trang-thai">Lọc theo trạng thái</label>
-                    <select
+                    <Select
                         id="loc-trang-thai"
                         value={locTrangThai}
                         onChange={(event) => {
@@ -168,7 +169,7 @@ export default function QuanLyLoaiVanBan() {
                         <option value="tat-ca">Tất cả trạng thái</option>
                         <option value="dang-dung">Đang dùng</option>
                         <option value="da-tat">Đã tắt</option>
-                    </select>
+                    </Select>
                     {duocQuanLy && <Button className="sm:ml-auto" variant="create" onClick={() => setDangThem(true)}><Plus/>Thêm loại văn bản</Button>}
                 </div>
 

@@ -15,7 +15,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 type Props = {
   open: boolean;
@@ -79,7 +79,7 @@ export default function DialogMucTieu({ open, onOpenChange, mucTieuDangSua }: Pr
         ) : (
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FieldGroup>
-              <Field><FieldLabel htmlFor="muc-tieu-bo-phan">Bộ phận</FieldLabel><Select id="muc-tieu-bo-phan" disabled={isEdit} className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground" {...form.register("boPhanId")}><option value="">Chọn bộ phận</option>{dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}</Select><FieldError errors={[form.formState.errors.boPhanId]} /></Field>
+              <Field><FieldLabel htmlFor="muc-tieu-bo-phan">Bộ phận</FieldLabel><Controller control={form.control} name="boPhanId" render={({ field }) => <Select id="muc-tieu-bo-phan" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} disabled={isEdit} className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"><option value="">Chọn bộ phận</option>{dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}</Select>} /><FieldError errors={[form.formState.errors.boPhanId]} /></Field>
               <Field><FieldLabel htmlFor="muc-tieu-tieu-de">Tiêu đề</FieldLabel><Input id="muc-tieu-tieu-de" {...form.register("tieuDe")} /><FieldError errors={[form.formState.errors.tieuDe]} /></Field>
               <Field><FieldLabel htmlFor="muc-tieu-mo-ta">Mô tả</FieldLabel><textarea id="muc-tieu-mo-ta" rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground" {...form.register("moTa")} /><FieldError errors={[form.formState.errors.moTa]} /></Field>
               <div className="grid gap-4 sm:grid-cols-2">

@@ -7,12 +7,12 @@ import { doiVaiTroSchema, type doiVaiTroType } from "@/features/bo-phan/schema/d
 import type { thanhVienBoPhanType } from "@/features/bo-phan/type/boPhan.type";
 import { useSuaThanhVien, useVaiTroCoTheGan } from "@/hooks/use-bo-phan";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 type Props = { boPhanId: string | null; thanhVien: thanhVienBoPhanType | null; onOpenChange: (open: boolean) => void };
 
 export default function DialogDoiVaiTro({ boPhanId, thanhVien, onOpenChange }: Props) {
-    const { register, handleSubmit, formState: { errors } } = useForm<doiVaiTroType>({
+    const { control, handleSubmit, formState: { errors } } = useForm<doiVaiTroType>({
         resolver: zodResolver(doiVaiTroSchema),
         defaultValues: { vaiTroId: thanhVien?.vaiTro.id ?? "" },
         values: { vaiTroId: thanhVien?.vaiTro.id ?? "" }
@@ -51,13 +51,13 @@ export default function DialogDoiVaiTro({ boPhanId, thanhVien, onOpenChange }: P
                             ) : isError ? (
                                 <p className="text-sm text-destructive">Không thể tải danh sách vai trò.</p>
                             ) : (
-                                <Select id="vaiTroId" className="w-full border-input bg-background text-foreground" defaultValue={thanhVien?.vaiTro.id} {...register("vaiTroId")}>
+                                <Controller control={control} name="vaiTroId" render={({ field }) => <Select id="vaiTroId" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} className="w-full border-input bg-background text-foreground">
                                     {dsVaiTro?.length ? dsVaiTro.map((vaiTro) => (
                                         <option key={vaiTro.id} value={vaiTro.id}>
                                             {vaiTro.ten}{vaiTro.id === thanhVien?.vaiTro.id ? " (hiện tại)" : ""}
                                         </option>
                                     )) : <option value="" disabled>Không có vai trò khả dụng.</option>}
-                                </Select>
+                                </Select>} />
                             )}
                             <FieldError errors={[errors.vaiTroId]} />
                         </Field>
