@@ -36,11 +36,22 @@ export class MucTieuService {
   }  
 
   async create(dto: CreateMucTieuDto, userId: string) {
-  
-    await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.MUC_TIEU_TAO, dto.boPhanId);
+
+    const boPhan = await this.prisma.boPhan.findUnique({
+      where:{
+        id: dto.boPhanId,
+        ngungHoatDong: false
+      }
+    })
+
+    if(!boPhan){
+      throw new NotFoundException("Không tìm thấy bộ phận");
+    }
+
+    await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.MUC_TIEU_TAO, boPhan.id);
 
     await this.kiemTraKhoangNgay(dto.ngayBatDau, dto.ngayKetThuc);
-
+    
     return this.prisma.mucTieu.create({
       data:{
         ...dto,
@@ -61,9 +72,7 @@ export class MucTieuService {
       where = {
         boPhanId: query.boPhanId,
       }
-    } 
-
-    if(!laAdmin){
+    } else if(!laAdmin){
       const listBoPhan = await this.permissionService.layBoPhanCoQuyen(userId, QUYEN.MUC_TIEU_XEM);
       where = {
         ...where,
@@ -72,6 +81,17 @@ export class MucTieuService {
         }
       }
     }
+
+    if(query.tuKhoa){
+      where = {
+        ...where,
+        tieuDe:{
+          contains: query.tuKhoa,
+          mode: 'insensitive'
+        }
+      }
+    }
+
     const [data, count] = await Promise.all([
       this.prisma.mucTieu.findMany({
         where: {
@@ -80,10 +100,6 @@ export class MucTieuService {
           boPhan: {
             ngungHoatDong: false,
           },
-          tieuDe:{
-            contains: query.tuKhoa,
-            mode: 'insensitive'
-          }
         },
         include: {
           boPhan: {
@@ -177,8 +193,10 @@ export class MucTieuService {
 
     await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.MUC_TIEU_SUA, mucTieu.boPhanId);
 
-    if(dto.ngayBatDau || dto.ngayKetThuc){
-      await this.kiemTraKhoangNgay(dto.ngayBatDau, dto.ngayKetThuc);
+    if (dto.ngayBatDau || dto.ngayKetThuc) {
+      const ngayBatDau = dto.ngayBatDau ?? mucTieu.ngayBatDau;
+      const ngayKetThuc = dto.ngayKetThuc ?? mucTieu.ngayKetThuc;
+      await this.kiemTraKhoangNgay(ngayBatDau, ngayKetThuc);
     }
 
     return this.prisma.mucTieu.update({
@@ -187,8 +205,8 @@ export class MucTieuService {
       },
       data:{
         ...dto,
-        ngayBatDau: dto.ngayBatDau ? new Date(dto.ngayBatDau) : null,
-        ngayKetThuc: dto.ngayKetThuc ? new Date(dto.ngayKetThuc) : null,
+        ngayBatDau: dto.ngayBatDau !== undefined ? (dto.ngayBatDau ? new Date(dto.ngayBatDau) : null) : undefined,
+        ngayKetThuc: dto.ngayKetThuc !== undefined ? (dto.ngayKetThuc? new Date(dto.ngayKetThuc) : null) : undefined
       }
     })
   }
