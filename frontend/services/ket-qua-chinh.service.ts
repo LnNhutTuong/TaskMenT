@@ -1,4 +1,4 @@
-import { KetQuaChinhType, SuaKetQuaChinhBody, TaoKetQuaChinhBody } from "@/features/muc-tieu/type/muc-tieu.type";
+import { CapnhatTienDoBody, KetQuaChinhType, SuaKetQuaChinhBody, TaoKetQuaChinhBody } from "@/features/muc-tieu/type/muc-tieu.type";
 import { clientApi } from "@/lib/axios/client";
 
 export const ketQuaChinhApi = {
@@ -19,6 +19,11 @@ export const ketQuaChinhApi = {
 
     xoaKetQuaChinh: async (ketQuaChinhId: string) => {
         const {data} = await clientApi.delete<KetQuaChinhType>(`/ket-qua-chinh/${ketQuaChinhId}`);
+        return data
+    },
+
+    capNhatTienDo: async (ketQuaChinhId: string, body: CapnhatTienDoBody) => {
+        const {data} = await clientApi.patch<KetQuaChinhType>(`/ket-qua-chinh/${ketQuaChinhId}/tien-do`, body)
         return data
     }
 }

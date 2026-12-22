@@ -397,4 +397,142 @@ describe('KetQuaChinhService', () => {
       expect(prismaMock.ketQuaChinh.delete).not.toHaveBeenCalled();
     });
   });
+
+  describe('capNhatTienDo', () => {
+    it('cập nhật tiến độ mục tiêu tăng (kể cả vượt 100%) và trả về đúng tienDo', async () => {
+      await buildModule(
+        [{ id: 'mt-1', boPhanId: 'bp-1', deletedAt: null }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-1',
+            tieuDe: 'Hoàn thành 10 bài báo',
+            giaTriBatDau: 0,
+            giaTriHienTai: 0,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+
+      const res = await service.capNhatTienDo('kqc-1', { giaTriHienTai: 12 }, 'user-1');
+
+      expect(permissionMock.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1',
+        QUYEN.KET_QUA_CHINH_SUA,
+        'bp-1',
+      );
+      expect(prismaMock.ketQuaChinh.update).toHaveBeenCalledWith({
+        where: { id: 'kqc-1' },
+        data: { giaTriHienTai: 12 },
+      });
+      expect(res.giaTriHienTai).toBe(12);
+      expect(res.tienDo).toBe(120);
+    });
+
+    it('cập nhật tiến độ mục tiêu giảm và trả về đúng tienDo', async () => {
+      await buildModule(
+        [{ id: 'mt-1', boPhanId: 'bp-1', deletedAt: null }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-1',
+            tieuDe: 'Giảm thời gian xử lý',
+            giaTriBatDau: 20,
+            giaTriHienTai: 20,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+
+      const res = await service.capNhatTienDo('kqc-1', { giaTriHienTai: 14 }, 'user-1');
+
+      expect(res.giaTriHienTai).toBe(14);
+      expect(res.tienDo).toBe(60);
+    });
+
+    it('ném BadRequestException khi mục tiêu tăng nhưng giaTriHienTai nhỏ hơn giaTriBatDau', async () => {
+      await buildModule(
+        [{ id: 'mt-1', boPhanId: 'bp-1', deletedAt: null }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-1',
+            tieuDe: 'KR tăng',
+            giaTriBatDau: 5,
+            giaTriHienTai: 5,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+
+      await expect(
+        service.capNhatTienDo('kqc-1', { giaTriHienTai: 4 }, 'user-1'),
+      ).rejects.toThrow(BadRequestException);
+      expect(prismaMock.ketQuaChinh.update).not.toHaveBeenCalled();
+    });
+
+    it('ném BadRequestException khi mục tiêu giảm nhưng giaTriHienTai lớn hơn giaTriBatDau', async () => {
+      await buildModule(
+        [{ id: 'mt-1', boPhanId: 'bp-1', deletedAt: null }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-1',
+            tieuDe: 'KR giảm',
+            giaTriBatDau: 20,
+            giaTriHienTai: 20,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+
+      await expect(
+        service.capNhatTienDo('kqc-1', { giaTriHienTai: 25 }, 'user-1'),
+      ).rejects.toThrow(BadRequestException);
+      expect(prismaMock.ketQuaChinh.update).not.toHaveBeenCalled();
+    });
+
+    it('ném ForbiddenException khi không có quyền sửa kết quả chính', async () => {
+      await buildModule(
+        [{ id: 'mt-1', boPhanId: 'bp-1', deletedAt: null }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-1',
+            tieuDe: 'KR 1',
+            giaTriBatDau: 0,
+            giaTriHienTai: 0,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+      permissionMock.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+
+      await expect(
+        service.capNhatTienDo('kqc-1', { giaTriHienTai: 5 }, 'user-1'),
+      ).rejects.toThrow(ForbiddenException);
+      expect(prismaMock.ketQuaChinh.update).not.toHaveBeenCalled();
+    });
+
+    it('ném NotFoundException khi mục tiêu cha đã bị xóa mềm', async () => {
+      await buildModule(
+        [{ id: 'mt-1', boPhanId: 'bp-1', deletedAt: new Date('2026-01-01') }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-1',
+            tieuDe: 'KR 1',
+            giaTriBatDau: 0,
+            giaTriHienTai: 0,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+
+      await expect(
+        service.capNhatTienDo('kqc-1', { giaTriHienTai: 5 }, 'user-1'),
+      ).rejects.toThrow(NotFoundException);
+      expect(prismaMock.ketQuaChinh.update).not.toHaveBeenCalled();
+    });
+  });
 });

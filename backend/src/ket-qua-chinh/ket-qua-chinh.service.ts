@@ -4,6 +4,8 @@ import { UpdateKetQuaChinhDto } from './dto/update-ket-qua-chinh.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { QUYEN } from '../permission/constants/quyen-han.constants.js';
+import { tinhTienDoKetQuaChinh } from './utils/tinh-tien-do.util.js';
+import { CapNhatTienDoDto } from './dto/cap-nhat-tien-do.dto.js';
 
 @Injectable()
 export class KetQuaChinhService {
@@ -62,6 +64,21 @@ export class KetQuaChinhService {
     }
   }
 
+  private kemTienDo(kr: {
+      giaTriBatDau: number;
+      giaTriHienTai: number;
+      giaTriMucTieu: number;
+  }) {
+      return {
+          ...kr,
+          tienDo: tinhTienDoKetQuaChinh(
+              kr.giaTriBatDau,
+              kr.giaTriHienTai,
+              kr.giaTriMucTieu
+          ),
+      };
+  }
+
   async create(dto: CreateKetQuaChinhDto, userId: string) {
     const mucTieu = await this.timMucTieuHoatDong(dto.mucTieuId);
 
@@ -70,20 +87,21 @@ export class KetQuaChinhService {
     const giaTriBatDau = dto.giaTriBatDau ?? 0;
 
     await this.kiemTraGiaTri(giaTriBatDau, dto.giaTriMucTieu);
-
-    return await this.prisma.ketQuaChinh.create({
+    
+    const ketQuaChinh = await this.prisma.ketQuaChinh.create({
       data:{
         ...dto,
         giaTriHienTai: giaTriBatDau,
       }
     })
+    return this.kemTienDo(ketQuaChinh);
   }
 
   async findAllByMucTieu(mucTieuId: string, userId: string) {
     const mucTieu = await this.timMucTieuHoatDong(mucTieuId);
     await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.KET_QUA_CHINH_XEM, mucTieu.boPhanId);
 
-    return await this.prisma.ketQuaChinh.findMany({
+    const ketQuaChinh = await this.prisma.ketQuaChinh.findMany({
       where:{
         mucTieuId
       },
@@ -91,6 +109,8 @@ export class KetQuaChinhService {
         createdAt: 'asc'
       }
     })
+
+    return ketQuaChinh.map(this.kemTienDo);
   }
 
   async findOne(ketQuaChinhId: string, userId: string) {
@@ -98,11 +118,7 @@ export class KetQuaChinhService {
     
     await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.KET_QUA_CHINH_XEM, ketQuaChinh.mucTieu.boPhanId);
 
-    return this.prisma.ketQuaChinh.findUnique({
-      where:{
-        id: ketQuaChinh.id
-      }
-    })
+    return this.kemTienDo(ketQuaChinh);
   }
 
   async update(ketQuaChinhId: string, dto: UpdateKetQuaChinhDto, userId: string) {
@@ -114,7 +130,7 @@ export class KetQuaChinhService {
       await this.kiemTraGiaTri(dto.giaTriBatDau ?? ketQuaChinh.giaTriBatDau , dto.giaTriMucTieu ?? ketQuaChinh.giaTriMucTieu);
     }
 
-    return this.prisma.ketQuaChinh.update({
+    const ketQuaChinhSauCapNhat = await this.prisma.ketQuaChinh.update({
       where:{
         id: ketQuaChinh.id
       },
@@ -123,6 +139,7 @@ export class KetQuaChinhService {
       }
     })
 
+    return this.kemTienDo(ketQuaChinhSauCapNhat);
   }
 
   async remove(ketQuaChinhId: string, userId: string) {
@@ -145,4 +162,30 @@ export class KetQuaChinhService {
       },
     })
   }
+
+  async capNhatTienDo(ketQuaChinhId: string, dto: CapNhatTienDoDto, userId: string){
+    const ketQuaChinh = await this.timKetQuaChinh(ketQuaChinhId);
+
+    await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.KET_QUA_CHINH_SUA, ketQuaChinh.mucTieu.boPhanId);
+
+    if(ketQuaChinh.giaTriMucTieu > ketQuaChinh.giaTriBatDau && dto.giaTriHienTai < ketQuaChinh.giaTriBatDau){
+      throw new BadRequestException("Giá trị hiện tại không được nhỏ hơn giá trị bắt đầu");
+    }
+
+    if(ketQuaChinh.giaTriMucTieu < ketQuaChinh.giaTriBatDau && dto.giaTriHienTai > ketQuaChinh.giaTriBatDau){
+      throw new BadRequestException("Giá trị hiện tại không được lớn hơn giá trị bắt đầu");
+    }
+
+    const ketQuaChinhSauCapNhat = await this.prisma.ketQuaChinh.update({
+      where:{
+        id: ketQuaChinh.id
+      },
+      data:{
+        giaTriHienTai: dto.giaTriHienTai
+      }
+    })
+
+    return this.kemTienDo(ketQuaChinhSauCapNhat);
+  }
+
 }
