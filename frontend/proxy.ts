@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { DANH_SACH_MENU } from "./constants/menu";
 // import { auth0 } from "./lib/auth0";
 
 // export async function proxy(request: NextRequest) {
@@ -6,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 // }
 
 // 1. Định nghĩa các tiền tố route cần bảo vệ
-const protectedPrefixes = ["/trang-chu", "/bo-phan", "/nguoi-dung", "/vai-tro", "/van-ban" ];
+const protectedPrefixes = DANH_SACH_MENU.map((menu) => menu.duongDan);
 
 // 2. Định nghĩa các route đăng nhập/đăng ký
 const authPrefixes = ["/auth/login"];
