@@ -52,9 +52,9 @@ export const ketQuaChinhSchema = z
 
     donViDo: z.string().optional(),
 
-    giaTriBatDau: z.coerce.number().default(0),
+    giaTriBatDau: z.number("Vui lòng nhập giá trị bắt đầu hợp lệ"),
 
-    giaTriMucTieu: z.coerce.number(),
+    giaTriMucTieu: z.number("Vui lòng nhập giá trị mục tiêu hợp lệ"),
   })
   .refine(
     (data) => data.giaTriMucTieu !== data.giaTriBatDau,

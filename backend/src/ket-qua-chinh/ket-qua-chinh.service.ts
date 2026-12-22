@@ -110,8 +110,8 @@ export class KetQuaChinhService {
 
     await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.KET_QUA_CHINH_SUA, ketQuaChinh.mucTieu.boPhanId);
 
-    if(dto.giaTriBatDau || dto.giaTriMucTieu){
-      await this.kiemTraGiaTri(ketQuaChinh.giaTriBatDau ?? dto.giaTriBatDau, ketQuaChinh.giaTriMucTieu ?? dto.giaTriMucTieu);
+    if(dto.giaTriBatDau !== undefined || dto.giaTriMucTieu !== undefined){
+      await this.kiemTraGiaTri(dto.giaTriBatDau ?? ketQuaChinh.giaTriBatDau , dto.giaTriMucTieu ?? ketQuaChinh.giaTriMucTieu);
     }
 
     return this.prisma.ketQuaChinh.update({
