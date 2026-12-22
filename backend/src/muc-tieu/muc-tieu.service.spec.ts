@@ -58,6 +58,16 @@ function createFakeMucTieuPrisma(
 
   return {
     getRows: () => rows,
+    boPhan: {
+      findUnique: vi.fn(
+        async ({ where }: { where: { id: string; ngungHoatDong?: boolean } }) => {
+          return {
+            id: where.id,
+            ngungHoatDong: where.ngungHoatDong ?? false,
+          };
+        },
+      ),
+    },
     mucTieu: {
       findFirst: vi.fn(async ({ where }: { where: Record<string, unknown> }) => {
         return rows.find((r) => matchesWhere(r, where)) ?? null;
