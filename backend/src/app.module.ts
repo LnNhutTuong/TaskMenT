@@ -19,6 +19,8 @@ import { StorageModule } from './storage/storage.module.js';
 import { TepTinModule } from './tep-tin/tep-tin.module.js';
 import { LoaiVanBanModule } from './loai-van-ban/loai-van-ban.module.js';
 import { VanBanModule } from './van-ban/van-ban.module.js';
+import { MucTieuModule } from './muc-tieu/muc-tieu.module.js';
+import { KetQuaChinhModule } from './ket-qua-chinh/ket-qua-chinh.module.js';
 
 @Module({
   imports: [
@@ -35,7 +37,7 @@ import { VanBanModule } from './van-ban/van-ban.module.js';
     NguoiDungModule, 
     ExcelModule, 
     NhapExcelModule, 
-    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule,
+    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule, MucTieuModule, KetQuaChinhModule,
   ],
 
   controllers: [AppController],
