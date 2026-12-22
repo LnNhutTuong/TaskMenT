@@ -279,6 +279,7 @@ describe('MucTieuService', () => {
           ngayBatDau: new Date('2026-01-01'),
           ngayKetThuc: new Date('2026-03-31'),
           deletedAt: null,
+          ketQuaChinh: [],
         },
       ]);
 
