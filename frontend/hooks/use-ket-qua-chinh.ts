@@ -1,4 +1,4 @@
-import { SuaKetQuaChinhBody, TaoKetQuaChinhBody } from "@/features/muc-tieu/type/muc-tieu.type"
+import { CapnhatTienDoBody, SuaKetQuaChinhBody, TaoKetQuaChinhBody } from "@/features/muc-tieu/type/muc-tieu.type"
 import { ketQuaChinhApi } from "@/services/ket-qua-chinh.service"
 import { layThongBaoLoi } from "@/utils/lay-thong-bao"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -66,6 +66,28 @@ export const useXoaKetQuaChinh = (ketQuaChinhId: string) => {
             queryClient.invalidateQueries({ queryKey: ["muc-tieu"] })
             queryClient.invalidateQueries({ queryKey: ["ket-qua-chinh"] })
             toast.success("Xóa kết quả chính thành công",
+                { description: new Date().toLocaleString(), }
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                { description: new Date().toLocaleString(), }
+            )
+        }
+    })
+}
+
+export const useCapNhatTienDo = (ketQuaChinhId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: CapnhatTienDoBody) => ketQuaChinhApi.capNhatTienDo(ketQuaChinhId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ["muc-tieu"] })
+            queryClient.invalidateQueries({ queryKey: ["ket-qua-chinh"] })
+            toast.success("Cập nhật tiến độ thành công",
                 { description: new Date().toLocaleString(), }
             )
         },

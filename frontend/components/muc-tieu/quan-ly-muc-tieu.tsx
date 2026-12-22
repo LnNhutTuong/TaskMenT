@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import DialogCapNhatTienDo from "@/components/muc-tieu/dialog/dialog-cap-nhat-tien-do";
 import DialogKetQuaChinh from "@/components/muc-tieu/dialog/dialog-ket-qua-chinh";
 import DialogMucTieu from "@/components/muc-tieu/dialog/dialog-muc-tieu";
 import { QUYEN, type MaQuyen } from "@/constants/quyen";
@@ -18,6 +19,7 @@ import { useXoaKetQuaChinh } from "@/hooks/use-ket-qua-chinh";
 import { useChiTietMucTieu, useDsMucTieu, useXoaMucTieu } from "@/hooks/use-muc-tieu";
 import { usePermission } from "@/hooks/use-permission";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
+import { dinhDangGiaTriTienDo, layMauTienDo } from "@/utils/muc-tieu/mau-tien-do";
 import { Plus } from "lucide-react";
 import { useMemo, useState, type KeyboardEvent } from "react";
 
@@ -29,8 +31,19 @@ function dinhDangNgay(ngay?: string | number | null) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("vi-VN");
 }
 
-function dinhDangGiaTri(giaTri: number) {
-  return new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 }).format(giaTri);
+function ThanhTienDo({ tienDo }: { tienDo: number }) {
+  const giaTriHienThi = Number.isFinite(tienDo) ? tienDo : 0;
+  const doRong = Math.min(100, giaTriHienThi);
+  const mauTienDo = layMauTienDo(giaTriHienThi);
+
+  return (
+    <div className="min-w-28 space-y-1.5">
+      <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Tiến độ mục tiêu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={doRong} aria-valuetext={`${dinhDangGiaTriTienDo(giaTriHienThi)}%`}>
+        <div className={`h-full rounded-full ${mauTienDo.thanh}`} style={{ width: `${doRong}%` }} />
+      </div>
+      <p className={`text-xs tabular-nums ${mauTienDo.nhan}`}>{dinhDangGiaTriTienDo(giaTriHienThi)}%</p>
+    </div>
+  );
 }
 
 function DongMucTieu({
@@ -64,6 +77,7 @@ function DongMucTieu({
       <TableCell>{dinhDangNgay(mucTieu.ngayBatDau)}</TableCell>
       <TableCell>{dinhDangNgay(mucTieu.ngayKetThuc)}</TableCell>
       <TableCell className="text-center tabular-nums">{mucTieu._count?.ketQuaChinh ?? 0}</TableCell>
+      <TableCell><ThanhTienDo tienDo={mucTieu.tienDo} /></TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
           {coQuyenSua && <Button type="button" variant="outline" size="sm" onClick={(event) => { event.stopPropagation(); onSua(mucTieu); }}>Sửa</Button>}
@@ -95,22 +109,22 @@ function BangMucTieu({
 }) {
   if (isLoading) {
     return (
-      <Table><TableHeader><TableRow><TableHead>Mục tiêu</TableHead><TableHead>Bộ phận</TableHead><TableHead>Ngày bắt đầu</TableHead><TableHead>Ngày kết thúc</TableHead><TableHead className="text-center">Kết quả chính</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>
-        {Array.from({ length: SO_DONG_MOI_TRANG }, (_, index) => <TableRow key={index} aria-label="Đang tải danh sách mục tiêu">{Array.from({ length: 6 }, (_, cot) => <TableCell key={cot}><Skeleton className="h-4 w-24" /></TableCell>)}</TableRow>)}
+      <Table><TableHeader><TableRow><TableHead>Mục tiêu</TableHead><TableHead>Bộ phận</TableHead><TableHead>Ngày bắt đầu</TableHead><TableHead>Ngày kết thúc</TableHead><TableHead className="text-center">Kết quả chính</TableHead><TableHead>Tiến độ</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>
+        {Array.from({ length: SO_DONG_MOI_TRANG }, (_, index) => <TableRow key={index} aria-label="Đang tải danh sách mục tiêu">{Array.from({ length: 7 }, (_, cot) => <TableCell key={cot}><Skeleton className="h-4 w-24" /></TableCell>)}</TableRow>)}
       </TableBody></Table>
     );
   }
 
   if (isError) {
-    return <Table><TableBody><TableRow><TableCell colSpan={6} className="h-40 text-center"><div className="space-y-3 text-sm text-muted-foreground"><p>Không thể tải danh sách mục tiêu.</p><Button type="button" variant="outline" onClick={onThuLai}>Thử lại</Button></div></TableCell></TableRow></TableBody></Table>;
+    return <Table><TableBody><TableRow><TableCell colSpan={7} className="h-40 text-center"><div className="space-y-3 text-sm text-muted-foreground"><p>Không thể tải danh sách mục tiêu.</p><Button type="button" variant="outline" onClick={onThuLai}>Thử lại</Button></div></TableCell></TableRow></TableBody></Table>;
   }
 
   if (dsMucTieu.length === 0) {
-    return <Table><TableBody><TableRow><TableCell colSpan={6} className="h-40 text-center text-sm text-muted-foreground">Chưa có mục tiêu phù hợp.</TableCell></TableRow></TableBody></Table>;
+    return <Table><TableBody><TableRow><TableCell colSpan={7} className="h-40 text-center text-sm text-muted-foreground">Chưa có mục tiêu phù hợp.</TableCell></TableRow></TableBody></Table>;
   }
 
   return (
-    <Table><TableHeader><TableRow><TableHead>Mục tiêu</TableHead><TableHead>Bộ phận</TableHead><TableHead>Ngày bắt đầu</TableHead><TableHead>Ngày kết thúc</TableHead><TableHead className="text-center">Kết quả chính</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>
+    <Table><TableHeader><TableRow><TableHead>Mục tiêu</TableHead><TableHead>Bộ phận</TableHead><TableHead>Ngày bắt đầu</TableHead><TableHead>Ngày kết thúc</TableHead><TableHead className="text-center">Kết quả chính</TableHead><TableHead>Tiến độ</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>
       {dsMucTieu.map((item) => <DongMucTieu key={item.id} mucTieu={item} onMoChiTiet={onMoChiTiet} onSua={onSua} onXoa={onXoa} coQuyenSua={coQuyenTaiBoPhan(QUYEN.MUC_TIEU_SUA, item.boPhanId)} coQuyenXoa={coQuyenTaiBoPhan(QUYEN.MUC_TIEU_XOA, item.boPhanId)} />)}
     </TableBody></Table>
   );
@@ -140,6 +154,7 @@ export default function QuanLyMucTieu() {
   const [ketQuaDangSua, setKetQuaDangSua] = useState<KetQuaChinhType | null>(null);
   const [moDialogKetQua, setMoDialogKetQua] = useState(false);
   const [ketQuaCanXoa, setKetQuaCanXoa] = useState<KetQuaChinhType | null>(null);
+  const [ketQuaDangCapNhat, setKetQuaDangCapNhat] = useState<KetQuaChinhType | null>(null);
   const chiTietId = mucTieuDangChon?.id ?? null;
   const { data: chiTiet, isLoading: dangTaiChiTiet, isError: loiChiTiet, refetch: taiLaiChiTiet } = useChiTietMucTieu(chiTietId);
   const xoaMucTieu = useXoaMucTieu();
@@ -169,6 +184,12 @@ export default function QuanLyMucTieu() {
     if (!open) {
       setMoDialogKetQua(false);
       setKetQuaDangSua(null);
+      if (chiTietId) void taiLaiChiTiet();
+    }
+  };
+  const dongDialogCapNhatTienDo = (open: boolean) => {
+    if (!open) {
+      setKetQuaDangCapNhat(null);
       if (chiTietId) void taiLaiChiTiet();
     }
   };
@@ -254,6 +275,15 @@ export default function QuanLyMucTieu() {
             <div className="px-4 text-sm text-muted-foreground"><p>Không thể tải chi tiết mục tiêu.</p><Button className="mt-3" type="button" variant="outline" size="sm" onClick={() => taiLaiChiTiet()}>Thử lại</Button></div>
           ) : chiTiet ? (
             <div className="space-y-6 px-4 pb-6">
+              <section className="space-y-2 rounded-lg border border-border bg-muted/30 p-4">
+                <div className="flex items-center justify-between gap-3 text-sm">
+                  <h3 className="font-medium">Tiến độ tổng</h3>
+                  <span className={`tabular-nums ${layMauTienDo(chiTiet.tienDo).nhan}`}>{dinhDangGiaTriTienDo(chiTiet.tienDo)}%</span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Tiến độ tổng mục tiêu" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, chiTiet.tienDo)} aria-valuetext={`${dinhDangGiaTriTienDo(chiTiet.tienDo)}%`}>
+                  <div className={`h-full rounded-full ${layMauTienDo(chiTiet.tienDo).thanh}`} style={{ width: `${Math.min(100, chiTiet.tienDo)}%` }} />
+                </div>
+              </section>
               <section className="space-y-2">
                 <h3 className="font-medium">Mô tả</h3>
                 <p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTa || "Chưa có mô tả."}</p>
@@ -272,10 +302,12 @@ export default function QuanLyMucTieu() {
                         <div className="space-y-2">
                           <p className="font-medium">{ketQua.tieuDe}</p>
                           {ketQua.moTa && <p className="text-sm leading-6 text-muted-foreground">{ketQua.moTa}</p>}
-                          <p className="text-sm tabular-nums">{dinhDangGiaTri(ketQua.giaTriBatDau)} <span className="px-1 text-muted-foreground">→</span> {dinhDangGiaTri(ketQua.giaTriMucTieu)}{ketQua.donViDo ? ` ${ketQua.donViDo}` : ""}</p>
+                          <p className="text-sm tabular-nums">{dinhDangGiaTriTienDo(ketQua.giaTriBatDau)} <span className="px-1 text-muted-foreground">→</span> {dinhDangGiaTriTienDo(ketQua.giaTriHienTai)} / {dinhDangGiaTriTienDo(ketQua.giaTriMucTieu)}{ketQua.donViDo ? ` ${ketQua.donViDo}` : ""}</p>
+                          <ThanhTienDo tienDo={ketQua.tienDo} />
                         </div>
                         {(coQuyenTaiBoPhan(QUYEN.KET_QUA_CHINH_SUA, chiTiet.boPhanId) || coQuyenTaiBoPhan(QUYEN.KET_QUA_CHINH_XOA, chiTiet.boPhanId)) && (
                           <div className="flex gap-2 border-t border-border pt-3">
+                            {coQuyenTaiBoPhan(QUYEN.KET_QUA_CHINH_SUA, chiTiet.boPhanId) && <Button type="button" variant="outline" size="sm" onClick={() => setKetQuaDangCapNhat(ketQua)}>Cập nhật tiến độ</Button>}
                             {coQuyenTaiBoPhan(QUYEN.KET_QUA_CHINH_SUA, chiTiet.boPhanId) && <Button type="button" variant="outline" size="sm" onClick={() => { setKetQuaDangSua(ketQua); setMoDialogKetQua(true); }}>Sửa</Button>}
                             {coQuyenTaiBoPhan(QUYEN.KET_QUA_CHINH_XOA, chiTiet.boPhanId) && <Button type="button" variant="destructive" size="sm" onClick={() => setKetQuaCanXoa(ketQua)}>Xóa</Button>}
                           </div>
@@ -290,6 +322,7 @@ export default function QuanLyMucTieu() {
         </SheetContent>
       </Sheet>
       {chiTietId && <DialogKetQuaChinh open={moDialogKetQua || !!ketQuaDangSua} onOpenChange={dongDialogKetQua} mucTieuId={chiTietId} ketQuaDangSua={ketQuaDangSua} />}
+      <DialogCapNhatTienDo open={!!ketQuaDangCapNhat} onOpenChange={dongDialogCapNhatTienDo} ketQua={ketQuaDangCapNhat} />
       <Dialog open={!!mucTieuCanXoa} onOpenChange={(open) => { if (!open) setMucTieuCanXoa(null); }}>
         <DialogContent>
           <DialogHeader><DialogTitle>Xóa mục tiêu</DialogTitle><DialogDescription>Bạn có chắc muốn xóa mục tiêu “{mucTieuCanXoa?.tieuDe}”? Hành động này sẽ xóa mềm mục tiêu.</DialogDescription></DialogHeader>

@@ -70,3 +70,28 @@ export type MucTieuFormData = z.infer<typeof mucTieuSchema>;
 export type KetQuaChinhFormData = z.infer<
   typeof ketQuaChinhSchema
 >;
+
+export const taoCapNhatTienDoSchema = (
+  giaTriBatDau: number,
+  giaTriMucTieu: number,
+) => {
+  const laTangTienDo = giaTriMucTieu > giaTriBatDau;
+
+  return z.object({
+    giaTriHienTai: z
+      .number({
+        message: "Vui lòng nhập giá trị hiện tại hợp lệ",
+      })
+      .refine(
+        (value) =>
+          laTangTienDo
+            ? value >= giaTriBatDau
+            : value <= giaTriBatDau,
+        {
+          message: laTangTienDo
+            ? `Giá trị hiện tại phải lớn hơn hoặc bằng ${giaTriBatDau}`
+            : `Giá trị hiện tại phải nhỏ hơn hoặc bằng ${giaTriBatDau}`,
+        },
+      ),
+  });
+};

@@ -4,6 +4,7 @@ import { CreateKetQuaChinhDto } from './dto/create-ket-qua-chinh.dto.js';
 import { UpdateKetQuaChinhDto } from './dto/update-ket-qua-chinh.dto.js';
 import { CurrentUser } from '../auth/decorations/current-user.decorator.js';
 import type { AuthUser } from '../auth/types/jwt-payload.type.js';
+import { CapNhatTienDoDto } from './dto/cap-nhat-tien-do.dto.js';
 
 @Controller('ket-qua-chinh')
 export class KetQuaChinhController {
@@ -32,5 +33,10 @@ export class KetQuaChinhController {
   @Delete(':ketQuaChinhId')
   remove(@Param('ketQuaChinhId') ketQuaChinhId: string, @CurrentUser() user:AuthUser) {
     return this.ketQuaChinhService.remove(ketQuaChinhId, user.id);
+  }
+
+  @Patch(':ketQuaChinhId/tien-do')
+  capNhatTienDo(@Param('ketQuaChinhId') ketQuaChinhId: string, @Body() updateTienDoDto: CapNhatTienDoDto, @CurrentUser() user: AuthUser) {
+    return this.ketQuaChinhService.capNhatTienDo(ketQuaChinhId, updateTienDoDto, user.id);
   }
 }

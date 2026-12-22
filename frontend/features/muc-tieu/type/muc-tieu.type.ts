@@ -8,7 +8,8 @@ export type KetQuaChinhType = {
     giaTriMucTieu: number,
     donViDo: string,
     createdAt: string,
-    updatedAt: string
+    updatedAt: string,
+    tienDo: number
 } 
 
 
@@ -29,7 +30,8 @@ export type MucTieuType = {
     }, 
     _count?: {
         ketQuaChinh: number 
-    }
+    },
+    tienDo: number
 }
 
 /** dành cho find ONE */
@@ -70,3 +72,7 @@ export type TaoKetQuaChinhBody = {
 
     
 export type SuaKetQuaChinhBody = Partial<Omit<TaoKetQuaChinhBody, "mucTieuId">>
+
+export type CapnhatTienDoBody = {
+    giaTriHienTai:number
+}

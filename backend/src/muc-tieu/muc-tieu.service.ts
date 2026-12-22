@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { QUYEN } from '../permission/constants/quyen-han.constants.js';
 import { QueryMucTieuDto } from './dto/query-muc-tieu.dto.js';
+import { tinhTienDoKetQuaChinh, tinhTienDoMucTieu } from '../ket-qua-chinh/utils/tinh-tien-do.util.js';
 
 @Injectable()
 export class MucTieuService {
@@ -92,11 +93,19 @@ export class MucTieuService {
               ma: true,
             },
           },
+          ketQuaChinh:{
+            select:{
+              giaTriBatDau: true,
+              giaTriHienTai: true,
+              giaTriMucTieu: true
+            }
+          },
           _count: {
             select: {
               ketQuaChinh: true,
             },
           },
+          
         },
       }),
       this.prisma.mucTieu.count({
@@ -110,32 +119,57 @@ export class MucTieuService {
       }),
     ]);
 
+    const dataDaXuLy = data.map((mt) => {
+      const { ketQuaChinh, ...mucTieu } = mt;
+
+      return {
+          ...mucTieu,
+          tienDo: tinhTienDoMucTieu(ketQuaChinh),
+      };
+    });
+
     return {
-      data,
-      count,
-    }
+        data: dataDaXuLy,
+        count,
+    };
   }
 
   async findOne(mucTieuId: string, userId: string) {
-    const mucTieu = await this.timMucTieu(mucTieuId);
+      const mucTieu = await this.timMucTieu(mucTieuId);
 
-    await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.MUC_TIEU_XEM, mucTieu.boPhanId)
+      await this.permissionService.kiemTraQuyenTrongBoPhan(
+          userId,
+          QUYEN.MUC_TIEU_XEM,
+          mucTieu.boPhanId
+      );
 
-    return this.prisma.mucTieu.findUnique({
-      where:{
-        id: mucTieu.id
-      },
-      include:{
-        boPhan:{
-          select:{
-            id:true,
-            ten:true,
-            ma:true,
-          }
-        },
-        ketQuaChinh: true,
+      const data = await this.prisma.mucTieu.findUnique({
+          where: {
+              id: mucTieu.id,
+          },
+          include: {
+              boPhan: {
+                  select: {
+                      id: true,
+                      ten: true,
+                      ma: true,
+                  },
+              },
+              ketQuaChinh: true,
+          },
+      });
+
+      if (!data) {
+          throw new NotFoundException('Không tìm thấy mục tiêu');
       }
-    })
+
+      const ketQuaChinh = data.ketQuaChinh;
+
+      return {
+          ...data,
+          ketQuaChinh: ketQuaChinh.map((kr) => ({...kr, tienDo: tinhTienDoKetQuaChinh(kr.giaTriBatDau, kr.giaTriHienTai, kr.giaTriMucTieu)})),
+          tienDo: tinhTienDoMucTieu(ketQuaChinh),
+      };
   }
 
   async update(mucTieuId: string, dto: UpdateMucTieuDto, userId: string) {
