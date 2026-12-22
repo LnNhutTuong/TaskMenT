@@ -25,6 +25,22 @@ describe('tinhTienDoKetQuaChinh', () => {
     expect(tinhTienDoKetQuaChinh(10, 10, 10)).toBe(0);
     expect(tinhTienDoKetQuaChinh(10, 5, 20)).toBe(0);
   });
+
+  it.each([
+    [0, 100, 25, 25], // U1: mục tiêu tăng bắt đầu từ 0
+    [20, 80, 50, 50], // U2: mục tiêu tăng bắt đầu khác 0
+    [10, 2, 6, 50], // U3: chỉ tiêu giảm
+    [0, 100, 120, 120], // U4: vượt 100% (không chặn trên)
+    [20, 80, 10, 0], // U5: ngược chiều (chặn dưới về 0%)
+    [50, 50, 50, 0], // U6: mẫu số bằng 0 (không NaN / Infinity)
+  ])(
+    'tính đúng tiến độ với batDau=%i, mucTieu=%i, hienTai=%i => %i%%',
+    (batDau, mucTieu, hienTai, mongDoi) => {
+      const ketQua = tinhTienDoKetQuaChinh(batDau, hienTai, mucTieu);
+      expect(Number.isFinite(ketQua)).toBe(true);
+      expect(ketQua).toBe(mongDoi);
+    },
+  );
 });
 
 describe('tinhTienDoMucTieu', () => {

@@ -348,6 +348,42 @@ describe('KetQuaChinhService', () => {
       );
       expect(prismaMock.ketQuaChinh.update).not.toHaveBeenCalled();
     });
+
+    it('xét quyền theo boPhanId của MucTieu cha trong DB, không theo giá trị client gửi', async () => {
+      await buildModule(
+        [
+          { id: 'mt-db', boPhanId: 'bp-db', deletedAt: null },
+          { id: 'mt-client', boPhanId: 'bp-client', deletedAt: null },
+        ],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-db',
+            tieuDe: 'KR cũ',
+            giaTriBatDau: 0,
+            giaTriHienTai: 0,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+      permissionMock.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+
+      const dtoClientGui = {
+        tieuDe: 'KR mới',
+        mucTieuId: 'mt-client',
+        boPhanId: 'bp-client',
+      } as unknown as Parameters<KetQuaChinhService['update']>[1];
+
+      await expect(service.update('kqc-1', dtoClientGui, 'user-1')).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(permissionMock.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1',
+        QUYEN.KET_QUA_CHINH_SUA,
+        'bp-db',
+      );
+      expect(prismaMock.ketQuaChinh.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('remove', () => {
@@ -394,6 +430,31 @@ describe('KetQuaChinhService', () => {
       );
 
       await expect(service.remove('kqc-1', 'user-1')).rejects.toThrow(BadRequestException);
+      expect(prismaMock.ketQuaChinh.delete).not.toHaveBeenCalled();
+    });
+
+    it('ném ForbiddenException và không xóa khi không có quyền xóa theo MucTieu cha', async () => {
+      await buildModule(
+        [{ id: 'mt-db', boPhanId: 'bp-db', deletedAt: null }],
+        [
+          {
+            id: 'kqc-1',
+            mucTieuId: 'mt-db',
+            tieuDe: 'KR 1',
+            giaTriBatDau: 0,
+            giaTriHienTai: 0,
+            giaTriMucTieu: 10,
+          },
+        ],
+      );
+      permissionMock.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+
+      await expect(service.remove('kqc-1', 'user-1')).rejects.toThrow(ForbiddenException);
+      expect(permissionMock.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1',
+        QUYEN.KET_QUA_CHINH_XOA,
+        'bp-db',
+      );
       expect(prismaMock.ketQuaChinh.delete).not.toHaveBeenCalled();
     });
   });

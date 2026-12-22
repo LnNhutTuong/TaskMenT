@@ -195,6 +195,23 @@ describe('MucTieuService', () => {
       await expect(service.create(dto, 'user-1')).rejects.toThrow(BadRequestException);
       expect(prismaMock.mucTieu.create).not.toHaveBeenCalled();
     });
+
+    it('ném ForbiddenException và không gọi prisma.create khi không có quyền tạo', async () => {
+      permissionMock.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+
+      await expect(
+        service.create(
+          {
+            boPhanId: 'bp-1',
+            tieuDe: 'Mục tiêu không quyền',
+            ngayBatDau: new Date('2026-01-01'),
+            ngayKetThuc: new Date('2026-03-31'),
+          },
+          'user-1',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+      expect(prismaMock.mucTieu.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('findAll', () => {
@@ -357,6 +374,35 @@ describe('MucTieuService', () => {
       ).rejects.toThrow(BadRequestException);
       expect(prismaMock.mucTieu.update).not.toHaveBeenCalled();
     });
+
+    it('xét quyền theo boPhanId trong DB (không theo giá trị client gửi) và không cập nhật khi bị từ chối', async () => {
+      await buildModule([
+        {
+          id: 'mt-1',
+          boPhanId: 'bp-db',
+          tieuDe: 'MT cũ',
+          ngayBatDau: new Date('2026-01-01'),
+          ngayKetThuc: new Date('2026-03-31'),
+          deletedAt: null,
+        },
+      ]);
+      permissionMock.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+
+      const dtoClientGui = {
+        tieuDe: 'MT mới',
+        boPhanId: 'bp-client',
+      } as unknown as Parameters<MucTieuService['update']>[1];
+
+      await expect(service.update('mt-1', dtoClientGui, 'user-1')).rejects.toThrow(
+        ForbiddenException,
+      );
+      expect(permissionMock.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1',
+        QUYEN.MUC_TIEU_SUA,
+        'bp-db',
+      );
+      expect(prismaMock.mucTieu.update).not.toHaveBeenCalled();
+    });
   });
 
   describe('remove', () => {
@@ -398,6 +444,28 @@ describe('MucTieuService', () => {
       );
 
       await expect(service.remove('mt-1', 'user-1')).rejects.toThrow(BadRequestException);
+      expect(prismaMock.mucTieu.update).not.toHaveBeenCalled();
+    });
+
+    it('ném ForbiddenException và không xóa mềm khi không có quyền xóa', async () => {
+      await buildModule([
+        {
+          id: 'mt-1',
+          boPhanId: 'bp-db',
+          tieuDe: 'MT 1',
+          ngayBatDau: new Date('2026-01-01'),
+          ngayKetThuc: new Date('2026-03-31'),
+          deletedAt: null,
+        },
+      ]);
+      permissionMock.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+
+      await expect(service.remove('mt-1', 'user-1')).rejects.toThrow(ForbiddenException);
+      expect(permissionMock.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1',
+        QUYEN.MUC_TIEU_XOA,
+        'bp-db',
+      );
       expect(prismaMock.mucTieu.update).not.toHaveBeenCalled();
     });
   });
