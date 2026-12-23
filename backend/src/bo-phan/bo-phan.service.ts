@@ -6,6 +6,7 @@ import { CHA_HOP_LE } from '../permission/constants/quyen-han.constants.js';
 import { CapBac, LoaiBoPhan, NhomDonVi } from '../generated/prisma/enums.js';
 import { BoPhan, Prisma } from '../generated/prisma/client.js';
 import { UpdateStatusBoPhanDto } from './dto/update-status-bo-phan.dto.js';
+import { saoChepQuyTrinhMauChoBoPhan } from '../quy-trinh/utils/sao-chep-quy-trinh-mau.util.js';
 
 @Injectable()
 export class BoPhanService {
@@ -85,16 +86,20 @@ export class BoPhanService {
     this.checkBoPhanCha(dto.loai, boPhanCha);
     
     try{
-      return await this.prisma.boPhan.create({
-        data: {
-          ma,
-          ten: dto.ten.trim(),
-          loai: dto.loai,
-          nhom: this.setNhom(dto.loai, boPhanCha, dto.nhom),
-          boPhanChaId: boPhanCha?.id ?? null,
-          thongTinThem: dto.thongTinThem,
-        }
-      })
+      return await this.prisma.$transaction(async (tx) => {
+        const boPhan = await tx.boPhan.create({
+          data: {
+            ma,
+            ten: dto.ten.trim(),
+            loai: dto.loai,
+            nhom: this.setNhom(dto.loai, boPhanCha, dto.nhom),
+            boPhanChaId: boPhanCha?.id ?? null,
+            thongTinThem: dto.thongTinThem,
+          },
+        });
+        await saoChepQuyTrinhMauChoBoPhan(tx, boPhan.id);
+        return boPhan;
+      });
     } catch (e: any) {
       if (e.code === 'P2002') throw new ConflictException(`Mã ${ma} đã tồn tại`);
       throw e;
