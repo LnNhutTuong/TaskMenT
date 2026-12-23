@@ -22,6 +22,7 @@ import { VanBanModule } from './van-ban/van-ban.module.js';
 import { MucTieuModule } from './muc-tieu/muc-tieu.module.js';
 import { KetQuaChinhModule } from './ket-qua-chinh/ket-qua-chinh.module.js';
 import { ChiSoModule } from './chi-so/chi-so.module.js';
+import { CongThucModule } from './cong-thuc/cong-thuc.module.js';
 
 @Module({
   imports: [
@@ -38,7 +39,7 @@ import { ChiSoModule } from './chi-so/chi-so.module.js';
     NguoiDungModule, 
     ExcelModule, 
     NhapExcelModule, 
-    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule, MucTieuModule, KetQuaChinhModule, ChiSoModule,
+    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule, MucTieuModule, KetQuaChinhModule, ChiSoModule, CongThucModule,
   ],
 
   controllers: [AppController],
