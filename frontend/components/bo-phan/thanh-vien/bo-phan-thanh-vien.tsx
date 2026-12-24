@@ -20,6 +20,8 @@ import { useState } from "react";
 import DialogDoiVaiTro from "./dialog/doi-vai-tro";
 import DialogThemThanhVien from "./dialog/them-thanh-vien";
 import DialogKetThuc from "./dialog/ket-thuc";
+import { QUYEN } from "@/constants/quyen";
+import { usePermission } from "@/hooks/use-permission";
 
 type Props = { boPhanId: string | null };
 
@@ -52,12 +54,14 @@ function DongThanhVien({
   thanhVien,
   baoGomDaKetThuc,
   onDoiVaiTro,
-  onKetThuc
+  onKetThuc,
+  coQuyenQuanLy,
 }: {
   thanhVien: thanhVienBoPhanType;
   baoGomDaKetThuc: boolean;
   onDoiVaiTro: () => void;
   onKetThuc: () => void;
+  coQuyenQuanLy: boolean;
 }) {
   return (
     <TableRow>
@@ -80,7 +84,7 @@ function DongThanhVien({
         </TableCell>
       )}
       <TableCell className="text-right">
-        {thanhVien.ngayKetThuc ? "—" : (
+        {thanhVien.ngayKetThuc || !coQuyenQuanLy ? "—" : (
           <DropdownMenu>
             <DropdownMenuTrigger
               render={<Button variant="ghost" size="icon-sm" aria-label="Thao tác" />}
@@ -103,6 +107,8 @@ function DongThanhVien({
 }
 
 export default function BoPhanThanhVien({ boPhanId }: Props) {
+  const { coQuyenTaiBoPhan } = usePermission();
+  const duocQuanLyThanhVien = coQuyenTaiBoPhan(QUYEN.THANH_VIEN_QUAN_LY, boPhanId ?? undefined);
   const [prevBoPhanId, setPrevBoPhanId] = useState(boPhanId);
   const [baoGomDaKetThuc, setBaoGomDaKetThuc] = useState(false);
 
@@ -136,13 +142,13 @@ export default function BoPhanThanhVien({ boPhanId }: Props) {
             />
             Bao gồm thành viên đã kết thúc
           </label>
-          <Button
+          {duocQuanLyThanhVien && <Button
             type="button"
             onClick={() => setMoDialogThemThanhVien(true)}
             disabled={!boPhanId}
           >
             Thêm thành viên
-          </Button>
+          </Button>}
         </div>
       </header>
 
@@ -212,6 +218,7 @@ export default function BoPhanThanhVien({ boPhanId }: Props) {
                 baoGomDaKetThuc={baoGomDaKetThuc}
                 onDoiVaiTro={() => setThanhVienDoiVaiTro(thanhVien)}
                 onKetThuc={() => setThanhVienKetThuc(thanhVien)}
+                coQuyenQuanLy={duocQuanLyThanhVien}
               />
             ))}
           </TableBody>

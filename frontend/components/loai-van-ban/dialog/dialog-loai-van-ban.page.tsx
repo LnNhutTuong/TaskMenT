@@ -52,14 +52,14 @@ export default function DialogLoaiVanBan({ open, onOpenChange, loaiVanBan, cacMa
     });
     const maField = form.register("ma");
     const tenField = form.register("ten");
-    const { reset } = form;
+    const { getValues, reset, setValue } = form;
     const tao = useTaoLoaiVb();
     const sua = useSuaLoaiVb(loaiVanBan?.id ?? null);
     const dangGui = isEdit ? sua.isPending : tao.isPending;
     const capNhatMaGoiY = (ten: string) => {
         if (isEdit || daSuaMaTay.current) return;
 
-        form.setValue("ma", goiYMaLoaiVanBan(ten, cacMaDaCoChuanHoa), { shouldValidate: true });
+        setValue("ma", goiYMaLoaiVanBan(ten, cacMaDaCoChuanHoa), { shouldDirty: true, shouldValidate: true });
     };
     const vietHoaChuCaiDau = (event: ChangeEvent<HTMLInputElement>) => {
         const { value } = event.target;
@@ -92,6 +92,12 @@ export default function DialogLoaiVanBan({ open, onOpenChange, loaiVanBan, cacMa
             thuTu: 0,
         });
     }, [open, loaiVanBan, reset]);
+
+    useEffect(() => {
+        if (!open || isEdit || daSuaMaTay.current) return;
+
+        setValue("ma", goiYMaLoaiVanBan(getValues("ten"), cacMaDaCoChuanHoa), { shouldValidate: true });
+    }, [cacMaDaCoChuanHoa, getValues, isEdit, open, setValue]);
 
     const onSubmit = (giaTri: loaiVanBanForm) => {
         if (!loaiVanBan) {

@@ -26,7 +26,7 @@ export class BoPhanController {
     return this.boPhanService.findAll(b === 'true'); 
   }
 
-  @UseGuards(AdminGuard)
+  @RequirePermission(QUYEN.BO_PHAN_XEM)
   @Get('thieu-lanh-dao')
   getBoPhanThieuLanhDao(){
     return this.boPhanService.getBoPhanThieuLanhDao();

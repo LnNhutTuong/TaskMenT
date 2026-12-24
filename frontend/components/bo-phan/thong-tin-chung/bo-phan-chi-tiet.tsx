@@ -6,6 +6,8 @@ import { LoaiBoPhan, TEN_LOAI_BO_PHAN, TEN_NHOM_BO_PHAN, boPhanThieuLanhDaoType,
 import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { CHA_HOP_LE } from "@/features/bo-phan/type/boPhan.type";
+import { QUYEN } from "@/constants/quyen";
+import { usePermission } from "@/hooks/use-permission";
 
 type Props = { boPhanId: string | null; onSua: (boPhan: boPhanType) => void, onNgungHoatDong: (boPhan: boPhanType) => void, onThemCon: (boPhanId: string) => void};
 
@@ -39,7 +41,9 @@ function ChiTietSkeleton() {
 
 export default function BoPhanChiTiet({ boPhanId, onSua, onNgungHoatDong, onThemCon }: Props) {
   const { data: boPhan, isLoading, isError, refetch } = useBoPhan(boPhanId);
-  const {data: danhSachBoPhanThieuLanhDao} = useThieuLanhDao();
+  const { coQuyenTaiBoPhan, coQuyen, laAdmin } = usePermission();
+  const coQuyenXemBoPhan = coQuyen(QUYEN.BO_PHAN_XEM);
+  const {data: danhSachBoPhanThieuLanhDao} = useThieuLanhDao(coQuyenXemBoPhan);
   //thằng này trả ra cái map với cái key: id, value xong đem xuống dưới xài => map thì có has
   const thieuMap = useMemo(() => new Map<string, boPhanThieuLanhDaoType>(danhSachBoPhanThieuLanhDao?.danhSachBoPhanThieu.map((b) => [b.id, b])), [danhSachBoPhanThieuLanhDao]);
 
@@ -78,6 +82,9 @@ export default function BoPhanChiTiet({ boPhanId, onSua, onNgungHoatDong, onThem
   }
 
   const coTheLamCha = !boPhan.ngungHoatDong && Object.values(CHA_HOP_LE).some((dsLoai) => dsLoai.includes(boPhan.loai));
+  const duocSua = coQuyenTaiBoPhan(QUYEN.BO_PHAN_SUA, boPhan.id);
+  const duocNgung = coQuyenTaiBoPhan(QUYEN.BO_PHAN_NGUNG, boPhan.id);
+  const duocTaoCon = laAdmin && coQuyen(QUYEN.BO_PHAN_TAO);
 
   return (
     <section className="min-w-0 flex-1 py-5 sm:px-6">
@@ -91,10 +98,10 @@ export default function BoPhanChiTiet({ boPhanId, onSua, onNgungHoatDong, onThem
             </div>
           </div>
           <div className="flex flex-col gap-3 items-center">
-            <Button type="button" size="sm" className="ml-auto bg-yellow-400/70 text-black hover:bg-yellow-500/90 cursor-pointer" onClick={() => onSua(boPhan)}>Sửa thông tin</Button>
-            {coTheLamCha && 
+            {duocSua && <Button type="button" size="sm" className="ml-auto bg-yellow-400/70 text-black hover:bg-yellow-500/90 cursor-pointer" onClick={() => onSua(boPhan)}>Sửa thông tin</Button>}
+            {coTheLamCha && duocTaoCon &&
             <Button type="button" size="sm" className="ml-auto bg-green-400/70 text-black hover:bg-green-500/90 cursor-pointer" onClick={() => onThemCon(boPhan.id)}>Thêm bộ phận con</Button>}
-            {
+            {duocNgung &&
               boPhan.loai !== LoaiBoPhan.BAN_GIAM_HIEU && 
               <Button
               type="button"

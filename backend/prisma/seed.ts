@@ -223,9 +223,10 @@ async function seedQuyTrinhMau() {
     for (const buoc of CAC_BUOC_MAU) {
       const buocMoi = await tx.buocQuyTrinh.create({
         data: {
-          ten: buoc.ten,
+          ten: buoc.ma,
           nhan: buoc.ten,
           laBuocDau: buoc.laBuocDau,
+          laBuocCuoi: 'laBuocCuoi' in buoc ? Boolean(buoc.laBuocCuoi) : false,
           thuTu: buoc.thuTu,
           mau: buoc.mau,
           quyTrinhId: quyTrinh.id,

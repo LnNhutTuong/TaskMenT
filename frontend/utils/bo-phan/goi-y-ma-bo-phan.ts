@@ -3,7 +3,7 @@ import { boDau } from "../xu-ly-chuoi";
 export const goiYMaBoPhan = (ten: string, loai: LoaiBoPhan | "", cacMaDaCo: Set<string>): string => {
     const tenBp = ten.trim();
 
-    if(tenBp === "" || loai === ""){
+    if(tenBp === ""){
         return "";
     }
 
@@ -16,8 +16,8 @@ export const goiYMaBoPhan = (ten: string, loai: LoaiBoPhan | "", cacMaDaCo: Set<
 
     let tu = tachTu(tenBp);
 
-    const tuLoai = tachTu(TEN_LOAI_BO_PHAN[loai]);
-    if (tu.slice(0, tuLoai.length).join(" ") === tuLoai.join(" ")) {
+    const tuLoai = loai ? tachTu(TEN_LOAI_BO_PHAN[loai]) : [];
+    if (tuLoai.length && tu.slice(0, tuLoai.length).join(" ") === tuLoai.join(" ")) {
         tu = tu.slice(tuLoai.length); 
     }
 
@@ -32,7 +32,8 @@ export const goiYMaBoPhan = (ten: string, loai: LoaiBoPhan | "", cacMaDaCo: Set<
         vietTat = tu.map((t) => t[0]).join("").toUpperCase();
     }
 
-    const goc = `${TIEN_TO_MA[loai]}_${vietTat}`.toUpperCase();
+    const tienTo = loai ? `${TIEN_TO_MA[loai]}_` : "";
+    const goc = `${tienTo}${vietTat}`.toUpperCase();
 
     let ma = goc;
     let n = 2; 

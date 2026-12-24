@@ -27,9 +27,10 @@ export const useDsThanhVien = (id: string | null, baoGomDaKetThuc: boolean) => {
   })
 }
 
-export const useThieuLanhDao = () => {
+export const useThieuLanhDao = (enabled = true) => {
   return useQuery({
     queryKey: ['bo-phan', 'thieu-lanh-dao'],
+    enabled,
     queryFn: () => boPhanApi.getThieuLanhDao(),
     retry: false
   })
