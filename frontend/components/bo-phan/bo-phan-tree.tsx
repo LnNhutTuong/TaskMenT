@@ -19,6 +19,8 @@ import {
   boPhanThieuLanhDaoType
 } from "@/features/bo-phan/type/boPhan.type";
 import {Plus} from "lucide-react";
+import { QUYEN } from "@/constants/quyen";
+import { usePermission } from "@/hooks/use-permission";
 
 type NhomNode = {
   nhom: NhomDonViType;
@@ -114,8 +116,11 @@ export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel 
   const daKhoiTaoMoNhanh = useRef(false);
 
   const { data, isLoading, isError, error } = useCayBoPhan(baoGomDungHoatDong);
+  const { coQuyen, laAdmin } = usePermission();
+  const coQuyenXemBoPhan = coQuyen(QUYEN.BO_PHAN_XEM);
+  const duocTaoBoPhan = laAdmin && coQuyen(QUYEN.BO_PHAN_TAO);
 
-  const {data: danhSachBoPhanThieuLanhDao} = useThieuLanhDao();
+  const { data: danhSachBoPhanThieuLanhDao, isLoading: dangTaiLanhDao, isError: loiTaiLanhDao, refetch: taiLaiLanhDao } = useThieuLanhDao(coQuyenXemBoPhan);
 
   const danhSachBoPhan: boPhanTreeType[] = data ?? [];
 
@@ -390,7 +395,7 @@ export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel 
               </button>
             )}
           </div>
-          <DropdownMenu>
+          {duocTaoBoPhan && <DropdownMenu>
             <DropdownMenuTrigger render={<Button type="button" variant="create" size="sm" className="shrink-0" />}>
               <Plus/>Thêm bộ phận <ChevronDown aria-hidden="true" />
             </DropdownMenuTrigger>
@@ -404,7 +409,7 @@ export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel 
                 <span className="text-xs text-muted-foreground">Tải biểu mẫu và nhập hàng loạt</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
-          </DropdownMenu>
+          </DropdownMenu>}
         </div>
 
         {/* Tổng số đơn vị và bộ lọc trạng thái */}
@@ -432,27 +437,29 @@ export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel 
           </label>
         </div>
    
-        <div className="w-full pt-1 text-[11px] flex justify-between items-center gap-1">
+        {coQuyenXemBoPhan && <div className="w-full pt-1 text-[11px] flex justify-between items-center gap-1">
           <div className="text-slate-500">
             <span className="flex items-center gap-1">
             Số BP thiếu Trưởng / Phó:{" "}
-            {isLoading ? (
+            {dangTaiLanhDao ? (
               <Skeleton className="inline-block w-5 h-3 bg-slate-200" />
+            ) : loiTaiLanhDao ? (
+              <Button type="button" variant="link" size="xs" onClick={() => { void taiLaiLanhDao(); }}>Tải lại</Button>
             ) : (
               <strong className="font-semibold text-slate-700 tabular-nums">
-                {danhSachBoPhanThieuLanhDao?.soBoPhanThieu}
+                {danhSachBoPhanThieuLanhDao?.soBoPhanThieu ?? 0}
               </strong>
             )}{" "}
             đơn vị
           </span>
             
           </div>
-          <div className="flex items-center gap-1">
+          {!loiTaiLanhDao && <div className="flex items-center gap-1">
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500 " title="Thiếu Trưởng/Phó" />
             <span className="font-bold text-orange-400">Cảnh báo thiếu Trưởng / Phó</span>
-          </div>
+          </div>}
           
-        </div>        
+        </div>}
       </div>
 
       {/* Nội dung cây */}

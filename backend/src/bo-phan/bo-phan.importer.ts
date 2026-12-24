@@ -7,6 +7,7 @@ import type { Prisma } from '../generated/prisma/client.js';
 import { LoaiBoPhan, LoaiNhapExcel, NhomDonVi } from '../generated/prisma/enums.js';
 import { CHA_HOP_LE } from '../permission/constants/quyen-han.constants.js';
 import { boDau, chuanHoaTenBp, sinhMaBoPhan, tinhNhom } from './utils/sinh-ma-bo-phan.js';
+import { saoChepQuyTrinhMauChoBoPhan } from '../quy-trinh/utils/sao-chep-quy-trinh-mau.util.js';
 
 const DS_LOAI = Object.values(LoaiBoPhan) as string[];
 const DS_NHOM = Object.values(NhomDonVi) as string[];
@@ -250,6 +251,7 @@ export class BoPhanImporter implements ImporterExcel, OnModuleInit {
       if (!ma) throw new BadRequestException(`Dòng ${d.dong}: không sinh được mã`);
 
       const moi = await tx.boPhan.create({ data: { ma, ...du } });
+      await saoChepQuyTrinhMauChoBoPhan(tx, moi.id);
       maDaDung.add(ma);
       dsDb.push({ id: moi.id, ma, ten, loai, ngungHoatDong: false });
       idCuaDong.set(d.dong, moi.id);

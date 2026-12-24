@@ -1678,13 +1678,13 @@
 					"response": []
 				},
 				{
-					"name": "26b. Trưởng gán thành viên",
+					"name": "26b. Trưởng thêm thành viên",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+									"pm.test(\"Truong duoc them thanh vien 201\", () => pm.response.to.have.status(201));"
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1729,6 +1729,58 @@
 					"response": []
 				},
 				{
+					"name": "26c. Phó cập nhật thành viên",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Pho duoc cap nhat thanh vien 200\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ngayThamGia\":\"2025-01-01\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{idKhoa}}/thanh-vien/{{idNgoai}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{idKhoa}}",
+								"thanh-vien",
+								"{{idNgoai}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "27. ds thành viên",
 					"event": [
 						{
@@ -1736,7 +1788,7 @@
 							"script": {
 								"exec": [
 									"pm.test(\"200\", () => pm.response.to.have.status(200));",
-									"pm.test(\"3 nguoi\", () => pm.expect(pm.response.json().length).to.eql(3));"
+									"pm.test(\"4 nguoi\", () => pm.expect(pm.response.json().length).to.eql(4));"
 								],
 								"type": "text/javascript",
 								"packages": {},

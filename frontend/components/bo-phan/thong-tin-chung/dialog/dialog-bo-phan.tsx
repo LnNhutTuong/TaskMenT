@@ -4,7 +4,7 @@ import { boPhanTreeType, boPhanType, CHA_HOP_LE, LoaiBoPhan, LoaiBpCanChonNhom, 
 import { boPhanForm, boPhanSchema } from "@/features/bo-phan/schema/bo-phan.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useCayBoPhan, useSuaBoPhan, useTaoBoPhan } from "@/hooks/use-bo-phan";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -42,7 +42,7 @@ export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacD
         }
     })
 
-    const { reset } = form;
+    const { getValues, reset, setValue } = form;
 
     const tao = useTaoBoPhan();
     const sua = useSuaBoPhan(boPhan?.id ?? "");
@@ -120,11 +120,11 @@ export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacD
 
     const daSuaMaTay = useRef(false);
 
-    const capNhatMaGoiY = (ten: string, loaiHienTai: LoaiBoPhan) => {
+    const capNhatMaGoiY = useCallback((ten: string, loaiHienTai: LoaiBoPhan) => {
         if(isEdit || daSuaMaTay.current) return;
 
-        form.setValue("ma", goiYMaBoPhan(ten, loaiHienTai || "", cacMaBoPhanKhac))
-    }
+        setValue("ma", goiYMaBoPhan(ten, loaiHienTai || "", cacMaBoPhanKhac), { shouldDirty: true, shouldValidate: true })
+    }, [cacMaBoPhanKhac, isEdit, setValue]);
 
     const tenDangGo = form.watch("ten").trim();
     const tenXemTruoc = ChuanHoaTenBp(tenDangGo, loai);
@@ -191,6 +191,12 @@ export default function DialogBoPhan({ open, onOpenChange, boPhan, boPhanChaMacD
             nhom: ""
         });
     }, [open, boPhan, boPhanChaMacDinh, reset]);
+
+    useEffect(() => {
+        if (!open || isEdit || daSuaMaTay.current) return;
+
+        capNhatMaGoiY(getValues("ten"), getValues("loai") as LoaiBoPhan);
+    }, [capNhatMaGoiY, getValues, open]);
 
 
     return (

@@ -1,4 +1,4 @@
-import { BookOpen, Building2, Gauge, LayoutDashboard, ShieldCheck, Users, BookMarked, Target, Calculator } from "lucide-react";
+import { BookOpen, Building2, Gauge, LayoutDashboard, ShieldCheck, Users, BookMarked, Target, Calculator, GitBranch } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { QUYEN } from "@/constants/quyen";
 import type { MaQuyen } from "@/constants/quyen";
@@ -63,6 +63,12 @@ export const DANH_SACH_MENU: MucMenu[] = [
     duongDan: "/cong-thuc",
     icon: Calculator,
     quyen: QUYEN.CONG_THUC_XEM,
+  },
+  {
+    ten: "Quy trình",
+    duongDan: "/quy-trinh",
+    icon: GitBranch,
+    quyen: QUYEN.QUY_TRINH_XEM,
   },
   {
     ten: "Văn bản",

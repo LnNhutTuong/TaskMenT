@@ -10,7 +10,7 @@ import { useCapNhatTienDo } from "@/hooks/use-ket-qua-chinh";
 import { dinhDangGiaTriTienDo, layMauTienDo } from "@/utils/muc-tieu/mau-tien-do";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 type Props = {
   open: boolean;
@@ -32,7 +32,7 @@ export default function DialogCapNhatTienDo({ open, onOpenChange, ketQua }: Prop
     resolver: zodResolver(schema),
     defaultValues: { giaTriHienTai: ketQua?.giaTriHienTai ?? 0 },
   });
-  const giaTriHienTai = form.watch("giaTriHienTai");
+  const giaTriHienTai = useWatch({ control: form.control, name: "giaTriHienTai" });
   const tienDoXemTruoc = useMemo(() => {
     if (!ketQua || ketQua.giaTriBatDau === ketQua.giaTriMucTieu || !Number.isFinite(giaTriHienTai)) return 0;
     const tienDo = ((giaTriHienTai - ketQua.giaTriBatDau) / (ketQua.giaTriMucTieu - ketQua.giaTriBatDau)) * 100;
