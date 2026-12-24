@@ -17,7 +17,7 @@ import {
 import type { BuocQuyTrinhType } from "@/features/quy-trinh/type/quy-trinh.types";
 import { goiYMaBuoc } from "@/utils/quy-trinh/goi-y-ma-buoc";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 type DialogBuocQuyTrinhProps = {
@@ -39,7 +39,11 @@ export function DialogBuocQuyTrinh({
   onOpenChange,
   onSubmit,
 }: DialogBuocQuyTrinhProps) {
-  const daSuaMaTay = useRef(false);
+  const [daSuaMaTay, setDaSuaMaTay] = useState(false);
+  const xuLyDoiOpen = (nextOpen: boolean) => {
+    if (!nextOpen) setDaSuaMaTay(false);
+    onOpenChange(nextOpen);
+  };
   const {
     register,
     control,
@@ -61,9 +65,6 @@ export function DialogBuocQuyTrinh({
 
   useEffect(() => {
     if (!open) return;
-
-    // Cả tạo và sửa đều gợi ý mã từ nhãn cho đến khi người dùng tự sửa ô mã bước.
-    daSuaMaTay.current = false;
 
     if (cheDo === "sua" && buoc) {
       reset({
@@ -88,7 +89,7 @@ export function DialogBuocQuyTrinh({
   }, [open, cheDo, buoc, thuTuMacDinh, reset]);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={xuLyDoiOpen}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
@@ -109,7 +110,7 @@ export function DialogBuocQuyTrinh({
                 id="buoc-nhan"
                 {...register("nhan", {
                   onChange: (event) => {
-                    if (!daSuaMaTay.current) {
+                    if (!daSuaMaTay) {
                       setValue("ten", goiYMaBuoc(event.target.value), {
                         shouldValidate: true,
                         shouldDirty: true,
@@ -128,7 +129,7 @@ export function DialogBuocQuyTrinh({
                 className="font-mono"
                 {...register("ten", {
                   onChange: (event) => {
-                    daSuaMaTay.current = event.target.value !== "";
+                    setDaSuaMaTay(event.target.value !== "");
                   },
                 })}
               />
@@ -180,7 +181,7 @@ export function DialogBuocQuyTrinh({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => xuLyDoiOpen(false)}
             >
               Hủy
             </Button>
