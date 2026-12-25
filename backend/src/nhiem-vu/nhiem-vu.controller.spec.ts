@@ -1,6 +1,8 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { NhiemVuController } from './nhiem-vu.controller.js';
 import { NhiemVuService } from './nhiem-vu.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { PermissionService } from '../permission/permission.service.js';
 
 describe('NhiemVuController', () => {
   let controller: NhiemVuController;
@@ -8,7 +10,11 @@ describe('NhiemVuController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [NhiemVuController],
-      providers: [NhiemVuService],
+      providers: [
+        NhiemVuService,
+        { provide: PrismaService, useValue: {} },
+        { provide: PermissionService, useValue: {} },
+      ],
     }).compile();
 
     controller = module.get<NhiemVuController>(NhiemVuController);

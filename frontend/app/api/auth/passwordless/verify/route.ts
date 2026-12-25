@@ -5,6 +5,7 @@ import { serverApi } from "@/lib/axios/server";
 import type { LoginResponse } from "@/features/auth/type/passwordLessType";
 import axios from "axios";
 import { cookies } from "next/headers"
+import { layThoiHanCookie, layThoiDiemHetHanCookie } from "@/lib/auth/token-cookie";
 
 export const runtime = "nodejs";
 
@@ -86,21 +87,25 @@ export async function POST(request: NextRequest) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60,
+      maxAge: layThoiHanCookie(accessToken),
     });
     (await cookies()).set("refresh_token", beResponse.data.refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: layThoiHanCookie(beResponse.data.refreshToken),
     });
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       message: "Đăng nhập thành công.",
       redirectTo: "/trang-chu",
       nguoiDung,
     });
+    response.headers.set("Cache-Control", "no-store");
+    const refreshHetHanLuc = layThoiDiemHetHanCookie(beResponse.data.refreshToken);
+    if (refreshHetHanLuc !== null) response.headers.set("X-Refresh-Expires-At", String(refreshHetHanLuc));
+    return response;
     
   } catch (error) {
     return NextResponse.json(

@@ -223,6 +223,7 @@ export type NguoiDungWhereInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuListRelationFilter
   thongBao?: Prisma.ThongBaoListRelationFilter
   phienNhapExcel?: Prisma.PhienNhapExcelListRelationFilter
+  phienDangNhap?: Prisma.PhienDangNhapListRelationFilter
 }
 
 export type NguoiDungOrderByWithRelationInput = {
@@ -251,6 +252,7 @@ export type NguoiDungOrderByWithRelationInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuOrderByRelationAggregateInput
   thongBao?: Prisma.ThongBaoOrderByRelationAggregateInput
   phienNhapExcel?: Prisma.PhienNhapExcelOrderByRelationAggregateInput
+  phienDangNhap?: Prisma.PhienDangNhapOrderByRelationAggregateInput
 }
 
 export type NguoiDungWhereUniqueInput = Prisma.AtLeast<{
@@ -282,6 +284,7 @@ export type NguoiDungWhereUniqueInput = Prisma.AtLeast<{
   phieuDaCham?: Prisma.NguoiChamPhieuListRelationFilter
   thongBao?: Prisma.ThongBaoListRelationFilter
   phienNhapExcel?: Prisma.PhienNhapExcelListRelationFilter
+  phienDangNhap?: Prisma.PhienDangNhapListRelationFilter
 }, "id" | "email">
 
 export type NguoiDungOrderByWithAggregationInput = {
@@ -338,6 +341,7 @@ export type NguoiDungCreateInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateInput = {
@@ -366,6 +370,7 @@ export type NguoiDungUncheckedCreateInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUpdateInput = {
@@ -394,6 +399,7 @@ export type NguoiDungUpdateInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateInput = {
@@ -422,6 +428,7 @@ export type NguoiDungUncheckedUpdateInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateManyInput = {
@@ -514,6 +521,20 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type NguoiDungCreateNestedOneWithoutPhienDangNhapInput = {
+  create?: Prisma.XOR<Prisma.NguoiDungCreateWithoutPhienDangNhapInput, Prisma.NguoiDungUncheckedCreateWithoutPhienDangNhapInput>
+  connectOrCreate?: Prisma.NguoiDungCreateOrConnectWithoutPhienDangNhapInput
+  connect?: Prisma.NguoiDungWhereUniqueInput
+}
+
+export type NguoiDungUpdateOneRequiredWithoutPhienDangNhapNestedInput = {
+  create?: Prisma.XOR<Prisma.NguoiDungCreateWithoutPhienDangNhapInput, Prisma.NguoiDungUncheckedCreateWithoutPhienDangNhapInput>
+  connectOrCreate?: Prisma.NguoiDungCreateOrConnectWithoutPhienDangNhapInput
+  upsert?: Prisma.NguoiDungUpsertWithoutPhienDangNhapInput
+  connect?: Prisma.NguoiDungWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NguoiDungUpdateToOneWithWhereWithoutPhienDangNhapInput, Prisma.NguoiDungUpdateWithoutPhienDangNhapInput>, Prisma.NguoiDungUncheckedUpdateWithoutPhienDangNhapInput>
 }
 
 export type NguoiDungCreateNestedOneWithoutThanhVienBoPhanInput = {
@@ -762,6 +783,134 @@ export type NguoiDungUpdateOneRequiredWithoutPhienNhapExcelNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.NguoiDungUpdateToOneWithWhereWithoutPhienNhapExcelInput, Prisma.NguoiDungUpdateWithoutPhienNhapExcelInput>, Prisma.NguoiDungUncheckedUpdateWithoutPhienNhapExcelInput>
 }
 
+export type NguoiDungCreateWithoutPhienDangNhapInput = {
+  id?: string
+  email: string
+  ten: string
+  anhDaiDien?: string | null
+  ngaySinh?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  vaiTroHeThong?: Prisma.NguoiDungVaiTroCreateNestedManyWithoutNguoiDungInput
+  thanhVienBoPhan?: Prisma.ThanhVienBoPhanCreateNestedManyWithoutNguoiDungInput
+  thanhVienDeTai?: Prisma.ThanhVienDeTaiCreateNestedManyWithoutNguoiDungInput
+  tepTinTaiLen?: Prisma.TepTinCreateNestedManyWithoutNguoiTaiLenInput
+  vanBanTaiLen?: Prisma.VanBanCreateNestedManyWithoutNguoiTaiLenInput
+  nhiemVuDaTao?: Prisma.NhiemVuCreateNestedManyWithoutNguoiTaoInput
+  nhiemVuThucHien?: Prisma.NhiemVuNguoiThucHienCreateNestedManyWithoutNguoiDungInput
+  nhiemVuDaGiao?: Prisma.NhiemVuNguoiThucHienCreateNestedManyWithoutNguoiGiaoInput
+  pheDuyetDaYeuCau?: Prisma.PheDuyetNhiemVuCreateNestedManyWithoutNguoiYeuCauInput
+  pheDuyetDaXuLy?: Prisma.PheDuyetNhiemVuCreateNestedManyWithoutNguoiDuyetInput
+  minhChungDaNop?: Prisma.MinhChungCreateNestedManyWithoutNguoiNopInput
+  minhChungDaDuyet?: Prisma.MinhChungCreateNestedManyWithoutNguoiDuyetInput
+  phieuDanhGia?: Prisma.PhieuDanhGiaCreateNestedManyWithoutNguoiDungInput
+  phieuDaXacNhan?: Prisma.PhieuDanhGiaCreateNestedManyWithoutNguoiXacNhanInput
+  phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
+  thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
+  phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+}
+
+export type NguoiDungUncheckedCreateWithoutPhienDangNhapInput = {
+  id?: string
+  email: string
+  ten: string
+  anhDaiDien?: string | null
+  ngaySinh?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  vaiTroHeThong?: Prisma.NguoiDungVaiTroUncheckedCreateNestedManyWithoutNguoiDungInput
+  thanhVienBoPhan?: Prisma.ThanhVienBoPhanUncheckedCreateNestedManyWithoutNguoiDungInput
+  thanhVienDeTai?: Prisma.ThanhVienDeTaiUncheckedCreateNestedManyWithoutNguoiDungInput
+  tepTinTaiLen?: Prisma.TepTinUncheckedCreateNestedManyWithoutNguoiTaiLenInput
+  vanBanTaiLen?: Prisma.VanBanUncheckedCreateNestedManyWithoutNguoiTaiLenInput
+  nhiemVuDaTao?: Prisma.NhiemVuUncheckedCreateNestedManyWithoutNguoiTaoInput
+  nhiemVuThucHien?: Prisma.NhiemVuNguoiThucHienUncheckedCreateNestedManyWithoutNguoiDungInput
+  nhiemVuDaGiao?: Prisma.NhiemVuNguoiThucHienUncheckedCreateNestedManyWithoutNguoiGiaoInput
+  pheDuyetDaYeuCau?: Prisma.PheDuyetNhiemVuUncheckedCreateNestedManyWithoutNguoiYeuCauInput
+  pheDuyetDaXuLy?: Prisma.PheDuyetNhiemVuUncheckedCreateNestedManyWithoutNguoiDuyetInput
+  minhChungDaNop?: Prisma.MinhChungUncheckedCreateNestedManyWithoutNguoiNopInput
+  minhChungDaDuyet?: Prisma.MinhChungUncheckedCreateNestedManyWithoutNguoiDuyetInput
+  phieuDanhGia?: Prisma.PhieuDanhGiaUncheckedCreateNestedManyWithoutNguoiDungInput
+  phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedCreateNestedManyWithoutNguoiXacNhanInput
+  phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
+  thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
+  phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+}
+
+export type NguoiDungCreateOrConnectWithoutPhienDangNhapInput = {
+  where: Prisma.NguoiDungWhereUniqueInput
+  create: Prisma.XOR<Prisma.NguoiDungCreateWithoutPhienDangNhapInput, Prisma.NguoiDungUncheckedCreateWithoutPhienDangNhapInput>
+}
+
+export type NguoiDungUpsertWithoutPhienDangNhapInput = {
+  update: Prisma.XOR<Prisma.NguoiDungUpdateWithoutPhienDangNhapInput, Prisma.NguoiDungUncheckedUpdateWithoutPhienDangNhapInput>
+  create: Prisma.XOR<Prisma.NguoiDungCreateWithoutPhienDangNhapInput, Prisma.NguoiDungUncheckedCreateWithoutPhienDangNhapInput>
+  where?: Prisma.NguoiDungWhereInput
+}
+
+export type NguoiDungUpdateToOneWithWhereWithoutPhienDangNhapInput = {
+  where?: Prisma.NguoiDungWhereInput
+  data: Prisma.XOR<Prisma.NguoiDungUpdateWithoutPhienDangNhapInput, Prisma.NguoiDungUncheckedUpdateWithoutPhienDangNhapInput>
+}
+
+export type NguoiDungUpdateWithoutPhienDangNhapInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  ten?: Prisma.StringFieldUpdateOperationsInput | string
+  anhDaiDien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ngaySinh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vaiTroHeThong?: Prisma.NguoiDungVaiTroUpdateManyWithoutNguoiDungNestedInput
+  thanhVienBoPhan?: Prisma.ThanhVienBoPhanUpdateManyWithoutNguoiDungNestedInput
+  thanhVienDeTai?: Prisma.ThanhVienDeTaiUpdateManyWithoutNguoiDungNestedInput
+  tepTinTaiLen?: Prisma.TepTinUpdateManyWithoutNguoiTaiLenNestedInput
+  vanBanTaiLen?: Prisma.VanBanUpdateManyWithoutNguoiTaiLenNestedInput
+  nhiemVuDaTao?: Prisma.NhiemVuUpdateManyWithoutNguoiTaoNestedInput
+  nhiemVuThucHien?: Prisma.NhiemVuNguoiThucHienUpdateManyWithoutNguoiDungNestedInput
+  nhiemVuDaGiao?: Prisma.NhiemVuNguoiThucHienUpdateManyWithoutNguoiGiaoNestedInput
+  pheDuyetDaYeuCau?: Prisma.PheDuyetNhiemVuUpdateManyWithoutNguoiYeuCauNestedInput
+  pheDuyetDaXuLy?: Prisma.PheDuyetNhiemVuUpdateManyWithoutNguoiDuyetNestedInput
+  minhChungDaNop?: Prisma.MinhChungUpdateManyWithoutNguoiNopNestedInput
+  minhChungDaDuyet?: Prisma.MinhChungUpdateManyWithoutNguoiDuyetNestedInput
+  phieuDanhGia?: Prisma.PhieuDanhGiaUpdateManyWithoutNguoiDungNestedInput
+  phieuDaXacNhan?: Prisma.PhieuDanhGiaUpdateManyWithoutNguoiXacNhanNestedInput
+  phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
+  thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
+  phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+}
+
+export type NguoiDungUncheckedUpdateWithoutPhienDangNhapInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  ten?: Prisma.StringFieldUpdateOperationsInput | string
+  anhDaiDien?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ngaySinh?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  vaiTroHeThong?: Prisma.NguoiDungVaiTroUncheckedUpdateManyWithoutNguoiDungNestedInput
+  thanhVienBoPhan?: Prisma.ThanhVienBoPhanUncheckedUpdateManyWithoutNguoiDungNestedInput
+  thanhVienDeTai?: Prisma.ThanhVienDeTaiUncheckedUpdateManyWithoutNguoiDungNestedInput
+  tepTinTaiLen?: Prisma.TepTinUncheckedUpdateManyWithoutNguoiTaiLenNestedInput
+  vanBanTaiLen?: Prisma.VanBanUncheckedUpdateManyWithoutNguoiTaiLenNestedInput
+  nhiemVuDaTao?: Prisma.NhiemVuUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  nhiemVuThucHien?: Prisma.NhiemVuNguoiThucHienUncheckedUpdateManyWithoutNguoiDungNestedInput
+  nhiemVuDaGiao?: Prisma.NhiemVuNguoiThucHienUncheckedUpdateManyWithoutNguoiGiaoNestedInput
+  pheDuyetDaYeuCau?: Prisma.PheDuyetNhiemVuUncheckedUpdateManyWithoutNguoiYeuCauNestedInput
+  pheDuyetDaXuLy?: Prisma.PheDuyetNhiemVuUncheckedUpdateManyWithoutNguoiDuyetNestedInput
+  minhChungDaNop?: Prisma.MinhChungUncheckedUpdateManyWithoutNguoiNopNestedInput
+  minhChungDaDuyet?: Prisma.MinhChungUncheckedUpdateManyWithoutNguoiDuyetNestedInput
+  phieuDanhGia?: Prisma.PhieuDanhGiaUncheckedUpdateManyWithoutNguoiDungNestedInput
+  phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedUpdateManyWithoutNguoiXacNhanNestedInput
+  phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
+  thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
+  phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+}
+
 export type NguoiDungCreateWithoutThanhVienBoPhanInput = {
   id?: string
   email: string
@@ -787,6 +936,7 @@ export type NguoiDungCreateWithoutThanhVienBoPhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutThanhVienBoPhanInput = {
@@ -814,6 +964,7 @@ export type NguoiDungUncheckedCreateWithoutThanhVienBoPhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutThanhVienBoPhanInput = {
@@ -857,6 +1008,7 @@ export type NguoiDungUpdateWithoutThanhVienBoPhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutThanhVienBoPhanInput = {
@@ -884,6 +1036,7 @@ export type NguoiDungUncheckedUpdateWithoutThanhVienBoPhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutVaiTroHeThongInput = {
@@ -911,6 +1064,7 @@ export type NguoiDungCreateWithoutVaiTroHeThongInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutVaiTroHeThongInput = {
@@ -938,6 +1092,7 @@ export type NguoiDungUncheckedCreateWithoutVaiTroHeThongInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutVaiTroHeThongInput = {
@@ -981,6 +1136,7 @@ export type NguoiDungUpdateWithoutVaiTroHeThongInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutVaiTroHeThongInput = {
@@ -1008,6 +1164,7 @@ export type NguoiDungUncheckedUpdateWithoutVaiTroHeThongInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutTepTinTaiLenInput = {
@@ -1035,6 +1192,7 @@ export type NguoiDungCreateWithoutTepTinTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutTepTinTaiLenInput = {
@@ -1062,6 +1220,7 @@ export type NguoiDungUncheckedCreateWithoutTepTinTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutTepTinTaiLenInput = {
@@ -1105,6 +1264,7 @@ export type NguoiDungUpdateWithoutTepTinTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutTepTinTaiLenInput = {
@@ -1132,6 +1292,7 @@ export type NguoiDungUncheckedUpdateWithoutTepTinTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutVanBanTaiLenInput = {
@@ -1159,6 +1320,7 @@ export type NguoiDungCreateWithoutVanBanTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutVanBanTaiLenInput = {
@@ -1186,6 +1348,7 @@ export type NguoiDungUncheckedCreateWithoutVanBanTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutVanBanTaiLenInput = {
@@ -1229,6 +1392,7 @@ export type NguoiDungUpdateWithoutVanBanTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutVanBanTaiLenInput = {
@@ -1256,6 +1420,7 @@ export type NguoiDungUncheckedUpdateWithoutVanBanTaiLenInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutThanhVienDeTaiInput = {
@@ -1283,6 +1448,7 @@ export type NguoiDungCreateWithoutThanhVienDeTaiInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutThanhVienDeTaiInput = {
@@ -1310,6 +1476,7 @@ export type NguoiDungUncheckedCreateWithoutThanhVienDeTaiInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutThanhVienDeTaiInput = {
@@ -1353,6 +1520,7 @@ export type NguoiDungUpdateWithoutThanhVienDeTaiInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutThanhVienDeTaiInput = {
@@ -1380,6 +1548,7 @@ export type NguoiDungUncheckedUpdateWithoutThanhVienDeTaiInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutNhiemVuDaTaoInput = {
@@ -1407,6 +1576,7 @@ export type NguoiDungCreateWithoutNhiemVuDaTaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutNhiemVuDaTaoInput = {
@@ -1434,6 +1604,7 @@ export type NguoiDungUncheckedCreateWithoutNhiemVuDaTaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutNhiemVuDaTaoInput = {
@@ -1477,6 +1648,7 @@ export type NguoiDungUpdateWithoutNhiemVuDaTaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutNhiemVuDaTaoInput = {
@@ -1504,6 +1676,7 @@ export type NguoiDungUncheckedUpdateWithoutNhiemVuDaTaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutNhiemVuThucHienInput = {
@@ -1531,6 +1704,7 @@ export type NguoiDungCreateWithoutNhiemVuThucHienInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutNhiemVuThucHienInput = {
@@ -1558,6 +1732,7 @@ export type NguoiDungUncheckedCreateWithoutNhiemVuThucHienInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutNhiemVuThucHienInput = {
@@ -1590,6 +1765,7 @@ export type NguoiDungCreateWithoutNhiemVuDaGiaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutNhiemVuDaGiaoInput = {
@@ -1617,6 +1793,7 @@ export type NguoiDungUncheckedCreateWithoutNhiemVuDaGiaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutNhiemVuDaGiaoInput = {
@@ -1660,6 +1837,7 @@ export type NguoiDungUpdateWithoutNhiemVuThucHienInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutNhiemVuThucHienInput = {
@@ -1687,6 +1865,7 @@ export type NguoiDungUncheckedUpdateWithoutNhiemVuThucHienInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUpsertWithoutNhiemVuDaGiaoInput = {
@@ -1725,6 +1904,7 @@ export type NguoiDungUpdateWithoutNhiemVuDaGiaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutNhiemVuDaGiaoInput = {
@@ -1752,6 +1932,7 @@ export type NguoiDungUncheckedUpdateWithoutNhiemVuDaGiaoInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutPheDuyetDaYeuCauInput = {
@@ -1779,6 +1960,7 @@ export type NguoiDungCreateWithoutPheDuyetDaYeuCauInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutPheDuyetDaYeuCauInput = {
@@ -1806,6 +1988,7 @@ export type NguoiDungUncheckedCreateWithoutPheDuyetDaYeuCauInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutPheDuyetDaYeuCauInput = {
@@ -1838,6 +2021,7 @@ export type NguoiDungCreateWithoutPheDuyetDaXuLyInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutPheDuyetDaXuLyInput = {
@@ -1865,6 +2049,7 @@ export type NguoiDungUncheckedCreateWithoutPheDuyetDaXuLyInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutPheDuyetDaXuLyInput = {
@@ -1908,6 +2093,7 @@ export type NguoiDungUpdateWithoutPheDuyetDaYeuCauInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutPheDuyetDaYeuCauInput = {
@@ -1935,6 +2121,7 @@ export type NguoiDungUncheckedUpdateWithoutPheDuyetDaYeuCauInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUpsertWithoutPheDuyetDaXuLyInput = {
@@ -1973,6 +2160,7 @@ export type NguoiDungUpdateWithoutPheDuyetDaXuLyInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutPheDuyetDaXuLyInput = {
@@ -2000,6 +2188,7 @@ export type NguoiDungUncheckedUpdateWithoutPheDuyetDaXuLyInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutMinhChungDaNopInput = {
@@ -2027,6 +2216,7 @@ export type NguoiDungCreateWithoutMinhChungDaNopInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutMinhChungDaNopInput = {
@@ -2054,6 +2244,7 @@ export type NguoiDungUncheckedCreateWithoutMinhChungDaNopInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutMinhChungDaNopInput = {
@@ -2086,6 +2277,7 @@ export type NguoiDungCreateWithoutMinhChungDaDuyetInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutMinhChungDaDuyetInput = {
@@ -2113,6 +2305,7 @@ export type NguoiDungUncheckedCreateWithoutMinhChungDaDuyetInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutMinhChungDaDuyetInput = {
@@ -2156,6 +2349,7 @@ export type NguoiDungUpdateWithoutMinhChungDaNopInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutMinhChungDaNopInput = {
@@ -2183,6 +2377,7 @@ export type NguoiDungUncheckedUpdateWithoutMinhChungDaNopInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUpsertWithoutMinhChungDaDuyetInput = {
@@ -2221,6 +2416,7 @@ export type NguoiDungUpdateWithoutMinhChungDaDuyetInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutMinhChungDaDuyetInput = {
@@ -2248,6 +2444,7 @@ export type NguoiDungUncheckedUpdateWithoutMinhChungDaDuyetInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutPhieuDanhGiaInput = {
@@ -2275,6 +2472,7 @@ export type NguoiDungCreateWithoutPhieuDanhGiaInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutPhieuDanhGiaInput = {
@@ -2302,6 +2500,7 @@ export type NguoiDungUncheckedCreateWithoutPhieuDanhGiaInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutPhieuDanhGiaInput = {
@@ -2334,6 +2533,7 @@ export type NguoiDungCreateWithoutPhieuDaXacNhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutPhieuDaXacNhanInput = {
@@ -2361,6 +2561,7 @@ export type NguoiDungUncheckedCreateWithoutPhieuDaXacNhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutPhieuDaXacNhanInput = {
@@ -2404,6 +2605,7 @@ export type NguoiDungUpdateWithoutPhieuDanhGiaInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutPhieuDanhGiaInput = {
@@ -2431,6 +2633,7 @@ export type NguoiDungUncheckedUpdateWithoutPhieuDanhGiaInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUpsertWithoutPhieuDaXacNhanInput = {
@@ -2469,6 +2672,7 @@ export type NguoiDungUpdateWithoutPhieuDaXacNhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutPhieuDaXacNhanInput = {
@@ -2496,6 +2700,7 @@ export type NguoiDungUncheckedUpdateWithoutPhieuDaXacNhanInput = {
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutPhieuDaChamInput = {
@@ -2523,6 +2728,7 @@ export type NguoiDungCreateWithoutPhieuDaChamInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaCreateNestedManyWithoutNguoiXacNhanInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutPhieuDaChamInput = {
@@ -2550,6 +2756,7 @@ export type NguoiDungUncheckedCreateWithoutPhieuDaChamInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedCreateNestedManyWithoutNguoiXacNhanInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutPhieuDaChamInput = {
@@ -2593,6 +2800,7 @@ export type NguoiDungUpdateWithoutPhieuDaChamInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUpdateManyWithoutNguoiXacNhanNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutPhieuDaChamInput = {
@@ -2620,6 +2828,7 @@ export type NguoiDungUncheckedUpdateWithoutPhieuDaChamInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedUpdateManyWithoutNguoiXacNhanNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutThongBaoInput = {
@@ -2647,6 +2856,7 @@ export type NguoiDungCreateWithoutThongBaoInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaCreateNestedManyWithoutNguoiXacNhanInput
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   phienNhapExcel?: Prisma.PhienNhapExcelCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutThongBaoInput = {
@@ -2674,6 +2884,7 @@ export type NguoiDungUncheckedCreateWithoutThongBaoInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedCreateNestedManyWithoutNguoiXacNhanInput
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedCreateNestedManyWithoutNguoiTaoInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutThongBaoInput = {
@@ -2717,6 +2928,7 @@ export type NguoiDungUpdateWithoutThongBaoInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUpdateManyWithoutNguoiXacNhanNestedInput
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutThongBaoInput = {
@@ -2744,6 +2956,7 @@ export type NguoiDungUncheckedUpdateWithoutThongBaoInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedUpdateManyWithoutNguoiXacNhanNestedInput
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   phienNhapExcel?: Prisma.PhienNhapExcelUncheckedUpdateManyWithoutNguoiTaoNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungCreateWithoutPhienNhapExcelInput = {
@@ -2771,6 +2984,7 @@ export type NguoiDungCreateWithoutPhienNhapExcelInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaCreateNestedManyWithoutNguoiXacNhanInput
   phieuDaCham?: Prisma.NguoiChamPhieuCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoCreateNestedManyWithoutNguoiNhanInput
+  phienDangNhap?: Prisma.PhienDangNhapCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungUncheckedCreateWithoutPhienNhapExcelInput = {
@@ -2798,6 +3012,7 @@ export type NguoiDungUncheckedCreateWithoutPhienNhapExcelInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedCreateNestedManyWithoutNguoiXacNhanInput
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedCreateNestedManyWithoutNguoiChamInput
   thongBao?: Prisma.ThongBaoUncheckedCreateNestedManyWithoutNguoiNhanInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedCreateNestedManyWithoutNguoiDungInput
 }
 
 export type NguoiDungCreateOrConnectWithoutPhienNhapExcelInput = {
@@ -2841,6 +3056,7 @@ export type NguoiDungUpdateWithoutPhienNhapExcelInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUpdateManyWithoutNguoiXacNhanNestedInput
   phieuDaCham?: Prisma.NguoiChamPhieuUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUpdateManyWithoutNguoiNhanNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUpdateManyWithoutNguoiDungNestedInput
 }
 
 export type NguoiDungUncheckedUpdateWithoutPhienNhapExcelInput = {
@@ -2868,6 +3084,7 @@ export type NguoiDungUncheckedUpdateWithoutPhienNhapExcelInput = {
   phieuDaXacNhan?: Prisma.PhieuDanhGiaUncheckedUpdateManyWithoutNguoiXacNhanNestedInput
   phieuDaCham?: Prisma.NguoiChamPhieuUncheckedUpdateManyWithoutNguoiChamNestedInput
   thongBao?: Prisma.ThongBaoUncheckedUpdateManyWithoutNguoiNhanNestedInput
+  phienDangNhap?: Prisma.PhienDangNhapUncheckedUpdateManyWithoutNguoiDungNestedInput
 }
 
 
@@ -2893,6 +3110,7 @@ export type NguoiDungCountOutputType = {
   phieuDaCham: number
   thongBao: number
   phienNhapExcel: number
+  phienDangNhap: number
 }
 
 export type NguoiDungCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2913,6 +3131,7 @@ export type NguoiDungCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensi
   phieuDaCham?: boolean | NguoiDungCountOutputTypeCountPhieuDaChamArgs
   thongBao?: boolean | NguoiDungCountOutputTypeCountThongBaoArgs
   phienNhapExcel?: boolean | NguoiDungCountOutputTypeCountPhienNhapExcelArgs
+  phienDangNhap?: boolean | NguoiDungCountOutputTypeCountPhienDangNhapArgs
 }
 
 /**
@@ -3044,6 +3263,13 @@ export type NguoiDungCountOutputTypeCountPhienNhapExcelArgs<ExtArgs extends runt
   where?: Prisma.PhienNhapExcelWhereInput
 }
 
+/**
+ * NguoiDungCountOutputType without action
+ */
+export type NguoiDungCountOutputTypeCountPhienDangNhapArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PhienDangNhapWhereInput
+}
+
 
 export type NguoiDungSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3071,6 +3297,7 @@ export type NguoiDungSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   phieuDaCham?: boolean | Prisma.NguoiDung$phieuDaChamArgs<ExtArgs>
   thongBao?: boolean | Prisma.NguoiDung$thongBaoArgs<ExtArgs>
   phienNhapExcel?: boolean | Prisma.NguoiDung$phienNhapExcelArgs<ExtArgs>
+  phienDangNhap?: boolean | Prisma.NguoiDung$phienDangNhapArgs<ExtArgs>
   _count?: boolean | Prisma.NguoiDungCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["nguoiDung"]>
 
@@ -3126,6 +3353,7 @@ export type NguoiDungInclude<ExtArgs extends runtime.Types.Extensions.InternalAr
   phieuDaCham?: boolean | Prisma.NguoiDung$phieuDaChamArgs<ExtArgs>
   thongBao?: boolean | Prisma.NguoiDung$thongBaoArgs<ExtArgs>
   phienNhapExcel?: boolean | Prisma.NguoiDung$phienNhapExcelArgs<ExtArgs>
+  phienDangNhap?: boolean | Prisma.NguoiDung$phienDangNhapArgs<ExtArgs>
   _count?: boolean | Prisma.NguoiDungCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type NguoiDungIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3151,6 +3379,7 @@ export type $NguoiDungPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     phieuDaCham: Prisma.$NguoiChamPhieuPayload<ExtArgs>[]
     thongBao: Prisma.$ThongBaoPayload<ExtArgs>[]
     phienNhapExcel: Prisma.$PhienNhapExcelPayload<ExtArgs>[]
+    phienDangNhap: Prisma.$PhienDangNhapPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3572,6 +3801,7 @@ export interface Prisma__NguoiDungClient<T, Null = never, ExtArgs extends runtim
   phieuDaCham<T extends Prisma.NguoiDung$phieuDaChamArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NguoiDung$phieuDaChamArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NguoiChamPhieuPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   thongBao<T extends Prisma.NguoiDung$thongBaoArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NguoiDung$thongBaoArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ThongBaoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   phienNhapExcel<T extends Prisma.NguoiDung$phienNhapExcelArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NguoiDung$phienNhapExcelArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhienNhapExcelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  phienDangNhap<T extends Prisma.NguoiDung$phienDangNhapArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.NguoiDung$phienDangNhapArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PhienDangNhapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4407,6 +4637,30 @@ export type NguoiDung$phienNhapExcelArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.PhienNhapExcelScalarFieldEnum | Prisma.PhienNhapExcelScalarFieldEnum[]
+}
+
+/**
+ * NguoiDung.phienDangNhap
+ */
+export type NguoiDung$phienDangNhapArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PhienDangNhap
+   */
+  select?: Prisma.PhienDangNhapSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PhienDangNhap
+   */
+  omit?: Prisma.PhienDangNhapOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PhienDangNhapInclude<ExtArgs> | null
+  where?: Prisma.PhienDangNhapWhereInput
+  orderBy?: Prisma.PhienDangNhapOrderByWithRelationInput | Prisma.PhienDangNhapOrderByWithRelationInput[]
+  cursor?: Prisma.PhienDangNhapWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PhienDangNhapScalarFieldEnum | Prisma.PhienDangNhapScalarFieldEnum[]
 }
 
 /**

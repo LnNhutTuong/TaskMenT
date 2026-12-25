@@ -25,6 +25,13 @@ export class AuthController {
   }
 
   @Public()
+  @Post('logout')
+  async logout(@Body() dto: RefreshTokenDto) {
+    await this.authService.logout(dto.refreshToken);
+    return { message: 'Đăng xuất thành công.' };
+  }
+
+  @Public()
   @UseGuards(InternalKeyGuard)
   @Post('check-email')
   async checkMail(@Body('email') email: string){

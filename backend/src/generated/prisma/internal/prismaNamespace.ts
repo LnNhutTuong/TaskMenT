@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   NguoiDung: 'NguoiDung',
+  PhienDangNhap: 'PhienDangNhap',
   BoPhan: 'BoPhan',
   ThanhVienBoPhan: 'ThanhVienBoPhan',
   VaiTro: 'VaiTro',
@@ -452,7 +453,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "nguoiDung" | "boPhan" | "thanhVienBoPhan" | "vaiTro" | "quyenHan" | "vaiTroQuyenHan" | "nguoiDungVaiTro" | "tepTin" | "loaiVanBan" | "vanBan" | "vanBanNhiemVu" | "vanBanDeTai" | "deTaiDeAn" | "deTaiBoPhan" | "thanhVienDeTai" | "nhiemVu" | "nhiemVuNguoiThucHien" | "pheDuyetNhiemVu" | "dauRaNhiemVu" | "minhChung" | "quyTrinh" | "buocQuyTrinh" | "chuyenBuoc" | "mucTieu" | "ketQuaChinh" | "nhiemVuKetQuaChinh" | "chiSo" | "congThuc" | "giaTriChiSo" | "kpiChot" | "kyDanhGia" | "cauHinhKyBoPhan" | "tieuChiDanhGia" | "quyTacXepLoai" | "phieuDanhGia" | "ketQuaTuDanhGia" | "nguoiChamPhieu" | "diemChamTieuChi" | "thongBao" | "phienNhapExcel"
+    modelProps: "nguoiDung" | "phienDangNhap" | "boPhan" | "thanhVienBoPhan" | "vaiTro" | "quyenHan" | "vaiTroQuyenHan" | "nguoiDungVaiTro" | "tepTin" | "loaiVanBan" | "vanBan" | "vanBanNhiemVu" | "vanBanDeTai" | "deTaiDeAn" | "deTaiBoPhan" | "thanhVienDeTai" | "nhiemVu" | "nhiemVuNguoiThucHien" | "pheDuyetNhiemVu" | "dauRaNhiemVu" | "minhChung" | "quyTrinh" | "buocQuyTrinh" | "chuyenBuoc" | "mucTieu" | "ketQuaChinh" | "nhiemVuKetQuaChinh" | "chiSo" | "congThuc" | "giaTriChiSo" | "kpiChot" | "kyDanhGia" | "cauHinhKyBoPhan" | "tieuChiDanhGia" | "quyTacXepLoai" | "phieuDanhGia" | "ketQuaTuDanhGia" | "nguoiChamPhieu" | "diemChamTieuChi" | "thongBao" | "phienNhapExcel"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -527,6 +528,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.NguoiDungCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.NguoiDungCountAggregateOutputType> | number
+        }
+      }
+    }
+    PhienDangNhap: {
+      payload: Prisma.$PhienDangNhapPayload<ExtArgs>
+      fields: Prisma.PhienDangNhapFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PhienDangNhapFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PhienDangNhapFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>
+        }
+        findFirst: {
+          args: Prisma.PhienDangNhapFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PhienDangNhapFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>
+        }
+        findMany: {
+          args: Prisma.PhienDangNhapFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>[]
+        }
+        create: {
+          args: Prisma.PhienDangNhapCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>
+        }
+        createMany: {
+          args: Prisma.PhienDangNhapCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PhienDangNhapCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>[]
+        }
+        delete: {
+          args: Prisma.PhienDangNhapDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>
+        }
+        update: {
+          args: Prisma.PhienDangNhapUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>
+        }
+        deleteMany: {
+          args: Prisma.PhienDangNhapDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PhienDangNhapUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PhienDangNhapUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>[]
+        }
+        upsert: {
+          args: Prisma.PhienDangNhapUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PhienDangNhapPayload>
+        }
+        aggregate: {
+          args: Prisma.PhienDangNhapAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePhienDangNhap>
+        }
+        groupBy: {
+          args: Prisma.PhienDangNhapGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhienDangNhapGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PhienDangNhapCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PhienDangNhapCountAggregateOutputType> | number
         }
       }
     }
@@ -3469,6 +3544,20 @@ export const NguoiDungScalarFieldEnum = {
 export type NguoiDungScalarFieldEnum = (typeof NguoiDungScalarFieldEnum)[keyof typeof NguoiDungScalarFieldEnum]
 
 
+export const PhienDangNhapScalarFieldEnum = {
+  id: 'id',
+  nguoiDungId: 'nguoiDungId',
+  refreshTokenHash: 'refreshTokenHash',
+  taoLuc: 'taoLuc',
+  dungGanNhatLuc: 'dungGanNhatLuc',
+  hetHanLuc: 'hetHanLuc',
+  hetHanToiDaLuc: 'hetHanToiDaLuc',
+  thuHoiLuc: 'thuHoiLuc'
+} as const
+
+export type PhienDangNhapScalarFieldEnum = (typeof PhienDangNhapScalarFieldEnum)[keyof typeof PhienDangNhapScalarFieldEnum]
+
+
 export const BoPhanScalarFieldEnum = {
   id: 'id',
   ma: 'ma',
@@ -4544,6 +4633,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   nguoiDung?: Prisma.NguoiDungOmit
+  phienDangNhap?: Prisma.PhienDangNhapOmit
   boPhan?: Prisma.BoPhanOmit
   thanhVienBoPhan?: Prisma.ThanhVienBoPhanOmit
   vaiTro?: Prisma.VaiTroOmit

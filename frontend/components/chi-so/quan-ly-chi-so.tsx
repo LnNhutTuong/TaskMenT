@@ -22,7 +22,7 @@ export default function QuanLyChiSo() {
   const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((boPhan) => !boPhan.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.CHI_SO_XEM, boPhan.id)), [cayBoPhan, coQuyenTaiBoPhan]);
   const [tuKhoa, setTuKhoa] = useState("");
   const [boPhanId, setBoPhanId] = useState("");
-  const [nhom, setNhom] = useState<NhomChiSo | "">("");
+  const [nhom, setNhom] = useState<NhomChiSo | "">(""); 
   const [moDialogTao, setMoDialogTao] = useState(false);
   const [chiSoDangSua, setChiSoDangSua] = useState<ChiSoType | null>(null);
   const [chiSoCanXoa, setChiSoCanXoa] = useState<ChiSoType | null>(null);
@@ -30,7 +30,7 @@ export default function QuanLyChiSo() {
   const params: QueryChiSoType = { tuKhoa: tuKhoaDebounce.trim() || undefined, boPhanId: boPhanId || undefined, nhom: nhom || undefined };
   const { data, isLoading, isError, refetch } = useGetDs(params);
   const xoaChiSo = useXoaChiSo(chiSoCanXoa?.id ?? "");
-  const dsChiSo = data?.data ?? [];
+  const dsChiSo: ChiSoType[] = data?.data ?? [];
   const soChiSoCoGiaTri = dsChiSo.filter((chiSo) => chiSo._count.giaTriChiSo > 0).length;
   const tongGiaTriDaGhiNhan = dsChiSo.reduce((tong, chiSo) => tong + chiSo._count.giaTriChiSo, 0);
   const soBoPhanCoChiSo = new Set(dsChiSo.map((chiSo) => chiSo.boPhanId)).size;

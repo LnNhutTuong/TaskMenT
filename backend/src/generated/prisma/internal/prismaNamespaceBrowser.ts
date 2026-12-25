@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   NguoiDung: 'NguoiDung',
+  PhienDangNhap: 'PhienDangNhap',
   BoPhan: 'BoPhan',
   ThanhVienBoPhan: 'ThanhVienBoPhan',
   VaiTro: 'VaiTro',
@@ -121,6 +122,20 @@ export const NguoiDungScalarFieldEnum = {
 } as const
 
 export type NguoiDungScalarFieldEnum = (typeof NguoiDungScalarFieldEnum)[keyof typeof NguoiDungScalarFieldEnum]
+
+
+export const PhienDangNhapScalarFieldEnum = {
+  id: 'id',
+  nguoiDungId: 'nguoiDungId',
+  refreshTokenHash: 'refreshTokenHash',
+  taoLuc: 'taoLuc',
+  dungGanNhatLuc: 'dungGanNhatLuc',
+  hetHanLuc: 'hetHanLuc',
+  hetHanToiDaLuc: 'hetHanToiDaLuc',
+  thuHoiLuc: 'thuHoiLuc'
+} as const
+
+export type PhienDangNhapScalarFieldEnum = (typeof PhienDangNhapScalarFieldEnum)[keyof typeof PhienDangNhapScalarFieldEnum]
 
 
 export const BoPhanScalarFieldEnum = {

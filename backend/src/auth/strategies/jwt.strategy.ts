@@ -13,11 +13,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       secretOrKey: secret,
+      algorithms: ['HS256'],
     });
   }
 
   validate(payload: JwtPayload): AuthUser {
-    if (payload.loaiToken === 'refresh') {
+    if (payload.loaiToken !== 'access') {
       throw new UnauthorizedException();
     }
     const nguoiDung = {

@@ -3,6 +3,8 @@ export type JwtPayload = {
   email: string;
   ten: string | null;
   loaiToken?: 'access' | 'refresh';
+  sid?: string;
+  jti?: string;
 };
 
 export type AuthUser = {

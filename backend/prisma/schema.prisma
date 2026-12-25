@@ -179,8 +179,25 @@ model NguoiDung {
   phieuDaCham      NguoiChamPhieu[]
   thongBao         ThongBao[]
   phienNhapExcel   PhienNhapExcel[]
+  phienDangNhap    PhienDangNhap[]
 
   @@index([deletedAt])
+}
+
+model PhienDangNhap {
+  id               String    @id @default(uuid())
+  nguoiDungId      String
+  refreshTokenHash String    @unique
+  taoLuc           DateTime  @default(now())
+  dungGanNhatLuc   DateTime  @default(now())
+  hetHanLuc        DateTime
+  hetHanToiDaLuc   DateTime
+  thuHoiLuc        DateTime?
+
+  nguoiDung NguoiDung @relation(fields: [nguoiDungId], references: [id], onDelete: Cascade)
+
+  @@index([nguoiDungId, thuHoiLuc])
+  @@index([hetHanLuc])
 }
 
 // Mọi ô trong cây tổ chức (Ban Giám hiệu, Khoa, Bộ môn, Phòng, Viện, Trung tâm...).

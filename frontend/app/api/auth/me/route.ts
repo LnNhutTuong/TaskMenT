@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { serverApi } from "@/lib/axios/server";
 import type { AuthUser } from "@/features/auth/type/authUser";
 import axios from "axios";
+import { layThoiDiemHetHanCookie } from "@/lib/auth/token-cookie";
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
@@ -20,7 +21,12 @@ export async function GET(request: NextRequest) {
       headers: { Authorization: `Bearer ${token}` },
     });
 
-    return NextResponse.json({ user });
+    const response = NextResponse.json({ user });
+    const refreshToken = request.cookies.get("refresh_token")?.value;
+    const refreshHetHanLuc = refreshToken ? layThoiDiemHetHanCookie(refreshToken) : null;
+    if (refreshHetHanLuc !== null) response.headers.set("X-Refresh-Expires-At", String(refreshHetHanLuc));
+    response.headers.set("Cache-Control", "no-store");
+    return response;
   } catch (error) {
     if (axios.isAxiosError(error) && error.response?.status === 401) {
         const response = NextResponse.json({ user: null }, { status: 401 });
