@@ -88,6 +88,13 @@ export async function POST(request: NextRequest) {
       path: "/",
       maxAge: 60 * 60,
     });
+    (await cookies()).set("refresh_token", beResponse.data.refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
 
     return NextResponse.json({
       message: "Đăng nhập thành công.",

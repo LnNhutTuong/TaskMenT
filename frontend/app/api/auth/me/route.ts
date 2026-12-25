@@ -8,6 +8,9 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get("access_token")?.value;
 
   if (!token) {
+    if (request.cookies.get("refresh_token")?.value) {
+      return NextResponse.json({ user: null }, { status: 401 });
+    }
     return NextResponse.json({ user: null });
   }
 

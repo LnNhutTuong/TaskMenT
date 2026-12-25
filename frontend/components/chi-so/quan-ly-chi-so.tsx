@@ -4,6 +4,7 @@ import BangChiSo from "@/components/chi-so/bang-chi-so";
 import DialogChiSo from "@/components/chi-so/dialog-chi-so";
 import ThanhCongCuChiSo from "@/components/chi-so/thanh-cong-cu-chi-so";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QUYEN } from "@/constants/quyen";
 import type { ChiSoType, NhomChiSo, QueryChiSoType } from "@/features/chi-so/type/chí-so.type";
@@ -13,6 +14,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { useGetDs, useXoaChiSo } from "@/hooks/user-chi-so";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { useMemo, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function QuanLyChiSo() {
   const { coQuyen, coQuyenTaiBoPhan } = usePermission();
@@ -29,6 +31,9 @@ export default function QuanLyChiSo() {
   const { data, isLoading, isError, refetch } = useGetDs(params);
   const xoaChiSo = useXoaChiSo(chiSoCanXoa?.id ?? "");
   const dsChiSo = data?.data ?? [];
+  const soChiSoCoGiaTri = dsChiSo.filter((chiSo) => chiSo._count.giaTriChiSo > 0).length;
+  const tongGiaTriDaGhiNhan = dsChiSo.reduce((tong, chiSo) => tong + chiSo._count.giaTriChiSo, 0);
+  const soBoPhanCoChiSo = new Set(dsChiSo.map((chiSo) => chiSo.boPhanId)).size;
 
   const dongDialogChiSo = (open: boolean) => {
     if (!open) {
@@ -43,6 +48,14 @@ export default function QuanLyChiSo() {
   return (
     <section className="flex min-h-full flex-col gap-4 p-4">
       <h1 className="text-lg font-semibold">Chỉ số KPI</h1>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[
+          { nhan: "Tổng chỉ số KPI", giaTri: data?.count ?? 0 },
+          { nhan: "Chỉ số có dữ liệu ghi nhận", giaTri: soChiSoCoGiaTri },
+          { nhan: "Tổng lượt ghi nhận giá trị", giaTri: tongGiaTriDaGhiNhan },
+          { nhan: "Bộ phận có chỉ số KPI", giaTri: soBoPhanCoChiSo },
+        ].map((muc) => <Card key={muc.nhan} className="p-4"><p className="text-sm text-muted-foreground">{muc.nhan}</p>{isLoading ? <Skeleton className="mt-2 h-7 w-12" /> : <p className="mt-2 text-2xl font-semibold tabular-nums">{muc.giaTri}</p>}</Card>)}
+      </div>
       <ThanhCongCuChiSo
         tuKhoa={tuKhoa}
         boPhanId={boPhanId}

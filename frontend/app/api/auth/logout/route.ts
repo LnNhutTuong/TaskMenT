@@ -8,6 +8,7 @@ export async function POST() {
 
   // Xóa cookie access_token khỏi trình duyệt
   response.cookies.delete("access_token");
+  response.cookies.delete("refresh_token");
 
   return response;
 }

@@ -10,13 +10,16 @@ import type { JwtPayload } from './types/jwt-payload.type.js';
 import type { LoginResponse } from './types/jwt-payload.type.js';
 import { getAllowedDomains } from '../utils/regex/email.regex.js';
 import { PermissionService } from '../permission/permission.service.js';
+import { ConfigService } from '@nestjs/config';
+import type { StringValue } from 'ms';
 
 @Injectable()
 export class AuthService {
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
-    private permissionService: PermissionService
+    private permissionService: PermissionService,
+    private configService: ConfigService,
   ) {}
 
   async checkEmail(email: string): Promise<boolean>{
@@ -82,9 +85,10 @@ export class AuthService {
       ten: nguoiDung.ten,
     };
 
-    const accessToken = this.jwtService.sign(payload);
+    const { accessToken, refreshToken } = this.capToken(payload);
     return {
       accessToken,
+      refreshToken,
       nguoiDung: {
         email: nguoiDung.email,
         ten: nguoiDung.ten,
@@ -98,6 +102,47 @@ export class AuthService {
         },
       },
     };
+  }
+
+  async refresh(refreshToken: string): Promise<Pick<LoginResponse, 'accessToken' | 'refreshToken'>> {
+    let payload: JwtPayload;
+    try {
+      payload = await this.jwtService.verifyAsync<JwtPayload>(refreshToken, {
+        secret: this.refreshSecret,
+      });
+    } catch {
+      throw new UnauthorizedException('Phiên đăng nhập đã hết hạn');
+    }
+
+    if (payload.loaiToken !== 'refresh') {
+      throw new UnauthorizedException('Refresh token không hợp lệ');
+    }
+
+    const nguoiDung = await this.prisma.nguoiDung.findUnique({
+      where: { id: payload.sub, deletedAt: null },
+      select: { id: true, email: true, ten: true },
+    });
+    if (!nguoiDung) {
+      throw new UnauthorizedException('Không tìm thấy người dùng');
+    }
+
+    return this.capToken({ sub: nguoiDung.id, email: nguoiDung.email, ten: nguoiDung.ten });
+  }
+
+  private capToken(payload: JwtPayload) {
+    const thoiHanRefresh = this.configService.get<StringValue>('JWT_REFRESH_TOKEN_EXPIRES_IN') || '7d';
+    return {
+      accessToken: this.jwtService.sign({ ...payload, loaiToken: 'access' }),
+      refreshToken: this.jwtService.sign(
+        { ...payload, loaiToken: 'refresh' },
+        { secret: this.refreshSecret, expiresIn: thoiHanRefresh },
+      ),
+    };
+  }
+
+  private get refreshSecret() {
+    return this.configService.get<string>('JWT_REFRESH_SECRET')
+      || this.configService.getOrThrow<string>('JWT_SECRET');
   }
 
   async getMe(nguoiDungId: string) {

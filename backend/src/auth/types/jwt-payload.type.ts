@@ -2,6 +2,7 @@ export type JwtPayload = {
   sub: string;
   email: string;
   ten: string | null;
+  loaiToken?: 'access' | 'refresh';
 };
 
 export type AuthUser = {
@@ -13,6 +14,7 @@ export type AuthUser = {
 
 export type LoginResponse = {
   accessToken: string;
+  refreshToken: string;
   nguoiDung: {
     email: string;
     ten: string | null;

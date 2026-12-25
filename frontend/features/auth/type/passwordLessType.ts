@@ -10,6 +10,7 @@ export interface VerifyOtpResponse {
 
 export type LoginResponse = {
   accessToken: string;
+  refreshToken: string;
   nguoiDung: {
     email: string;
     ten: string | null;
