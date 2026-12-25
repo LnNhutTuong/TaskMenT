@@ -128,9 +128,13 @@ export class NhiemVuService {
           const maNv = await sinhMaNhiemVu(tx, nam);
 
           // 6. Tạo nhiệm vụ
+          const { hanHoanThanh, ...duLieuTao } = dto;
           return await tx.nhiemVu.create({
             data: {
-              ...dto,
+              ...duLieuTao,
+              ...(hanHoanThanh !== undefined && {
+                hanHoanThanh: new Date(hanHoanThanh),
+              }),
               deTaiId,
               ma: maNv,
               nguoiTaoId: userId,

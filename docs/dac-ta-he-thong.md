@@ -235,6 +235,11 @@ Sơ đồ ERD v1 (tách theo từng nhóm và sơ đồ tổng quan) được l�
 - Mỗi công thức phải quy về thang chung (điểm đạt và điểm tối đa) để cộng được nhiều loại nhiệm vụ.
 - **Hai tầng công thức:** (1) công thức cấp nhiệm vụ cho từng người, (2) công thức tổng hợp cấp kỳ. Mặc định tổng hợp là tổng điểm đạt chia tổng điểm tối đa nhân tỷ trọng KPI; có thể cấu hình qua `CongThuc` cấp `KY`.
 - Chỉ số tiến độ, chất lượng, điểm chuẩn, hệ số độ khó **đều động**, do bộ phận định nghĩa. Giá trị do người có quyền nhập tay. Việc tự tính tiến độ từ ngày hạn là tính năng thêm, chưa có kế hoạch.
+- Với công thức cấp nhiệm vụ, biến trong biểu thức phải tham chiếu tới chỉ số KPI đã khai báo của cùng bộ phận. Khi tạo/sửa công thức, người dùng chọn chỉ số theo tên; hệ thống lưu khóa nội bộ để tính toán, không hiển thị khóa trong giao diện. Danh sách chỉ số cần nhập cho nhiệm vụ được suy ra từ các chỉ số được tham chiếu trong công thức.
+- Giao diện tạo công thức cấp nhiệm vụ ưu tiên hai mẫu có hướng dẫn: (1) tỷ lệ kết quả/mục tiêu, giới hạn từ 0 đến 100%; (2) đạt/chưa đạt với chỉ số kết quả 0 hoặc 1. Người dùng chọn chỉ số theo tên và nhập điểm tối đa; hệ thống tự sinh biểu thức điểm đạt và biểu thức điểm tối đa. Chế độ tự ghép biểu thức dành cho trường hợp đặc biệt.
+- Ví dụ mẫu tỷ lệ: mục tiêu 10, kết quả 5, điểm tối đa 10 thì điểm đạt là 5; kết quả vượt 10 vẫn chỉ được 10 điểm. Mục tiêu bằng hoặc nhỏ hơn 0 thì điểm đạt là 0.
+- Khóa nội bộ của chỉ số được sinh từ tên khi tạo và không cho sửa/xóa nếu đang được công thức tham chiếu. Đổi tên chỉ số không làm thay đổi tham chiếu trong công thức.
+- Công thức cấp kỳ là công thức tổng hợp KPI kỳ; phạm vi biến của nó tách biệt với chỉ số cấp nhiệm vụ.
 - Mỗi lần chốt lưu bản chụp công thức, phiên bản và các giá trị chỉ số (`KpiChot`).
 
 ### 7.5 Đánh giá
@@ -288,7 +293,7 @@ Các tệp nền tảng đã có theo đặc tả: `backend/prisma/schema.prisma
 
 Câu hỏi mở về thiết kế:
 
-1. **Điểm tối đa của mỗi nhiệm vụ lấy từ đâu?** Đề xuất: `CongThuc` có thêm `bieuThucToiDa`. Cách khác: điểm tối đa là một chỉ số riêng. Chốt ở S7.
+1. **Điểm tối đa của mỗi nhiệm vụ lấy từ đâu?** Đã chốt dùng `CongThuc.bieuThucToiDa`; với hai mẫu hướng dẫn, đây là số điểm tối đa người quản trị nhập, hệ thống tự sinh biểu thức hằng số tương ứng. Chỉ số riêng cho điểm tối đa không dùng trong luồng cơ bản.
 2. D1: trạng thái tổng của nhiệm vụ khi nhiều người làm (đề xuất ở 7.2). Chốt trước S7.
 3. D2: bộ phận mới lấy bộ cấu hình mẫu (quy trình, chỉ số, tiêu chí, xếp loại) từ ADMIN rồi tự chỉnh. Chốt trước S7.
 4. D3: `thongTinThem` của nhiệm vụ có giữ hai mẫu cũ ACADEMIC và OPERATIONAL không (đề xuất tạm bỏ). Chốt trước S7.

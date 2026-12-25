@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { QUYEN } from '../permission/constants/quyen-han.constants.js';
 import { QueryChiSoDto } from './dto/query-chi-so.dto.js';
+import { CapApDungCongThuc } from '../generated/prisma/enums.js';
 
 @Injectable()
 export class ChiSoService {
@@ -168,6 +169,23 @@ export class ChiSoService {
     const chiSo = await this.timChiSo(chiSoId);
     
     await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.CHI_SO_SUA, chiSo.boPhanId);
+
+    if (dto.khoa !== undefined && dto.khoa !== chiSo.khoa) {
+      const congThuc = await this.prisma.congThuc.findMany({
+        where: { boPhanId: chiSo.boPhanId, capApDung: CapApDungCongThuc.NHIEM_VU },
+        select: { bieuThuc: true, bieuThucToiDa: true },
+      });
+      const dangDuocThamChieu = congThuc.some((item) =>
+        [item.bieuThuc, item.bieuThucToiDa].some((bieuThuc) =>
+          bieuThuc && this.coBien(bieuThuc, chiSo.khoa),
+        ),
+      );
+      if (dangDuocThamChieu) {
+        throw new BadRequestException(
+          'Không thể đổi định danh nội bộ của chỉ số đang được công thức sử dụng',
+        );
+      }
+    }
     try{
       return await this.prisma.chiSo.update({
         where:{
@@ -185,6 +203,11 @@ export class ChiSoService {
     }
   }
 
+  private coBien(bieuThuc: string, khoa: string) {
+    const bien = new RegExp(`(^|[^A-Za-z0-9_])${khoa.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^A-Za-z0-9_])`);
+    return bien.test(bieuThuc);
+  }
+
   async remove(chiSoId: string, userId: string) {
     const chiSo = await this.timChiSo(chiSoId);
 
@@ -196,8 +219,18 @@ export class ChiSoService {
       }
     })
 
-    if(dangDung){
-      throw new BadRequestException("Không thể xóa chỉ số đang được sử dụng trong nhiệm vụ");
+    const congThuc = await this.prisma.congThuc.findMany({
+      where: { boPhanId: chiSo.boPhanId, capApDung: CapApDungCongThuc.NHIEM_VU },
+      select: { bieuThuc: true, bieuThucToiDa: true },
+    });
+    const dangDuocThamChieu = congThuc.some((item) =>
+      [item.bieuThuc, item.bieuThucToiDa].some((bieuThuc) =>
+        bieuThuc && this.coBien(bieuThuc, chiSo.khoa),
+      ),
+    );
+
+    if(dangDung || dangDuocThamChieu){
+      throw new BadRequestException("Không thể xóa chỉ số đang được sử dụng trong nhiệm vụ hoặc công thức");
     }
 
     return this.prisma.chiSo.delete({

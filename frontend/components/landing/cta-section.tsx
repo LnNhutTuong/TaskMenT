@@ -3,9 +3,11 @@
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 export default function CTASection() {
 
   const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <section className="py-20 bg-blue-900 relative overflow-hidden">
@@ -29,9 +31,10 @@ export default function CTASection() {
         <Button
           size="lg"
           className="bg-white text-blue-900 hover:bg-slate-50 font-semibold px-8 h-12 rounded-md shadow-lg hover:shadow-xl transition-all"
-          onClick={() => router.push("/auth/login")}
+          disabled={isLoading}
+          onClick={() => router.push(isAuthenticated ? "/trang-chu" : "/auth/login")}
         >
-          Đăng nhập hệ thống <ChevronRight size={18} className="ml-1" />
+          {isLoading ? "Đang kiểm tra…" : isAuthenticated ? "Vào trang quản lý" : "Đăng nhập hệ thống"} <ChevronRight size={18} className="ml-1" />
         </Button>
       </div>
     </section>

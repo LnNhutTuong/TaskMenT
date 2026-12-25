@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS } from "@/constants/landing-data";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -21,8 +23,14 @@ export default function Header() {
   }, []);
 
   const handleLoginClick = () => {
-    router.push("/auth/login");
+    router.push(isAuthenticated ? "/trang-chu" : "/auth/login");
   };
+
+  const actionLabel = isLoading
+    ? "Đang kiểm tra…"
+    : isAuthenticated
+      ? "Vào trang quản lý"
+      : "Đăng nhập";
 
   return (
     <header
@@ -72,7 +80,7 @@ export default function Header() {
           <Button variant="ghost" className="text-slate-600">
             Hỗ trợ
           </Button>
-          <Button onClick={handleLoginClick}>Đăng nhập</Button>
+          <Button onClick={handleLoginClick} disabled={isLoading}>{actionLabel}</Button>
         </div>
 
         {/* Mobile Toggle */}
@@ -115,7 +123,7 @@ export default function Header() {
                     handleLoginClick();
                   }}
                 >
-                  Đăng nhập hệ thống
+                  {isLoading ? "Đang kiểm tra…" : isAuthenticated ? "Vào trang quản lý" : "Đăng nhập hệ thống"}
                 </Button>
               </div>
             </div>

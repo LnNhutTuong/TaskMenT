@@ -46,8 +46,16 @@ export class CongThucService {
 
     this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThuc)
 
+    const capApDung = dto.capApDung ?? 'NHIEM_VU';
+    if (capApDung === 'NHIEM_VU') {
+      await this.kiemTraChiSoCongThuc(boPhan.id, dto.bieuThuc);
+    }
+
     if(dto.bieuThucToiDa){
       this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThucToiDa)
+      if (capApDung === 'NHIEM_VU') {
+        await this.kiemTraChiSoCongThuc(boPhan.id, dto.bieuThucToiDa);
+      }
     }
 
     return this.prisma.congThuc.create({
@@ -142,12 +150,27 @@ export class CongThucService {
     
     await this.permissionSerive.kiemTraQuyenTrongBoPhan(userId, QUYEN.CONG_THUC_SUA, congThuc.boPhanId);
 
+    const capApDung = dto.capApDung ?? congThuc.capApDung;
+    const bieuThuc = dto.bieuThuc ?? congThuc.bieuThuc;
+    const bieuThucToiDa = dto.bieuThucToiDa ?? congThuc.bieuThucToiDa;
+
     if(dto.bieuThuc !== undefined){
       await this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThuc);
     }
 
     if(dto.bieuThucToiDa !== undefined){
       await this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThucToiDa);
+    }
+
+    const doiBieuThuc =
+      dto.bieuThuc !== undefined ||
+      dto.bieuThucToiDa !== undefined ||
+      dto.capApDung !== undefined;
+    if (doiBieuThuc && capApDung === 'NHIEM_VU') {
+      await this.kiemTraChiSoCongThuc(congThuc.boPhanId, bieuThuc);
+      if (bieuThucToiDa) {
+        await this.kiemTraChiSoCongThuc(congThuc.boPhanId, bieuThucToiDa);
+      }
     }
 
     let phienBanMoi: boolean;
@@ -168,6 +191,21 @@ export class CongThucService {
         phienBan: phienBanMoi ? {increment: 1} : undefined
       }
     })
+  }
+
+  private async kiemTraChiSoCongThuc(boPhanId: string, bieuThuc: string) {
+    const bien = this.boTinhCongThucService.trichXuatBien(bieuThuc);
+    if (bien.length === 0) return;
+
+    const chiSo = await this.prisma.chiSo.findMany({
+      where: { boPhanId, khoa: { in: bien } },
+      select: { khoa: true },
+    });
+    if (chiSo.length !== bien.length) {
+      throw new BadRequestException(
+        'Biểu thức có chỉ số chưa được khai báo trong bộ phận này',
+      );
+    }
   }
 
   async remove(congThucId: string, userId: string) {

@@ -4,7 +4,7 @@
 		"name": "backend_ci",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "49420529",
-		"_collection_link": "https://lnnhuttuong-4213230.postman.co/workspace/S%E1%BB%B1-th%E1%BA%ADt-v%E1%BB%81-Kh%C3%B3a-Lu%C3%A2n~52f0d478-b452-4a26-aee7-b2d298f15c20/collection/49420529-aee6a7ef-c525-46f9-a823-9801103e101f?action=share&source=collection_link&creator=49420529"
+		"_collection_link": "https://lnnhuttuong-4213230.postman.co/workspace/S%25E1%25BB%25B1-th%25E1%25BA%25ADt-v%25E1%25BB%2581-Kh%25C3%25B3a-Lu%25C3%25A2n~52f0d478-b452-4a26-aee7-b2d298f15c20/collection/49420529-aee6a7ef-c525-46f9-a823-9801103e101f?action=share&source=collection_link&creator=49420529"
 	},
 	"item": [
 		{
@@ -1678,13 +1678,14 @@
 					"response": []
 				},
 				{
-					"name": "26b. Trưởng thêm thành viên",
+					"name": "26b. Trưởng gán thành viên",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Truong duoc them thanh vien 201\", () => pm.response.to.have.status(201));"
+									"pm.test(\"Truong duoc them thanh vien 201\", () => pm.response.to.have.status(201));",
+									""
 								],
 								"type": "text/javascript",
 								"packages": {},
@@ -1723,58 +1724,6 @@
 								"bo-phan",
 								"{{idKhoa}}",
 								"thanh-vien"
-							]
-						}
-					},
-					"response": []
-				},
-				{
-					"name": "26c. Phó cập nhật thành viên",
-					"event": [
-						{
-							"listen": "test",
-							"script": {
-								"exec": [
-									"pm.test(\"Pho duoc cap nhat thanh vien 200\", () => pm.response.to.have.status(200));"
-								],
-								"type": "text/javascript",
-								"packages": {},
-								"requests": {}
-							}
-						}
-					],
-					"request": {
-						"auth": {
-							"type": "bearer",
-							"bearer": [
-								{
-									"key": "token",
-									"value": "{{tokenPho}}",
-									"type": "string"
-								}
-							]
-						},
-						"method": "PATCH",
-						"header": [],
-						"body": {
-							"mode": "raw",
-							"raw": "{\n    \"ngayThamGia\":\"2025-01-01\"\n}",
-							"options": {
-								"raw": {
-									"language": "json"
-								}
-							}
-						},
-						"url": {
-							"raw": "{{BASE_URL}}/bo-phan/{{idKhoa}}/thanh-vien/{{idNgoai}}",
-							"host": [
-								"{{BASE_URL}}"
-							],
-							"path": [
-								"bo-phan",
-								"{{idKhoa}}",
-								"thanh-vien",
-								"{{idNgoai}}"
 							]
 						}
 					},
@@ -4267,6 +4216,1752 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "D3. Dọn văn bản ẩn có key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"don la so\", () => pm.expect(pm.response.json().don).to.be.a(\"number\"))"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-internal-key",
+								"value": "{{INTERNAL_API_KEY}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/van-ban/don-an",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"van-ban",
+								"don-an"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "D4. Dọn mồ côi có key",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"don la so\", () => pm.expect(pm.response.json().don).to.be.a(\"number\"))"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "x-internal-key",
+								"value": "{{INTERNAL_API_KEY}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{BASE_URL}}/tep-tin/don-mo-coi",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"tep-tin",
+								"don-mo-coi"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "KPI và nhiệm vụ",
+			"item": [
+				{
+					"name": "K0a",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"pm.collectionVariables.set(\"run\", Date.now().toString().slice(-6));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"bpA\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ma\":\"KPIA{{run}}\",\"ten\":\"Khoa KPI A\",\"loai\":\"KHOA\",\"boPhanChaId\":\"{{idBgh}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "K0b",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"bpB\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ma\":\"KPIB{{run}}\",\"ten\":\"Khoa KPI B\",\"loai\":\"KHOA\",\"boPhanChaId\":\"{{idBgh}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "K0c",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\":\"{{idPho}}\",\"vaiTroId\":\"{{vtPho}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{bpA}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{bpA}}",
+								"thanh-vien"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "K0d",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\":\"{{idPho}}\",\"vaiTroId\":\"{{vtTv}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{bpB}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{bpB}}",
+								"thanh-vien"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1a. Tạo chỉ số mục tiêu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"muc_tieu\",\"ten\":\"Mục tiêu\",\"nhom\":\"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1b. Tạo chỉ số thực tế",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"thuc_te\",\"ten\":\"Thực tế\",\"nhom\":\"KET_QUA\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "1c. Tạo chỉ số điểm chuẩn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"diem_chuan\",\"ten\":\"Điểm chuẩn\",\"nhom\":\"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "2. Trùng khóa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(409));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"muc_tieu\",\"ten\":\"Mục tiêu\",\"nhom\":\"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "3. Khóa sai dạng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"Muc Tieu\",\"ten\":\"Sai\",\"nhom\":\"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "4. Tạo công thức",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"ct1\", pm.response.json().id);",
+									"pm.test(\"phienBan\", () => pm.expect(pm.response.json().phienBan).to.eql(1));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"ten\":\"Tỷ lệ\",\"bieuThuc\":\"diem_chuan * min(thuc_te / muc_tieu, 1)\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5. Hàm không cho phép",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"ten\":\"Cấm\",\"bieuThuc\":\"sin(x)\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "5b. Biến lạ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"ten\":\"Biến lạ\",\"bieuThuc\":\"khong_co * 2\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6a. Sửa biểu thức",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(200));",
+									"pm.test(\"phienBan\", () => pm.expect(pm.response.json().phienBan).to.eql(2));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bieuThuc\":\"diem_chuan * 2\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc/{{ct1}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc",
+								"{{ct1}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6b. Chỉ sửa tên",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(200));",
+									"pm.test(\"phienBan\", () => pm.expect(pm.response.json().phienBan).to.eql(2));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ten\":\"Tên mới\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc/{{ct1}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc",
+								"{{ct1}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "6c. Sửa biểu thức biến lạ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"bieuThuc\":\"khong_co * 2\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc/{{ct1}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc",
+								"{{ct1}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "7. Tạo nhiệm vụ cha",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"nvCha\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Cha\",\"boPhanQuanLyId\":\"{{bpA}}\",\"congThucId\":\"{{ct1}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "8. Tạo nhiệm vụ con",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"nvCon\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Con\",\"boPhanQuanLyId\":\"{{bpA}}\",\"nhiemVuChaId\":\"{{nvCha}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "9. Tạo con của nhiệm vụ con",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Cháu\",\"boPhanQuanLyId\":\"{{bpA}}\",\"nhiemVuChaId\":\"{{nvCon}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "10. Hạn chỉ có ngày",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Hạn\",\"boPhanQuanLyId\":\"{{bpA}}\",\"hanHoanThanh\":\"2026-12-31\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11a. Tạo công thức cấp kỳ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"ctKy\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"ten\":\"Kỳ\",\"bieuThuc\":\"a + b\",\"capApDung\":\"KY\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11b. Gắn công thức kỳ vào nhiệm vụ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Sai cấp\",\"boPhanQuanLyId\":\"{{bpA}}\",\"congThucId\":\"{{ctKy}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "11c. Đổi cấp áp dụng công thức",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"capApDung\":\"NHIEM_VU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc/{{ctKy}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc",
+								"{{ctKy}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "12. Tiêu đề null",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":null}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{nvCha}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{nvCha}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13a. Tạo chỉ số hệ số",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"csHeSo\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"he_so\",\"ten\":\"Hệ số\",\"nhom\":\"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13b. Tạo công thức dùng hệ số",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"ten\":\"Hệ số\",\"bieuThuc\":\"he_so * 10\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13c. Xóa chỉ số đang dùng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so/{{csHeSo}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so",
+								"{{csHeSo}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "13d. Đổi khóa chỉ số đang dùng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"khoa\":\"he_so_moi\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so/{{csHeSo}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so",
+								"{{csHeSo}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "14. Xóa công thức đang dùng",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc/{{ct1}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc",
+								"{{ct1}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "15. Phó tạo chỉ số",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\":\"{{bpA}}\",\"khoa\":\"thu\",\"ten\":\"Thử\",\"nhom\":\"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16a. Phó tạo nhiệm vụ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"nvPho\", pm.response.json().id);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Phó tạo\",\"boPhanQuanLyId\":\"{{bpA}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "16b. Phó xóa nhiệm vụ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{nvPho}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{nvPho}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "17. Phó tạo nhiệm vụ sai khoa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(403));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Sai khoa\",\"boPhanQuanLyId\":\"{{bpB}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "18. Ngoài xem nhiệm vụ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(200));",
+									"pm.test(\"rỗng\", () => pm.expect(pm.response.json().data).to.eql([]));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenNgoai}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "19. Xóa nhiệm vụ cha còn con",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(400));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{nvCha}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{nvCha}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "20a. Xóa nhiệm vụ con",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{nvCon}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{nvCon}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "20b. Xem nhiệm vụ con đã xóa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{nvCon}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{nvCon}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "21a. Tạo nhiệm vụ sẽ xóa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"nvX\", pm.response.json().id);",
+									"pm.collectionVariables.set(\"maX\", pm.response.json().ma);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Sẽ xóa\",\"boPhanQuanLyId\":\"{{bpA}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "21b. Xóa nhiệm vụ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{nvX}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{nvX}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "21c. Tạo nhiệm vụ sau xóa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(201));",
+									"pm.test(\"mã mới\", () => pm.expect(pm.response.json().ma).to.not.eql(pm.collectionVariables.get(\"maX\")));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Sau xóa\",\"boPhanQuanLyId\":\"{{bpA}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "22a. Ngưng hoạt động bộ phận A",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(200));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ngungHoatDong\":true}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{bpA}}/ngung-hoat-dong",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{bpA}}",
+								"ngung-hoat-dong"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "22b. Phó tạo nhiệm vụ ở bộ phận ngưng hoạt động",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(404));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\":\"Phó tạo\",\"boPhanQuanLyId\":\"{{bpA}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "23. Xem nhiệm vụ không token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"status\", () => pm.response.to.have.status(401));"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		}
@@ -4412,6 +6107,50 @@
 		},
 		{
 			"key": "vanBanId",
+			"value": ""
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "bpA",
+			"value": ""
+		},
+		{
+			"key": "bpB",
+			"value": ""
+		},
+		{
+			"key": "ct1",
+			"value": ""
+		},
+		{
+			"key": "nvCha",
+			"value": ""
+		},
+		{
+			"key": "nvCon",
+			"value": ""
+		},
+		{
+			"key": "ctKy",
+			"value": ""
+		},
+		{
+			"key": "csHeSo",
+			"value": ""
+		},
+		{
+			"key": "nvPho",
+			"value": ""
+		},
+		{
+			"key": "nvX",
+			"value": ""
+		},
+		{
+			"key": "maX",
 			"value": ""
 		}
 	]

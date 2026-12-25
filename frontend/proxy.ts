@@ -41,7 +41,7 @@ export function proxy(request: NextRequest) {
   }
 
   // Trường hợp 2: Đã đăng nhập nhưng cố tình vào lại trang login -> Đẩy vào home-page
-  if (isAuthRoute && token) {
+  if (isAuthRoute && (token || refreshToken)) {
     return NextResponse.redirect(new URL("/trang-chu", request.url));
   }
 

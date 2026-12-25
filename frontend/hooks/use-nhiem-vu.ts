@@ -30,6 +30,9 @@ export const useTaoNhiemVu = () => {
             queryClient.invalidateQueries({
                 queryKey: ["nhiem-vu"]
             })
+            queryClient.invalidateQueries({
+                queryKey: ["cong-thuc"]
+            })
 
             toast.success("Tạo nhiệm vụ thành công",
                 {description: new Date().toLocaleString()}
@@ -54,6 +57,9 @@ export const useSuaNhiemVu = (nhiemVuId: string) => {
             queryClient.invalidateQueries({
                 queryKey: ["nhiem-vu"]
             })
+            queryClient.invalidateQueries({
+                queryKey: ["cong-thuc"]
+            })
 
             toast.success("Sửa nhiệm vụ thành công",
                 {description: new Date().toLocaleString()}
@@ -77,6 +83,9 @@ export const useXoaNhiemVu = (nhiemVuId: string) => {
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ["nhiem-vu"]
+            })
+            queryClient.invalidateQueries({
+                queryKey: ["cong-thuc"]
             })
 
             toast.success("Xóa nhiệm vụ thành công",
