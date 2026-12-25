@@ -1,6 +1,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { serverApi } from "@/lib/axios/server";
+import { layThoiDiemHetHanCookie } from "@/lib/auth/token-cookie";
 
 async function handleRequest(request: NextRequest) {
   // Lấy đường dẫn sau /api
@@ -30,13 +31,13 @@ async function handleRequest(request: NextRequest) {
       validateStatus: () => true,
     });
 
-    if (response.status === 204) {
-      return new NextResponse(null, { status: 204 });
-    }
-
-    return NextResponse.json(response.data, {
-      status: response.status,
-    });
+    const ketQua = response.status === 204
+      ? new NextResponse(null, { status: 204 })
+      : NextResponse.json(response.data, { status: response.status });
+    const refreshToken = request.cookies.get("refresh_token")?.value;
+    const refreshHetHanLuc = refreshToken ? layThoiDiemHetHanCookie(refreshToken) : null;
+    if (refreshHetHanLuc !== null) ketQua.headers.set("X-Refresh-Expires-At", String(refreshHetHanLuc));
+    return ketQua;
   } catch {
     return NextResponse.json(
       { message: "Không thể kết nối đến Backend" },

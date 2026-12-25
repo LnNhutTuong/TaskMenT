@@ -9,6 +9,7 @@
  * 🟢 You can import this file directly.
  */
 export type * from './models/NguoiDung.js'
+export type * from './models/PhienDangNhap.js'
 export type * from './models/BoPhan.js'
 export type * from './models/ThanhVienBoPhan.js'
 export type * from './models/VaiTro.js'

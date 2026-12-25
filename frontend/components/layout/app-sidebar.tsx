@@ -43,10 +43,9 @@ export function AppSidebar() {
   };
 
   // Lọc menu và menu con theo quyền
-  const menuLoc = DANH_SACH_MENU.filter(coTheHien).map((muc) => ({
-    ...muc,
-    con: muc.con?.filter(coTheHien),
-  }));
+  const menuLoc = DANH_SACH_MENU.filter(coTheHien)
+    .map((muc) => ({ ...muc, con: muc.con?.filter(coTheHien) }))
+    .filter((muc) => !muc.con || muc.con.length > 0);
 
   return (
       <Sidebar collapsible="icon">

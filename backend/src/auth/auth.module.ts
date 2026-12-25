@@ -24,6 +24,7 @@ import { PermissionModule } from '../permission/permission.module.js';
       useFactory: (configService: ConfigService) => ({
         secret: configService.getOrThrow<string>('JWT_SECRET'),
         signOptions: {
+          algorithm: 'HS256',
           expiresIn: configService.get<StringValue>(
             'JWT_ACCESS_TOKEN_EXPIRES_IN',
           ),

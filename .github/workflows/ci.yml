@@ -41,6 +41,8 @@ jobs:
       DIRECT_URL: postgresql://postgres:password@localhost:5432/task-progress
       JWT_SECRET: ci-only-secret-not-used-anywhere-else
       JWT_ACCESS_TOKEN_EXPIRES_IN: 15m
+      JWT_REFRESH_SECRET: ci-only-refresh-secret-not-used-anywhere-else
+      JWT_REFRESH_TOKEN_EXPIRES_IN: 7d
       FE_URL: http://localhost:5173
       PORT: 2202
       NODE_ENV: test

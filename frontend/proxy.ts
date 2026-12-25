@@ -7,7 +7,10 @@ import { DANH_SACH_MENU } from "./constants/menu";
 // }
 
 // 1. Định nghĩa các tiền tố route cần bảo vệ
-const protectedPrefixes = DANH_SACH_MENU.map((menu) => menu.duongDan);
+const protectedPrefixes = DANH_SACH_MENU.flatMap((menu) => [
+  menu.duongDan,
+  ...(menu.con?.map((con) => con.duongDan) ?? []),
+]);
 
 // 2. Định nghĩa các route đăng nhập/đăng ký
 const authPrefixes = ["/auth/login"];
@@ -17,6 +20,7 @@ export function proxy(request: NextRequest) {
   
   // Lấy token từ cookie
   const token = request.cookies.get("access_token")?.value;
+  const refreshToken = request.cookies.get("refresh_token")?.value;
 
   // Kiểm tra xem route hiện tại có thuộc nhóm protected hay không
   const isProtected = protectedPrefixes.some((prefix) =>
@@ -29,7 +33,7 @@ export function proxy(request: NextRequest) {
   );
 
   // Trường hợp 1: Vào trang bảo vệ nhưng chưa có token -> Đẩy về login
-  if (isProtected && !token) {
+  if (isProtected && !token && !refreshToken) {
     const loginUrl = new URL("/auth/login", request.url);
     // Lưu lại URL gốc để sau khi đăng nhập xong có thể chuyển hướng lại trang cũ
     loginUrl.searchParams.set("from", pathname);

@@ -1,0 +1,477 @@
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { CreateNhiemVuDto } from './dto/create-nhiem-vu.dto.js';
+import { UpdateNhiemVuDto } from './dto/update-nhiem-vu.dto.js';
+import { PermissionService } from '../permission/permission.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { QUYEN } from '../permission/constants/quyen-han.constants.js';
+import { CapApDungCongThuc } from '../generated/prisma/enums.js';
+import { NotFound } from '@aws-sdk/client-s3';
+import { saoChepQuyTrinhMauChoBoPhan } from '../quy-trinh/utils/sao-chep-quy-trinh-mau.util.js';
+import { sinhMaNhiemVu } from './utils/sinh-ma-nhiem-vu.js';
+import { QueryNhiemVuDto } from './dto/query-nhiem-vu.dto.js';
+import { Prisma } from '../generated/prisma/client.js';
+
+@Injectable()
+export class NhiemVuService {
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly permission: PermissionService
+  ){}
+  
+  async create(dto: CreateNhiemVuDto, userId: string) {
+    const boPhan = await this.prisma.boPhan.findUnique({
+      where: {
+        id: dto.boPhanQuanLyId,
+        ngungHoatDong: false,
+      },
+    });
+
+    if (!boPhan) {
+      throw new NotFoundException("Không tìm thấy bộ phận này");
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(
+      userId,
+      QUYEN.NHIEM_VU_TAO,
+      boPhan.id,
+    );
+
+    let deTaiId: string | null = null;
+
+    // Kiểm tra nhiệm vụ cha
+    if (dto.nhiemVuChaId) {
+      const nvCha = await this.prisma.nhiemVu.findUnique({
+        where: {
+          id: dto.nhiemVuChaId,
+          deletedAt: null,
+          boPhanQuanLyId: boPhan.id,
+          nhiemVuChaId: null,
+        },
+      });
+
+      if (!nvCha) {
+        throw new BadRequestException(
+          "Nhiệm vụ này không thể có nhiệm vụ con",
+        );
+      }
+
+      deTaiId = nvCha.deTaiId;
+    }
+
+    // Kiểm tra công thức
+    if (dto.congThucId) {
+      const congThuc = await this.prisma.congThuc.findUnique({
+        where: {
+          id: dto.congThucId,
+          boPhanId: boPhan.id,
+          capApDung: CapApDungCongThuc.NHIEM_VU,
+        },
+      });
+
+      if (!congThuc) {
+        throw new NotFoundException(
+          "Không tìm thấy công thức này",
+        );
+      }
+    }
+
+    const nam = new Date().getFullYear();
+
+    for (let lan = 1; lan <= 3; lan++) {
+      try {
+        return await this.prisma.$transaction(async (tx) => {
+          // 1. Tìm quy trình của bộ phận
+          let quyTrinh = await tx.quyTrinh.findUnique({
+            where: {
+              boPhanId: boPhan.id,
+            },
+          });
+
+          // 2. Chưa có thì sao chép quy trình mẫu
+          if (!quyTrinh) {
+            await saoChepQuyTrinhMauChoBoPhan(
+              tx,
+              boPhan.id,
+            );
+
+            quyTrinh = await tx.quyTrinh.findUnique({
+              where: {
+                boPhanId: boPhan.id,
+              },
+            });
+          }
+
+          // 3. Đảm bảo quy trình đã tồn tại
+          if (!quyTrinh) {
+            throw new BadRequestException(
+              "Không thể khởi tạo quy trình cho bộ phận này",
+            );
+          }
+
+          // 4. Tìm bước đầu tiên
+          const buocQuyTrinh =
+            await tx.buocQuyTrinh.findFirst({
+              where: {
+                quyTrinhId: quyTrinh.id,
+                laBuocDau: true,
+              },
+            });
+
+          if (!buocQuyTrinh) {
+            throw new BadRequestException(
+              "Không tìm thấy bước đầu tiên trong quy trình để hoàn tất việc thêm nhiệm vụ mới",
+            );
+          }
+
+          // 5. Sinh mã nhiệm vụ trong transaction
+          const maNv = await sinhMaNhiemVu(tx, nam);
+
+          // 6. Tạo nhiệm vụ
+          return await tx.nhiemVu.create({
+            data: {
+              ...dto,
+              deTaiId,
+              ma: maNv,
+              nguoiTaoId: userId,
+              buocQuyTrinhId: buocQuyTrinh.id,
+            },
+          });
+        });
+      } catch (error: unknown) {
+        // Lỗi trùng mã nhiệm vụ
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === 'P2002' &&
+          error.meta?.target instanceof Array &&
+          error.meta.target.includes('ma')
+        ) {
+          // Chưa hết lượt thì thử lại
+          if (lan < 3) {
+            continue;
+          }
+
+          // Hết lượt retry
+          throw new ConflictException(
+            "Không thể sinh mã nhiệm vụ duy nhất sau 3 lần thử",
+          );
+        }
+
+        // Các lỗi khác phải được trả ra ngoài
+        throw error;
+      }
+    }
+
+    // Đảm bảo hàm không bao giờ kết thúc với undefined
+    throw new ConflictException(
+      "Không thể tạo nhiệm vụ do xung đột dữ liệu",
+    );
+  }
+
+  async findAll(query: QueryNhiemVuDto, userId: string) {
+    const laAdmin = await this.permission.laAdmin(userId);
+
+    const page = Math.max(1, Number(query.page) || 1);
+    const limit = Math.min(
+      100,
+      Math.max(1, Number(query.limit) || 10),
+    );
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.NhiemVuWhereInput = {
+      deletedAt: null,
+      boPhanQuanLy: {
+        ngungHoatDong: false,
+      },
+    };
+
+    // Phân quyền theo bộ phận
+    if (query.boPhanQuanLyId) {
+      await this.permission.kiemTraQuyenTrongBoPhan(
+        userId,
+        QUYEN.NHIEM_VU_XEM,
+        query.boPhanQuanLyId,
+      );
+
+      where.boPhanQuanLyId = query.boPhanQuanLyId;
+    } else if (!laAdmin) {
+      const listBoPhan = await this.permission.layBoPhanCoQuyen(
+        userId,
+        QUYEN.NHIEM_VU_XEM,
+      );
+
+      where.boPhanQuanLyId = {
+        in: listBoPhan,
+      };
+    }
+
+    // Lọc nhiệm vụ con theo nhiệm vụ cha
+    if (query.nhiemVuChaId) {
+      where.nhiemVuChaId = query.nhiemVuChaId;
+    }
+
+    // Lọc mức ưu tiên
+    if (query.mucUuTien) {
+      where.mucUuTien = query.mucUuTien;
+    }
+
+    // Tìm kiếm theo mã hoặc tiêu đề
+    if (query.tuKhoa?.trim()) {
+      const tuKhoa = query.tuKhoa.trim();
+
+      where.OR = [
+        {
+          ma: {
+            contains: tuKhoa,
+            mode: 'insensitive',
+          },
+        },
+        {
+          tieuDe: {
+            contains: tuKhoa,
+            mode: 'insensitive',
+          },
+        },
+      ];
+    }
+
+    const [data, count] = await Promise.all([
+      this.prisma.nhiemVu.findMany({
+        where,
+        include: {
+          boPhanQuanLy: {
+            select: {
+              id: true,
+              ten: true,
+            },
+          },
+          buocQuyTrinh: {
+            select: {
+              id: true,
+              ten: true,
+              mau: true,
+            },
+          },
+        },
+        orderBy: {
+          id: 'desc',
+        },
+        skip,
+        take: limit,
+      }),
+
+      this.prisma.nhiemVu.count({
+        where,
+      }),
+    ]);
+
+    return {
+      data,
+      count,
+      page,
+      limit,
+      totalPages: Math.ceil(count / limit),
+    };
+  }
+
+  async findOne(nhiemVuId: string, userId: string) {
+    const nhiemVu = await this.prisma.nhiemVu.findUnique({
+      where:{
+        id: nhiemVuId,
+        deletedAt: null,
+        boPhanQuanLy: {
+          ngungHoatDong: false
+        }
+      },
+      include:{
+        boPhanQuanLy:{
+          select:{
+            id: true, ma: true, ten: true
+          }
+        },
+        nguoiTao:{
+          select:{
+            id: true, ten: true
+          }
+        },
+        congThuc:{
+          select:{
+            id: true, bieuThuc: true
+          }
+        },
+        buocQuyTrinh:{
+          select:{
+            id: true, ten: true, laBuocDau: true, laBuocCuoi: true
+          }
+        },
+        nhiemVuCha:{
+          select:{
+            id: true, ma: true, tieuDe: true
+          }
+        },
+        nhiemVuCon:{
+          where:{
+            deletedAt: null
+          },
+          select:{
+            id: true, ma: true, tieuDe: true
+          }
+        }
+      }
+    })
+
+    if(!nhiemVu){
+      throw new NotFoundException("Không tìm thấy nhiệm vụ này");
+    }
+
+    const boPhan = await this.prisma.boPhan.findUnique({
+      where:{
+        id: nhiemVu.boPhanQuanLyId
+      }
+    })
+
+    if(!boPhan){
+      throw new NotFoundException("Không tìm thấy bộ phận này");
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_XEM, boPhan.id);
+
+    return nhiemVu
+  }
+
+  async update(
+    nhiemVuId: string,
+    dto: UpdateNhiemVuDto,
+    userId: string,
+  ) {
+    const nhiemVu = await this.prisma.nhiemVu.findUnique({
+      where: {
+        id: nhiemVuId,
+        deletedAt: null,
+      },
+    });
+
+    if (!nhiemVu) {
+      throw new NotFoundException("Không tìm thấy nhiệm vụ này");
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(
+      userId,
+      QUYEN.NHIEM_VU_SUA,
+      nhiemVu.boPhanQuanLyId,
+    );
+
+    const doiCongThuc =
+      dto.congThucId !== undefined &&
+      dto.congThucId !== nhiemVu.congThucId;
+
+    if (doiCongThuc) {
+      const [daCoGiaTri, kpiChot] = await Promise.all([
+        this.prisma.giaTriChiSo.findFirst({
+          where: {
+            nhiemVuId: nhiemVu.id,
+          },
+        }),
+        this.prisma.kpiChot.findFirst({
+          where: {
+            nhiemVuId: nhiemVu.id,
+          },
+        }),
+      ]);
+
+      if (daCoGiaTri || kpiChot) {
+        throw new BadRequestException(
+          "Nhiệm vụ đã có số liệu KPI, không thể đổi công thức",
+        );
+      }
+
+      if (dto.congThucId !== null) {
+        const congThuc = await this.prisma.congThuc.findUnique({
+          where: {
+            id: dto.congThucId,
+          },
+        });
+
+        if (!congThuc) {
+          throw new NotFoundException("Không tìm thấy công thức này");
+        }
+
+        if (congThuc.boPhanId !== nhiemVu.boPhanQuanLyId) {
+          throw new BadRequestException(
+            "Công thức không thuộc bộ phận quản lý nhiệm vụ",
+          );
+        }
+
+        if (
+          congThuc.capApDung !== CapApDungCongThuc.NHIEM_VU
+        ) {
+          throw new BadRequestException(
+            "Nhiệm vụ không phù hợp với cấp áp dụng công thức",
+          );
+        }
+      }
+    }
+
+    const { hanHoanThanh, ...duLieuCapNhat } = dto;
+
+    return this.prisma.nhiemVu.update({
+      where: {
+        id: nhiemVu.id,
+      },
+      data: {
+        ...duLieuCapNhat,
+        hanHoanThanh:
+          hanHoanThanh === undefined
+            ? undefined
+            : hanHoanThanh === null
+              ? null
+              : new Date(hanHoanThanh),
+      },
+    });
+  }
+
+  async remove(nhiemVuId: string, userId: string) {
+    const nhiemVu = await this.prisma.nhiemVu.findUnique({
+      where: {
+        id: nhiemVuId,
+        deletedAt: null
+      }
+    })
+
+    if(!nhiemVu){
+      throw new NotFoundException("Không tìm thấy nhiệm vụ này");
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_XOA, nhiemVu.boPhanQuanLyId);
+
+    const kpiChot = await this.prisma.kpiChot.findFirst({
+      where:{
+        nhiemVuId: nhiemVu.id
+      }
+    })
+
+    if (kpiChot) {
+      throw new BadRequestException("Nhiệm vụ đã chốt KPI, không thể xóa");
+    }
+
+    const subTask = await this.prisma.nhiemVu.findFirst({
+      where:{
+        nhiemVuChaId: nhiemVu.id,
+        deletedAt: null
+      }
+    })
+
+    if(subTask){
+      throw new BadRequestException("Nhiệm vụ này có các nhiệm vụ con, vui lòng xóa nhiệm vụ con trước");
+    }
+
+    return this.prisma.nhiemVu.update({
+      where:{
+        id: nhiemVu.id
+      },
+      data:{
+        deletedAt: new Date()
+      }
+    })
+  }
+}

@@ -1,0 +1,163 @@
+export const MucUuTien = {
+  THAP: 'THAP',
+  TRUNG_BINH: 'TRUNG_BINH',
+  CAO: 'CAO',
+  KHAN_CAP: 'KHAN_CAP',
+} as const
+
+export type MucUuTien =
+  (typeof MucUuTien)[keyof typeof MucUuTien]
+
+export const NguonTaoNhiemVu = {
+  TU_DANG_KY: 'TU_DANG_KY',
+  DUOC_GIAO: 'DUOC_GIAO',
+} as const
+
+export type NguonTaoNhiemVu =
+  (typeof NguonTaoNhiemVu)[keyof typeof NguonTaoNhiemVu]
+
+// ========================================
+// TYPE CƠ BẢN
+// ========================================
+
+export type NhiemVuCoBan = {
+  id: string
+  ma: string
+  tieuDe: string
+  moTa: string | null
+  mucUuTien: MucUuTien
+  hanHoanThanh: string | null
+  nguonTao: NguonTaoNhiemVu
+  moTaKpi: string | null
+  thongTinThem: Record<string, unknown> | null
+
+  boPhanQuanLyId: string
+  deTaiId: string | null
+  nhiemVuChaId: string | null
+  nguoiTaoId: string
+  congThucId: string | null
+  buocQuyTrinhId: string
+
+  coHieuLuc: boolean
+
+  createdAt: string
+  updatedAt: string
+  deletedAt: string | null
+}
+
+export type NhiemVuTomTat = {
+  id: string
+  ma: string
+  tieuDe: string
+}
+
+// ========================================
+// RESPONSE DANH SÁCH
+// ========================================
+
+export type NhiemVuType = NhiemVuCoBan & {
+  boPhanQuanLy: {
+    id: string
+    ten: string
+  } | null
+
+  buocQuyTrinh: {
+    id: string
+    ten: string
+    mau: string | null
+  } | null
+}
+
+// ========================================
+// RESPONSE CHI TIẾT
+// ========================================
+
+export type NhiemVuChiTietType = NhiemVuCoBan & {
+  boPhanQuanLy: {
+    id: string
+    ma: string
+    ten: string
+  } | null
+
+  nguoiTao: {
+    id: string
+    ten: string
+  } | null
+
+  congThuc: {
+    id: string
+    ten: string
+    bieuThuc: string
+  } | null
+
+  buocQuyTrinh: {
+    id: string
+    ten: string
+    laBuocDau: boolean
+    laBuocCuoi: boolean
+  } | null
+
+  nhiemVuCha: NhiemVuTomTat | null
+
+  nhiemVuCon: NhiemVuTomTat[]
+}
+
+// ========================================
+// REQUEST BODY
+// ========================================
+
+export type TaoNhiemVuBody = {
+  tieuDe: string
+  boPhanQuanLyId: string
+
+  moTa?: string
+  moTaKpi?: string
+  mucUuTien?: MucUuTien
+  hanHoanThanh?: string
+  thongTinThem?: Record<string, unknown>
+
+  nhiemVuChaId?: string
+  congThucId?: string
+}
+
+export type SuaNhiemVuBody = Omit<
+  Partial<TaoNhiemVuBody>,
+  | 'boPhanQuanLyId'
+  | 'nhiemVuChaId'
+  | 'moTa'
+  | 'moTaKpi'
+  | 'hanHoanThanh'
+  | 'congThucId'
+> & {
+  moTa?: string | null
+  moTaKpi?: string | null
+  hanHoanThanh?: string | null
+  congThucId?: string | null
+  coHieuLuc?: boolean
+}
+
+// ========================================
+// QUERY
+// ========================================
+
+export type QueryNhiemVuType = {
+  boPhanQuanLyId?: string
+  nhiemVuChaId?: string
+  mucUuTien?: MucUuTien
+  tuKhoa?: string
+
+  page?: number
+  limit?: number
+}
+
+// ========================================
+// RESPONSE PHÂN TRANG
+// ========================================
+
+export type KetQuaQueryNhiemVuType = {
+  data: NhiemVuType[]
+  count: number
+  page: number
+  limit: number
+  totalPages: number
+}

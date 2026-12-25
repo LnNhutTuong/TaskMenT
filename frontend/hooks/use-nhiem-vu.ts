@@ -1,0 +1,93 @@
+import { QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { nhiemVuApi } from "@/services/nhiem-vu.service"
+import { layThongBaoLoi } from "@/utils/lay-thong-bao"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { toast } from "sonner"
+
+export const useGetDs = (params: QueryNhiemVuType) => {
+    return useQuery({
+        queryKey: (["nhiem-vu", params]),
+        placeholderData: keepPreviousData,
+        queryFn: () => nhiemVuApi.getDs(params)
+    })
+}
+
+export const useChiTietNhiemVu = (nhiemVuId: string | null) => {
+    return useQuery({
+        queryKey: (["nhiem-vu", "chi-tiet", nhiemVuId]),
+        enabled: !!nhiemVuId,
+        queryFn: () => nhiemVuApi.getNhiemVuChiTiet(nhiemVuId as string)
+    })
+}
+
+export const useTaoNhiemVu = () => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: TaoNhiemVuBody) => nhiemVuApi.taoNhiemVu(body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+
+            toast.success("Tạo nhiệm vụ thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useSuaNhiemVu = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: SuaNhiemVuBody) => nhiemVuApi.suaNhiemVu(nhiemVuId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+
+            toast.success("Sửa nhiệm vụ thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useXoaNhiemVu = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => nhiemVuApi.xoaNhiemVu(nhiemVuId),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+
+            toast.success("Xóa nhiệm vụ thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}

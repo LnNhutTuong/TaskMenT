@@ -24,6 +24,7 @@ import { KetQuaChinhModule } from './ket-qua-chinh/ket-qua-chinh.module.js';
 import { ChiSoModule } from './chi-so/chi-so.module.js';
 import { CongThucModule } from './cong-thuc/cong-thuc.module.js';
 import { QuyTrinhModule } from './quy-trinh/quy-trinh.module.js';
+import { NhiemVuModule } from './nhiem-vu/nhiem-vu.module.js';
 
 @Module({
   imports: [
@@ -40,7 +41,7 @@ import { QuyTrinhModule } from './quy-trinh/quy-trinh.module.js';
     NguoiDungModule, 
     ExcelModule, 
     NhapExcelModule, 
-    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule, MucTieuModule, KetQuaChinhModule, ChiSoModule, CongThucModule, QuyTrinhModule,
+    StorageModule, TepTinModule, LoaiVanBanModule, VanBanModule, MucTieuModule, KetQuaChinhModule, ChiSoModule, CongThucModule, QuyTrinhModule, NhiemVuModule,
   ],
 
   controllers: [AppController],
