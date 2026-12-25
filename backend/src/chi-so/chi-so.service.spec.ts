@@ -30,6 +30,9 @@ describe('ChiSoService', () => {
     giaTriChiSo: {
       findFirst: vi.fn(),
     },
+    congThuc: {
+      findMany: vi.fn(),
+    },
   };
 
   const mockPermission = {
@@ -149,6 +152,21 @@ describe('ChiSoService', () => {
       mockPrisma.chiSo.findUnique.mockResolvedValue(chiSoMau);
       mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
       mockPrisma.giaTriChiSo.findFirst.mockResolvedValue({ id: 'gt-1' });
+      mockPrisma.congThuc.findMany.mockResolvedValue([]);
+
+      await expect(service.remove('cs-1', 'user-1')).rejects.toThrow(
+        BadRequestException,
+      );
+      expect(mockPrisma.chiSo.delete).not.toHaveBeenCalled();
+    });
+
+    it('chặn xóa khi chỉ số đang được tham chiếu trong công thức', async () => {
+      mockPrisma.chiSo.findUnique.mockResolvedValue(chiSoMau);
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+      mockPrisma.giaTriChiSo.findFirst.mockResolvedValue(null);
+      mockPrisma.congThuc.findMany.mockResolvedValue([
+        { bieuThuc: 'doanh_thu * 2', bieuThucToiDa: null },
+      ]);
 
       await expect(service.remove('cs-1', 'user-1')).rejects.toThrow(
         BadRequestException,
@@ -160,6 +178,7 @@ describe('ChiSoService', () => {
       mockPrisma.chiSo.findUnique.mockResolvedValue(chiSoMau);
       mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
       mockPrisma.giaTriChiSo.findFirst.mockResolvedValue(null);
+      mockPrisma.congThuc.findMany.mockResolvedValue([]);
       mockPrisma.chiSo.delete.mockResolvedValue(chiSoMau);
 
       await service.remove('cs-1', 'user-1');

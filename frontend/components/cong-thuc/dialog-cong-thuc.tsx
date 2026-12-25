@@ -8,6 +8,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { QUYEN } from "@/constants/quyen";
 import { congThucSchema, chuyenDoiCongThucPayload, type CongThucFormData } from "@/features/cong-thuc/schema/cong-thuc.schema";
+import type { ChiSoType } from "@/features/chi-so/type/chí-so.type";
 import type { CongThucType, TaoCongThucType } from "@/features/cong-thuc/type/cong-thuc-type";
 import { useCayBoPhan } from "@/hooks/use-bo-phan";
 import { useSuaCongThuc, useTaoCongThuc } from "@/hooks/use-cong-thuc";
@@ -54,7 +55,7 @@ export default function DialogCongThuc({ open, onOpenChange, congThucDangSua, bo
   const capApDungDangChon = form.watch("capApDung");
   const boPhanIdTaiChiSo = congThucDangSua?.boPhanId ?? boPhanIdDangChon;
   const { data: ketQuaChiSo, isFetching: dangTaiChiSo, isError: loiTaiChiSo, refetch: taiLaiChiSo } = useDsChiSo({ boPhanId: boPhanIdTaiChiSo || undefined });
-  const dsChiSo = useMemo(() => taoChiSoBieuThuc((ketQuaChiSo?.data ?? []).filter((chiSo) => chiSo.boPhanId === boPhanIdTaiChiSo)), [boPhanIdTaiChiSo, ketQuaChiSo?.data]);
+  const dsChiSo = useMemo(() => taoChiSoBieuThuc(((ketQuaChiSo?.data as ChiSoType[] | undefined) ?? []).filter((chiSo) => chiSo.boPhanId === boPhanIdTaiChiSo)), [boPhanIdTaiChiSo, ketQuaChiSo?.data]);
   const dsChiSoMucTieu = dsChiSo.filter((chiSo) => chiSo.nhom === "MUC_TIEU");
   const dsChiSoKetQua = dsChiSo.filter((chiSo) => chiSo.nhom === "KET_QUA");
   const [kieuTao, setKieuTao] = useState<KieuTaoCongThuc>("TY_LE_MUC_TIEU");
