@@ -15,7 +15,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { boDau } from "@/utils/xu-ly-chuoi";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, type ChangeEvent } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 type Props = {
@@ -29,7 +29,6 @@ export default function DialogChiSo({ open, onOpenChange, chiSoDangSua, boPhanId
   const isEdit = !!chiSoDangSua;
   const { data: cayBoPhan, isLoading, isError, refetch } = useCayBoPhan(false);
   const { coQuyenTaiBoPhan, isLoading: dangTaiQuyen } = usePermission();
-  const [daSuaKhoaTay, setDaSuaKhoaTay] = useState(false);
   const tao = useTaoChiSo();
   const sua = useSuaChiSo(chiSoDangSua?.id ?? "");
   const form = useForm<ChiSoFormData>({ resolver: zodResolver(chiSoSchema), defaultValues: { boPhanId: "", khoa: "", ten: "", moTa: "", donViDo: "", nhom: "MUC_TIEU" } });
@@ -50,18 +49,12 @@ export default function DialogChiSo({ open, onOpenChange, chiSoDangSua, boPhanId
   const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((boPhan) => !boPhan.ngungHoatDong && coQuyenTaiBoPhan(isEdit ? QUYEN.CHI_SO_SUA : QUYEN.CHI_SO_TAO, boPhan.id)), [cayBoPhan, coQuyenTaiBoPhan, isEdit]);
 
   const goiYKhoa = (ten: string) => {
-    if (isEdit || daSuaKhoaTay) return;
+    if (isEdit) return;
     const khoa = boDau(ten).split(/[^a-z0-9]+/).filter(Boolean).join("_");
     form.setValue("khoa", khoa, { shouldDirty: true, shouldValidate: true });
   };
   const capNhatTen = (event: ChangeEvent<HTMLInputElement>) => goiYKhoa(event.target.value);
-  const capNhatKhoa = (event: ChangeEvent<HTMLInputElement>) => {
-    setDaSuaKhoaTay(event.target.value !== "");
-  };
-  const dongDialog = (giaTri: boolean) => {
-    if (!giaTri) setDaSuaKhoaTay(false);
-    onOpenChange(giaTri);
-  };
+  const dongDialog = (giaTri: boolean) => onOpenChange(giaTri);
 
   const onSubmit = (values: ChiSoFormData) => {
     const body: TaoChiSoBody = { ...values, moTa: values.moTa || undefined, donViDo: values.donViDo || undefined };
@@ -82,7 +75,6 @@ export default function DialogChiSo({ open, onOpenChange, chiSoDangSua, boPhanId
             <FieldGroup>
               <Field><FieldLabel htmlFor="chi-so-bo-phan">Bộ phận</FieldLabel><Controller control={form.control} name="boPhanId" render={({ field }) => <Select id="chi-so-bo-phan" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} disabled={isEdit} className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"><option value="">Chọn bộ phận</option>{dsBoPhan.map((boPhan) => <option key={boPhan.id} value={boPhan.id}>{boPhan.ten}</option>)}</Select>} /><FieldError errors={[form.formState.errors.boPhanId]} /></Field>
               <Field><FieldLabel htmlFor="chi-so-ten">Tên chỉ số</FieldLabel><Input id="chi-so-ten" {...form.register("ten", { onChange: capNhatTen })} /><FieldError errors={[form.formState.errors.ten]} /></Field>
-              <Field><FieldLabel htmlFor="chi-so-khoa">Khóa</FieldLabel><Input id="chi-so-khoa" {...form.register("khoa", { onChange: capNhatKhoa })} /><p className="text-xs text-muted-foreground">Khóa được gợi ý từ tên chỉ số. Đổi khóa có thể ảnh hưởng công thức đang dùng tên biến này.</p><FieldError errors={[form.formState.errors.khoa]} /></Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field><FieldLabel htmlFor="chi-so-nhom">Nhóm</FieldLabel><Controller control={form.control} name="nhom" render={({ field }) => <Select id="chi-so-nhom" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref}><option value="MUC_TIEU">Mục tiêu</option><option value="KET_QUA">Kết quả</option></Select>} /><FieldError errors={[form.formState.errors.nhom]} /></Field>
                 <Field><FieldLabel htmlFor="chi-so-don-vi">Đơn vị đo</FieldLabel><Input id="chi-so-don-vi" placeholder="%, lượt, giờ" {...form.register("donViDo")} /><FieldError errors={[form.formState.errors.donViDo]} /></Field>

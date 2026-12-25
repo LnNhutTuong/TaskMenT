@@ -23,7 +23,12 @@ export default function ThanhCongCuChiSo({ tuKhoa, boPhanId, nhom, dsBoPhan, coQ
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">Danh sách chỉ số KPI theo bộ phận</p>
+        <p className="text-sm text-muted-foreground font-bold">
+            <span className="text-red-500 px-1">*</span>
+              Các chỉ số KPI này chính là <span className="underline">các biến</span> để phục vụ việc tính KPI
+            <span className="text-red-500 px-1">*</span>
+        </p>
+        
         {coQuyenTao && <Button type="button" variant="create" onClick={onTao}><Plus />Thêm chỉ số</Button>}
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

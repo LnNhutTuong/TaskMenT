@@ -126,5 +126,23 @@ describe('BoTinhCongThucService', () => {
         BadRequestException,
       );
     });
+
+    it('chặn phép gán, truy cập thuộc tính và phép so sánh trả về boolean', () => {
+      expect(() => service.kiemTraBieuThuc('a = 5')).toThrow(
+        BadRequestException,
+      );
+      expect(() => service.kiemTraBieuThuc('a.b')).toThrow(
+        BadRequestException,
+      );
+      expect(() => service.kiemTraBieuThuc('a > 0')).toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('ném BadRequestException với a / (b - 1) vì hàm kiểm tra gán mọi biến bằng 1 dẫn đến chia cho 0', () => {
+      expect(() => service.kiemTraBieuThuc('a / (b - 1)')).toThrow(
+        BadRequestException,
+      );
+    });
   });
 });

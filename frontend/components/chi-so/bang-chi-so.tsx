@@ -21,25 +21,24 @@ type Props = {
 
 export default function BangChiSo({ dsChiSo, isLoading, isError, onThuLai, onSua, onXoa, coQuyenTaiBoPhan }: Props) {
   if (isLoading) {
-    return <Table><TableHeader><TableRow><TableHead>Tên chỉ số</TableHead><TableHead>Khóa</TableHead><TableHead>Nhóm</TableHead><TableHead>Đơn vị đo</TableHead><TableHead>Bộ phận</TableHead><TableHead className="text-center">Số lần dùng</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>{Array.from({ length: SO_DONG_SKELETON }, (_, row) => <TableRow key={row} aria-label="Đang tải danh sách chỉ số">{Array.from({ length: 7 }, (_, col) => <TableCell key={col}><Skeleton className="h-4 w-24" /></TableCell>)}</TableRow>)}</TableBody></Table>;
+    return <Table><TableHeader><TableRow><TableHead>Tên chỉ số</TableHead><TableHead>Nhóm</TableHead><TableHead>Đơn vị đo</TableHead><TableHead>Bộ phận</TableHead><TableHead className="text-center">Số lần dùng</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>{Array.from({ length: SO_DONG_SKELETON }, (_, row) => <TableRow key={row} aria-label="Đang tải danh sách chỉ số">{Array.from({ length: 6 }, (_, col) => <TableCell key={col}><Skeleton className="h-4 w-24" /></TableCell>)}</TableRow>)}</TableBody></Table>;
   }
 
   if (isError) {
-    return <Table><TableBody><TableRow><TableCell colSpan={7} className="h-40 text-center"><div className="space-y-3 text-sm text-muted-foreground"><p>Không thể tải danh sách chỉ số.</p><Button type="button" variant="outline" onClick={onThuLai}>Thử lại</Button></div></TableCell></TableRow></TableBody></Table>;
+    return <Table><TableBody><TableRow><TableCell colSpan={6} className="h-40 text-center"><div className="space-y-3 text-sm text-muted-foreground"><p>Không thể tải danh sách chỉ số.</p><Button type="button" variant="outline" onClick={onThuLai}>Thử lại</Button></div></TableCell></TableRow></TableBody></Table>;
   }
 
   if (dsChiSo.length === 0) {
-    return <Table><TableBody><TableRow><TableCell colSpan={7} className="h-40 text-center text-sm text-muted-foreground">Chưa có chỉ số phù hợp.</TableCell></TableRow></TableBody></Table>;
+    return <Table><TableBody><TableRow><TableCell colSpan={6} className="h-40 text-center text-sm text-muted-foreground">Chưa có chỉ số phù hợp.</TableCell></TableRow></TableBody></Table>;
   }
 
   return (
-    <Table><TableHeader><TableRow><TableHead>Tên chỉ số</TableHead><TableHead>Khóa</TableHead><TableHead>Nhóm</TableHead><TableHead>Đơn vị đo</TableHead><TableHead>Bộ phận</TableHead><TableHead className="text-center">Số lần dùng</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>
+    <Table><TableHeader><TableRow><TableHead>Tên chỉ số</TableHead><TableHead>Nhóm</TableHead><TableHead>Đơn vị đo</TableHead><TableHead>Bộ phận</TableHead><TableHead className="text-center">Số lần dùng</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader><TableBody>
       {dsChiSo.map((chiSo) => {
         const soLanDung = chiSo._count?.giaTriChiSo ?? 0;
         const coQuyenXoa = coQuyenTaiBoPhan(QUYEN.CHI_SO_XOA, chiSo.boPhanId);
         return <TableRow key={chiSo.id}>
           <TableCell className="max-w-sm whitespace-normal font-medium">{chiSo.ten}</TableCell>
-          <TableCell><code className="rounded bg-muted px-1.5 py-0.5 text-xs">{chiSo.khoa}</code></TableCell>
           <TableCell><span className={chiSo.nhom === "MUC_TIEU" ? "inline-flex rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary" : "inline-flex rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground"}>{chiSo.nhom === "MUC_TIEU" ? "Mục tiêu" : "Kết quả"}</span></TableCell>
           <TableCell>{chiSo.donViDo || "—"}</TableCell>
           <TableCell>{chiSo.boPhan.ten}</TableCell>

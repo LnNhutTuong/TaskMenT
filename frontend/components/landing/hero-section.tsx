@@ -22,10 +22,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { MOCK_TASKS } from "@/constants/landing-data";
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function HeroSection() {
   const [isTasksLoading, setIsTasksLoading] = useState(true);
   const router = useRouter();
+  const { isAuthenticated, isLoading } = useAuth();
 
   useEffect(() => {
     // Giả lập thời gian tải dữ liệu cho Product Preview
@@ -34,7 +36,7 @@ export default function HeroSection() {
   }, []);
 
   const handleLogin = () => {
-    router.push('/auth/login');
+    router.push(isAuthenticated ? "/trang-chu" : "/auth/login");
   }
 
   return (
@@ -74,9 +76,10 @@ export default function HeroSection() {
               <Button
                 size="lg"
                 className="w-full sm:w-auto "
+                disabled={isLoading}
                 onClick={() => handleLogin()}
               >
-                Đăng nhập hệ thống <ArrowRight size={18} />
+                {isLoading ? "Đang kiểm tra…" : isAuthenticated ? "Vào trang quản lý" : "Đăng nhập hệ thống"} <ArrowRight size={18} />
               </Button>
               <Button
                 size="lg"

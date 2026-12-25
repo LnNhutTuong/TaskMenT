@@ -58,7 +58,7 @@ describe('CongThucService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
-
+    mockBoTinh.trichXuatBien.mockReturnValue([]);
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CongThucService,
@@ -73,6 +73,33 @@ describe('CongThucService', () => {
 
   it('should be defined', () => {
     expect(service).toBeDefined();
+  });
+
+  describe('create', () => {
+    it('không gọi congThuc.create khi biểu thức không hợp lệ', async () => {
+      mockPrisma.boPhan.findUnique.mockResolvedValue({
+        id: 'bp-1',
+        ngungHoatDong: false,
+      });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+      mockBoTinh.kiemTraBieuThuc.mockImplementationOnce(() => {
+        throw new BadRequestException('Biểu thức không hợp lệ');
+      });
+
+      await expect(
+        service.create(
+          {
+            boPhanId: 'bp-1',
+            ten: 'Công thức lỗi',
+            bieuThuc: 'eval(1)',
+          },
+          'user-1',
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockBoTinh.kiemTraBieuThuc).toHaveBeenCalledWith('eval(1)');
+      expect(mockPrisma.congThuc.create).not.toHaveBeenCalled();
+    });
   });
 
   describe('update - phienBan', () => {
