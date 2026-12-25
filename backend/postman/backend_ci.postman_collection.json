@@ -1737,7 +1737,7 @@
 							"script": {
 								"exec": [
 									"pm.test(\"200\", () => pm.response.to.have.status(200));",
-									"pm.test(\"3 nguoi\", () => pm.expect(pm.response.json().length).to.eql(3));"
+									"pm.test(\"4 nguoi\", () => pm.expect(pm.response.json().length).to.eql(4));"
 								],
 								"type": "text/javascript",
 								"packages": {},
