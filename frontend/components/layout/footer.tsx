@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { ShieldCheck } from "lucide-react";
 
 export default function Footer() {
@@ -7,9 +8,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           <div className="md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 rounded bg-blue-900 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-                AGU
-              </div>
+              <Image src="/logo-agu.png" alt="Logo Trường Đại học An Giang" width={32} height={32} className="shrink-0" />
               <span className="font-bold text-slate-900 tracking-tight">
                 Quản trị công việc
               </span>

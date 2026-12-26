@@ -86,7 +86,7 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(function Select(
         title={props.title}
         onBlur={xuLyMatFocus}
         onFocus={xuLyFocus}
-        className={cn("flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50", className)}
+        className={cn("flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&>span:first-child]:min-w-0 [&>span:first-child]:truncate", className)}
       >
         <SelectPrimitive.Value placeholder="Chọn..." />
         <SelectPrimitive.Icon><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></SelectPrimitive.Icon>

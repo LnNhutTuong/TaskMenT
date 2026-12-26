@@ -100,7 +100,7 @@ export default function BoPhanChiTiet({ boPhanId, onSua, onNgungHoatDong, onThem
           <div className="flex flex-col gap-3 items-center">
             {duocSua && <Button type="button" size="sm" className="ml-auto bg-yellow-400/70 text-black hover:bg-yellow-500/90 cursor-pointer" onClick={() => onSua(boPhan)}>Sửa thông tin</Button>}
             {coTheLamCha && duocTaoCon &&
-            <Button type="button" size="sm" className="ml-auto bg-green-400/70 text-black hover:bg-green-500/90 cursor-pointer" onClick={() => onThemCon(boPhan.id)}>Thêm bộ phận con</Button>}
+            <Button type="button" size="sm" className="ml-auto cursor-pointer" onClick={() => onThemCon(boPhan.id)}>Thêm bộ phận con</Button>}
             {duocNgung &&
               boPhan.loai !== LoaiBoPhan.BAN_GIAM_HIEU && 
               <Button

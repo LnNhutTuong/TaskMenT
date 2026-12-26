@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -52,9 +53,7 @@ export function AppSidebar() {
         {/* Logo */}
         <SidebarHeader>
           <div onClick={() => router.push("/")} className="flex items-center gap-3 px-2 py-1.5 cursor-pointer hover:bg-slate-100">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#003B5C] text-sx font-bold tracking-wider text-white">
-              AGU
-            </div>
+            <Image src="/logo-agu.png" alt="Logo Trường Đại học An Giang" width={40} height={40} className="shrink-0" />
             <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
               <p className="truncate text-md font-bold text-slate-900">
                 Quản lý công việc

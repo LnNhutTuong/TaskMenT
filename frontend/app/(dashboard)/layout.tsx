@@ -10,7 +10,7 @@ export default function ClientLayout({
     return (
         <SidebarProvider>
             <AppSidebar />
-            <SidebarInset>
+            <SidebarInset className="min-w-0">
                 <DashboardHeader />
                 {children}
             </SidebarInset>

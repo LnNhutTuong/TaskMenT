@@ -2,7 +2,10 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { DongThongBao, DongTrong } from "@/components/ui/bang-co-dinh";
+import { HopThaoTac } from "@/components/ui/hop-thao-tac";
+import { PhanTrang } from "@/components/ui/phan-trang";
+import { TheSoLieu } from "@/components/ui/the-so-lieu";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
@@ -35,7 +38,7 @@ function LoaiVanBanRow({
 
     return (
         <TableRow
-            className={coQuyenQuanLy ? "cursor-pointer" : undefined}
+            className={coQuyenQuanLy ? "h-11 cursor-pointer [&>td]:py-0" : "h-11 [&>td]:py-0"}
             tabIndex={coQuyenQuanLy ? 0 : undefined}
             aria-label={coQuyenQuanLy ? `Sửa loại văn bản ${loaiVanBan.ten}` : undefined}
             onClick={coQuyenQuanLy ? moDialogSua : undefined}
@@ -55,30 +58,13 @@ function LoaiVanBanRow({
                 </Badge>
             </TableCell>
             {coQuyenQuanLy && (
-                <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                        <Button variant="outline" size="sm" onClick={(event) => { event.stopPropagation(); moDialogSua(); }}>Sửa</Button>
-                        <Button
-                            variant={loaiVanBan.dangDung ? "warning" : "default"}
-                            size="sm"
-                            disabled={sua.isPending}
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                sua.mutate({ dangDung: !loaiVanBan.dangDung });
-                            }}
-                        >
-                            {loaiVanBan.dangDung ? "Tắt" : "Bật"}
-                        </Button>
-                        <Button
-                            variant="destructive"
-                            size="sm"
-                            onClick={(event) => {
-                                event.stopPropagation();
-                                onXoa(loaiVanBan);
-                            }}
-                        >
-                            Xóa
-                        </Button>
+                <TableCell>
+                    <div className="flex justify-end">
+                        <HopThaoTac tieuDe={loaiVanBan.ten} thaoTac={[
+                            { nhan: "Sửa", onClick: moDialogSua },
+                            { nhan: loaiVanBan.dangDung ? "Tắt" : "Bật", dangXuLy: sua.isPending, onClick: () => sua.mutate({ dangDung: !loaiVanBan.dangDung }) },
+                            { nhan: "Xóa", nguyHiem: true, onClick: () => onXoa(loaiVanBan) },
+                        ]} />
                     </div>
                 </TableCell>
             )}
@@ -129,23 +115,20 @@ export default function QuanLyLoaiVanBan() {
     };
 
     return (
-            <section className="flex min-h-full flex-col gap-4 p-4">
-                <h1 className="text-lg font-semibold">Quản lý loại văn bản</h1>
+            <section className="flex flex-1 flex-col gap-3 p-4">
+                <h1 className="text-xl font-semibold">Quản lý loại văn bản</h1>
 
                 <div className="grid gap-3 sm:grid-cols-3">
                     {[
-                        { nhan: "Tổng loại văn bản", giaTri: tongSo },
-                        { nhan: "Đang dùng", giaTri: soDangDung },
-                        { nhan: "Đã tắt", giaTri: soDaTat },
+                        { nhan: "Tổng loại văn bản", moTa: "Danh mục chung", giaTri: tongSo },
+                        { nhan: "Đang dùng", moTa: "Chọn được khi tải lên", giaTri: soDangDung },
+                        { nhan: "Đã tắt", moTa: "Không chọn được", giaTri: soDaTat },
                     ].map((muc) => (
-                        <Card key={muc.nhan} className="p-4">
-                            <p className="text-sm text-muted-foreground">{muc.nhan}</p>
-                            {isLoading ? <Skeleton className="mt-2 h-7 w-12" /> : <p className="mt-2 text-2xl font-semibold tabular-nums">{muc.giaTri}</p>}
-                        </Card>
+                        <TheSoLieu key={muc.nhan} {...muc} isLoading={isLoading} />
                     ))}
                 </div>
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex flex-wrap items-center gap-3">
                     <Input
                         aria-label="Tìm theo mã hoặc tên loại văn bản"
                         placeholder="Tìm theo mã hoặc tên..."
@@ -154,7 +137,7 @@ export default function QuanLyLoaiVanBan() {
                             setTuKhoa(event.target.value);
                             setTrangHienTai(1);
                         }}
-                        className="border-input bg-background text-foreground sm:max-w-sm"
+                        className="min-w-48 flex-1"
                     />
                     <label className="sr-only" htmlFor="loc-trang-thai">Lọc theo trạng thái</label>
                     <Select
@@ -164,16 +147,16 @@ export default function QuanLyLoaiVanBan() {
                             setLocTrangThai(event.target.value);
                             setTrangHienTai(1);
                         }}
-                        className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"
+                        className="w-52 shrink-0"
                     >
                         <option value="tat-ca">Tất cả trạng thái</option>
                         <option value="dang-dung">Đang dùng</option>
                         <option value="da-tat">Đã tắt</option>
                     </Select>
-                    {duocQuanLy && <Button className="sm:ml-auto" variant="create" onClick={() => setDangThem(true)}><Plus/>Thêm loại văn bản</Button>}
+                    {duocQuanLy && <Button className="sm:ml-auto" variant="default" size="lg" onClick={() => setDangThem(true)}><Plus/>Thêm loại văn bản</Button>}
                 </div>
 
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-lg border border-border">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -185,29 +168,22 @@ export default function QuanLyLoaiVanBan() {
                         </TableHeader>
                         <TableBody>
                             {isLoading ? (
-                                Array.from({ length: 5 }, (_, index) => (
-                                    <TableRow key={index} aria-label="Đang tải loại văn bản">
-                                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                        <TableCell><Skeleton className="h-6 w-20 rounded-full" /></TableCell>
-                                        {duocQuanLy && <TableCell><Skeleton className="ml-auto h-8 w-40" /></TableCell>}
+                                Array.from({ length: SO_DONG_MOI_TRANG }, (_, index) => (
+                                    <TableRow key={index} className="h-11" aria-label="Đang tải loại văn bản">
+                                        {Array.from({ length: soCot }, (_, cot) => <TableCell key={cot} className="py-0"><Skeleton className="h-4 w-24" /></TableCell>)}
                                     </TableRow>
                                 ))
                             ) : isError ? (
-                                <TableRow>
-                                    <TableCell colSpan={soCot} className="py-8 text-center">
-                                        <div className="space-y-3 text-sm text-muted-foreground">
-                                            <p>Đã xảy ra lỗi khi tải danh sách loại văn bản.</p>
-                                            <Button variant="outline" onClick={() => refetch()}>Thử lại</Button>
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
+                                <DongThongBao soCot={soCot}>
+                                    <div className="space-y-3">
+                                        <p>Đã xảy ra lỗi khi tải danh sách loại văn bản.</p>
+                                        <Button variant="outline" onClick={() => refetch()}>Thử lại</Button>
+                                    </div>
+                                </DongThongBao>
                             ) : !danhSachHienThi.length ? (
-                                <TableRow>
-                                    <TableCell colSpan={soCot} className="py-8 text-center text-sm text-muted-foreground">
-                                        {data?.length ? "Không tìm thấy loại văn bản phù hợp." : "Chưa có loại văn bản nào."}
-                                    </TableCell>
-                                </TableRow>
+                                <DongThongBao soCot={soCot}>
+                                    {data?.length ? "Không tìm thấy loại văn bản phù hợp." : "Chưa có loại văn bản nào."}
+                                </DongThongBao>
                             ) : (
                             <>
                                 {danhSachTrang.map((loaiVanBan) => (
@@ -219,47 +195,14 @@ export default function QuanLyLoaiVanBan() {
                                         onXoa={setLoaiDangXoa}
                                     />
                                 ))}
-                                {Array.from({ length: SO_DONG_MOI_TRANG - danhSachTrang.length }, (_, index) => (
-                                    <TableRow key={`dong-trong-${index}`} aria-hidden="true" className="border-0 hover:bg-transparent">
-                                        {Array.from({ length: soCot }, (_, cot) => (
-                                            <TableCell key={cot} className="h-11 p-0" />
-                                        ))}
-                                    </TableRow>
-                                ))}
+                                <DongTrong soDong={SO_DONG_MOI_TRANG - danhSachTrang.length} soCot={soCot} />
                             </>
                             )}
                         </TableBody>
                     </Table>
                 </div>
 
-                {!isLoading && !isError && danhSachHienThi.length > 0 && (
-                    <div className="flex flex-col gap-3 border-t pt-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-                        <p>
-                            Hiển thị {viTriBatDau + 1}–{Math.min(viTriBatDau + SO_DONG_MOI_TRANG, danhSachHienThi.length)} trên {danhSachHienThi.length} loại văn bản
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={trangHienThi === 1}
-                                onClick={() => setTrangHienTai(trangHienThi - 1)}
-                            >
-                                Trước
-                            </Button>
-                            <span className="min-w-20 text-center">Trang {trangHienThi} / {soTrang}</span>
-                            <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={trangHienThi === soTrang}
-                                onClick={() => setTrangHienTai(trangHienThi + 1)}
-                            >
-                                Sau
-                            </Button>
-                        </div>
-                    </div>
-                )}
+                <PhanTrang moTa={`${danhSachHienThi.length} loại văn bản`} trang={trangHienThi} soTrang={soTrang} onDoiTrang={setTrangHienTai} />
 
                 <DialogLoaiVanBan
                     open={dangThem || !!loaiDangSua}
