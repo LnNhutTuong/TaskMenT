@@ -4,7 +4,9 @@ import BangChiSo from "@/components/chi-so/bang-chi-so";
 import DialogChiSo from "@/components/chi-so/dialog-chi-so";
 import ThanhCongCuChiSo from "@/components/chi-so/thanh-cong-cu-chi-so";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { SO_DONG_BANG } from "@/components/ui/bang-co-dinh";
+import { PhanTrang } from "@/components/ui/phan-trang";
+import { TheSoLieu } from "@/components/ui/the-so-lieu";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QUYEN } from "@/constants/quyen";
 import type { ChiSoType, NhomChiSo, QueryChiSoType } from "@/features/chi-so/type/chí-so.type";
@@ -14,7 +16,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { useGetDs, useXoaChiSo } from "@/hooks/user-chi-so";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { useMemo, useState } from "react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Plus } from "lucide-react";
 
 export default function QuanLyChiSo() {
   const { coQuyen, coQuyenTaiBoPhan } = usePermission();
@@ -35,6 +37,13 @@ export default function QuanLyChiSo() {
   const tongGiaTriDaGhiNhan = dsChiSo.reduce((tong, chiSo) => tong + chiSo._count.giaTriChiSo, 0);
   const soBoPhanCoChiSo = new Set(dsChiSo.map((chiSo) => chiSo.boPhanId)).size;
 
+  // Đổi bộ lọc thì quay về trang 1
+  const khoaLoc = [tuKhoa, boPhanId, nhom].join("|");
+  const [viTri, setViTri] = useState({ khoaLoc, trang: 1 });
+  const soTrang = Math.max(1, Math.ceil(dsChiSo.length / SO_DONG_BANG));
+  const trang = viTri.khoaLoc === khoaLoc ? Math.min(viTri.trang, soTrang) : 1;
+  const dsChiSoTrang = dsChiSo.slice((trang - 1) * SO_DONG_BANG, trang * SO_DONG_BANG);
+
   const dongDialogChiSo = (open: boolean) => {
     if (!open) {
       setMoDialogTao(false);
@@ -46,33 +55,36 @@ export default function QuanLyChiSo() {
   };
 
   return (
-    <section className="flex min-h-full flex-col gap-4 p-4">
-      <h1 className="text-lg font-semibold">Chỉ số KPI</h1>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <section className="flex flex-1 flex-col gap-3 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div><h1 className="text-xl font-semibold">Chỉ số KPI</h1><p className="text-sm text-muted-foreground">Chỉ số là các biến dùng để tính KPI</p></div>
+      {coQuyen(QUYEN.CHI_SO_TAO) && <Button type="button" size="lg" onClick={() => setMoDialogTao(true)}><Plus />Thêm chỉ số</Button>}
+    </div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { nhan: "Tổng chỉ số KPI", giaTri: data?.count ?? 0 },
-          { nhan: "Chỉ số có dữ liệu ghi nhận", giaTri: soChiSoCoGiaTri },
-          { nhan: "Tổng lượt ghi nhận giá trị", giaTri: tongGiaTriDaGhiNhan },
-          { nhan: "Bộ phận có chỉ số KPI", giaTri: soBoPhanCoChiSo },
-        ].map((muc) => <Card key={muc.nhan} className="p-4"><p className="text-sm text-muted-foreground">{muc.nhan}</p>{isLoading ? <Skeleton className="mt-2 h-7 w-12" /> : <p className="mt-2 text-2xl font-semibold tabular-nums">{muc.giaTri}</p>}</Card>)}
+          { nhan: "Tổng chỉ số KPI", moTa: "Theo bộ lọc hiện tại", giaTri: data?.count ?? 0 },
+          { nhan: "Chỉ số có dữ liệu ghi nhận", moTa: `${dsChiSo.length - soChiSoCoGiaTri} chưa dùng`, giaTri: soChiSoCoGiaTri },
+          { nhan: "Tổng lượt ghi nhận giá trị", moTa: "Trong các nhiệm vụ", giaTri: tongGiaTriDaGhiNhan },
+          { nhan: "Bộ phận có chỉ số KPI", moTa: "Khoa, phòng, bộ môn", giaTri: soBoPhanCoChiSo },
+        ].map((muc) => <TheSoLieu key={muc.nhan} {...muc} isLoading={isLoading} />)}
       </div>
       <ThanhCongCuChiSo
         tuKhoa={tuKhoa}
         boPhanId={boPhanId}
         nhom={nhom}
         dsBoPhan={dsBoPhan}
-        coQuyenTao={coQuyen(QUYEN.CHI_SO_TAO)}
+       
         onTuKhoaChange={setTuKhoa}
         onBoPhanChange={setBoPhanId}
         onNhomChange={setNhom}
-        onTao={() => setMoDialogTao(true)}
+       
       />
       {dangTaiBoPhan && <p className="text-sm text-muted-foreground">Đang tải danh sách bộ phận...</p>}
       {loiTaiBoPhan && <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Không thể tải danh sách bộ phận.</span><Button type="button" variant="outline" size="sm" onClick={() => taiLaiBoPhan()}>Tải lại</Button></div>}
       <div className="overflow-x-auto rounded-lg border border-border">
-        <BangChiSo dsChiSo={dsChiSo} isLoading={isLoading} isError={isError} onThuLai={() => { void refetch(); }} onSua={setChiSoDangSua} onXoa={setChiSoCanXoa} coQuyenTaiBoPhan={coQuyenTaiBoPhan} />
+        <BangChiSo dsChiSo={dsChiSoTrang} isLoading={isLoading} isError={isError} onThuLai={() => { void refetch(); }} onSua={setChiSoDangSua} onXoa={setChiSoCanXoa} coQuyenTaiBoPhan={coQuyenTaiBoPhan} />
       </div>
-      <p className="border-t pt-3 text-sm text-muted-foreground">{data?.count ?? 0} chỉ số</p>
+      <PhanTrang moTa={`${data?.count ?? 0} chỉ số`} trang={trang} soTrang={soTrang} onDoiTrang={(moi) => setViTri({ khoaLoc, trang: moi })} />
       <DialogChiSo open={moDialogTao || !!chiSoDangSua} onOpenChange={dongDialogChiSo} chiSoDangSua={chiSoDangSua} boPhanIdMacDinh={coQuyenTaiBoPhan(QUYEN.CHI_SO_TAO, boPhanId) ? boPhanId : ""} />
       <Dialog open={!!chiSoCanXoa} onOpenChange={(open) => { if (!open && !xoaChiSo.isPending) setChiSoCanXoa(null); }}>
         <DialogContent>

@@ -1,5 +1,8 @@
 "use client";
 
+import { DongThongBao, DongTrong, SO_DONG_BANG } from "@/components/ui/bang-co-dinh";
+import { HopThaoTac } from "@/components/ui/hop-thao-tac";
+import { PhanTrang } from "@/components/ui/phan-trang";
 import { DialogBuocQuyTrinh } from "@/components/quy-trinh/dialog-buoc-quy-trinh";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,6 +30,7 @@ export default function QuanLyQuyTrinh() {
   const { coQuyenTaiBoPhan, laAdmin } = usePermission();
   const { data: cayBoPhan, isLoading: dangTaiBoPhan, isError: loiBoPhan, refetch: taiLaiBoPhan } = useCayBoPhan(false);
   const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((bp) => !bp.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.QUY_TRINH_XEM, bp.id)), [cayBoPhan, coQuyenTaiBoPhan]);
+  const [trangDangXem, setTrangDangXem] = useState(1);
   const [boPhanId, setBoPhanId] = useState("");
   const dangXemMau = laAdmin && boPhanId === "__mau__";
   const quyTrinhQuery = useQuyTrinhBoPhan(dangXemMau || !boPhanId ? null : boPhanId);
@@ -72,33 +76,55 @@ export default function QuanLyQuyTrinh() {
   const khongCoQuyTrinh = !dangXemMau && (la404 || (!!boPhanId && !query.isLoading && !query.isError && !quyTrinh));
   const loading = dangTaiBoPhan || query.isLoading;
 
+  const dsChuyen = quyTrinh?.chuyenBuoc ?? [];
+  const soTrangChuyen = Math.max(1, Math.ceil(dsChuyen.length / SO_DONG_BANG));
+  const trangChuyen = Math.min(trangDangXem, soTrangChuyen);
+  const dsChuyenTrang = dsChuyen.slice((trangChuyen - 1) * SO_DONG_BANG, trangChuyen * SO_DONG_BANG);
+
   if (loading) return <section className="flex flex-col gap-4 p-4"><Skeleton className="h-9 w-56" /><Skeleton className="h-10 w-full max-w-xl" /><Skeleton className="h-64 w-full" /><Skeleton className="h-40 w-full" /></section>;
   if (loiBoPhan) return <section className="space-y-3 p-4 text-sm text-muted-foreground"><p>Không thể tải danh sách bộ phận.</p><Button variant="outline" onClick={() => taiLaiBoPhan()}>Tải lại</Button></section>;
   if (query.isError && !la404) return <section className="space-y-3 p-4 text-sm text-muted-foreground"><p>Không thể tải quy trình.</p><Button variant="outline" onClick={() => query.refetch()}>Tải lại</Button></section>;
 
   return (
-    <section className="flex min-h-full flex-col gap-4 p-4">
-      <h1 className="text-lg font-semibold">Quy trình</h1>
+    <section className="flex flex-1 flex-col gap-3 p-4">
+      <h1 className="text-xl font-semibold">Quy trình</h1>
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-4">
         <Field className="min-w-56 flex-1 sm:max-w-sm"><FieldLabel htmlFor="quy-trinh-bo-phan">Phạm vi</FieldLabel><Select id="quy-trinh-bo-phan" value={boPhanId} onChange={(event) => setBoPhanId(event.target.value)}><option value="">Chọn bộ phận</option>{dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}{laAdmin && <option value="__mau__">Quy trình mẫu mặc định</option>}</Select></Field>
         {quyTrinh && <><div className="min-w-56 flex-1"><p className="font-medium">{quyTrinh.ten}</p><p className="text-sm text-muted-foreground">{quyTrinh.moTa || "Chưa có mô tả"}</p></div>{duocSua && <Button variant="outline" onClick={() => setDialog("quy-trinh")}><Pencil />Sửa thông tin</Button>}</>}
       </div>
       {!boPhanId && <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Chọn bộ phận để xem quy trình.</p>}
       {dangXemMau && !query.isLoading && !query.isError && !quyTrinh && <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Chưa có quy trình mẫu mặc định.</p>}
-      {khongCoQuyTrinh && <div className="rounded-lg border border-dashed p-8 text-center"><p className="mb-3 text-sm text-muted-foreground">Bộ phận này chưa có quy trình.</p>{duocTao && <Button variant="create" disabled={taoQuyTrinh.isPending} onClick={() => taoQuyTrinh.mutate(boPhanId)}>{taoQuyTrinh.isPending ? "Đang khởi tạo..." : "Khởi tạo từ quy trình mẫu"}</Button>}</div>}
+      {khongCoQuyTrinh && <div className="rounded-lg border border-dashed p-8 text-center"><p className="mb-3 text-sm text-muted-foreground">Bộ phận này chưa có quy trình.</p>{duocTao && <Button variant="default" disabled={taoQuyTrinh.isPending} onClick={() => taoQuyTrinh.mutate(boPhanId)}>{taoQuyTrinh.isPending ? "Đang khởi tạo..." : "Khởi tạo từ quy trình mẫu"}</Button>}</div>}
       {quyTrinh && <>
-        <div className="overflow-hidden rounded-lg border border-border">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4"><h2 className="font-medium">Các bước</h2>{duocTao && <Button variant="create" onClick={() => setDialog("buoc-moi")}><Plus />Thêm bước</Button>}</div>
-          {!dsBuocSapXep.length ? <p className="p-6 text-center text-sm text-muted-foreground">Quy trình chưa có bước nào.</p> : <Table className="min-w-[48rem]"><TableHeader><TableRow><TableHead>Thứ tự</TableHead><TableHead>Mã bước</TableHead><TableHead>Nhãn</TableHead><TableHead>Đánh dấu</TableHead><TableHead>Đang dùng</TableHead><TableHead>Thao tác</TableHead></TableRow></TableHeader><TableBody>{dsBuocSapXep.map((buoc) => {
-            const dangDung = (buoc._count?.nhiemVuTong ?? 0) + (buoc._count?.nguoiThucHien ?? 0);
-            const khoaXoa = buoc.laBuocDau || dangDung > 0;
-            return <TableRow key={buoc.id}><TableCell>{buoc.thuTu}</TableCell><TableCell className="font-mono">{buoc.ten}</TableCell><TableCell><span className="mr-2 inline-block size-2.5 rounded-full border" style={{ backgroundColor: buoc.mau ?? "transparent" }} />{buoc.nhan}</TableCell><TableCell>{buoc.laBuocDau ? "Bước đầu" : buoc.laBuocCuoi ? "Bước cuối" : "—"}</TableCell><TableCell>{dangDung}</TableCell><TableCell><div className="flex gap-1">{duocSua && <Button variant="ghost" size="icon-sm" aria-label={`Sửa bước ${buoc.ten}`} onClick={() => { setBuocDangSua(buoc); setDialog("buoc-sua"); }}><Pencil /></Button>}{duocXoa && <span title={khoaXoa ? (buoc.laBuocDau ? "Không thể xóa bước đầu." : "Bước đang được sử dụng.") : "Xóa bước"}><Button variant="ghost" size="icon-sm" aria-label={`Xóa bước ${buoc.ten}`} disabled={khoaXoa} onClick={() => setCanXoaBuoc(buoc)}><Trash2 /></Button></span>}</div></TableCell></TableRow>;
-          })}</TableBody></Table>}
+        <div className="space-y-2">
+          <h2 className="font-medium">Các bước <span className="text-sm font-normal text-muted-foreground">({dsBuocSapXep.length})</span></h2>
+          {!dsBuocSapXep.length && !duocTao && <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">Quy trình chưa có bước nào.</p>}
+          {/* Nhiều bước thì tự xuống hàng, thẻ không bị ép nhỏ */}
+          <ol className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+            {dsBuocSapXep.map((buoc) => {
+              const dangDung = (buoc._count?.nhiemVuTong ?? 0) + (buoc._count?.nguoiThucHien ?? 0);
+              const khoaXoa = buoc.laBuocDau || dangDung > 0;
+              return <li key={buoc.id} className="rounded-xl border border-t-4 border-border bg-card p-3 shadow-sm" style={{ borderTopColor: buoc.mau ?? undefined }}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm text-muted-foreground">Bước {buoc.thuTu}{buoc.laBuocDau ? " · Bước đầu" : buoc.laBuocCuoi ? " · Bước cuối" : ""}</span>
+                  <HopThaoTac tieuDe={buoc.nhan} thaoTac={[
+                    ...(duocSua ? [{ nhan: "Sửa", onClick: () => { setBuocDangSua(buoc); setDialog("buoc-sua"); } }] : []),
+                    ...(duocXoa ? [{ nhan: "Xóa", nguyHiem: true, lyDoKhoa: khoaXoa ? (buoc.laBuocDau ? "Không thể xóa bước đầu." : "Bước đang được sử dụng.") : undefined, onClick: () => setCanXoaBuoc(buoc) }] : []),
+                  ]} />
+                </div>
+                <p className="truncate font-semibold" title={buoc.nhan}>{buoc.nhan}</p>
+                <p className="truncate font-mono text-xs text-muted-foreground" title={buoc.ten}>{buoc.ten}</p>
+                <p className="mt-1 text-sm text-muted-foreground">Đang dùng: {dangDung}</p>
+              </li>;
+            })}
+            {duocTao && <li className="flex"><Button type="button" variant="outline" className="h-full min-h-32 w-full rounded-xl border-dashed" onClick={() => setDialog("buoc-moi")}><Plus />Thêm bước</Button></li>}
+          </ol>
         </div>
         <div className="overflow-hidden rounded-lg border border-border">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4"><h2 className="font-medium">Chuyển bước</h2>{duocTao && <Button variant="create" onClick={() => setDialog("chuyen-buoc")}><Plus />Thêm chuyển bước</Button>}</div>
-          {!quyTrinh.chuyenBuoc.length ? <p className="p-6 text-center text-sm text-muted-foreground">Quy trình chưa có chuyển bước nào.</p> : <Table><TableHeader><TableRow><TableHead>Chuyển bước</TableHead><TableHead>Nhãn hành động</TableHead><TableHead>Thao tác</TableHead></TableRow></TableHeader><TableBody>{quyTrinh.chuyenBuoc.map((chuyen) => <TableRow key={chuyen.id}><TableCell>{chuyen.tuBuoc.nhan} → {chuyen.denBuoc.nhan}</TableCell><TableCell>{chuyen.nhan || "—"}</TableCell><TableCell>{duocXoa && <Button variant="ghost" size="icon-sm" aria-label="Xóa chuyển bước" onClick={() => setCanXoaChuyenBuoc(chuyen)}><Trash2 /></Button>}</TableCell></TableRow>)}</TableBody></Table>}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b p-4"><h2 className="font-medium">Chuyển bước</h2>{duocTao && <Button variant="default" onClick={() => setDialog("chuyen-buoc")}><Plus />Thêm chuyển bước</Button>}</div>
+          <Table><TableHeader><TableRow><TableHead>Chuyển bước</TableHead><TableHead>Nhãn hành động</TableHead><TableHead>Thao tác</TableHead></TableRow></TableHeader><TableBody>{!quyTrinh.chuyenBuoc.length ? <DongThongBao soCot={3}>Quy trình chưa có chuyển bước nào.</DongThongBao> : <>{dsChuyenTrang.map((chuyen) => <TableRow key={chuyen.id} className="h-11 [&>td]:py-0"><TableCell>{chuyen.tuBuoc.nhan} → {chuyen.denBuoc.nhan}</TableCell><TableCell>{chuyen.nhan || "—"}</TableCell><TableCell>{duocXoa && <Button variant="ghost" size="icon-sm" aria-label="Xóa chuyển bước" onClick={() => setCanXoaChuyenBuoc(chuyen)}><Trash2 /></Button>}</TableCell></TableRow>)}<DongTrong soDong={SO_DONG_BANG - dsChuyenTrang.length} soCot={3} /></>}</TableBody></Table>
         </div>
+        <PhanTrang moTa={`${quyTrinh.chuyenBuoc.length} chuyển bước`} trang={trangChuyen} soTrang={soTrangChuyen} onDoiTrang={setTrangDangXem} />
       </>}
 
       <Dialog open={dialog === "quy-trinh" || dialog === "chuyen-buoc"} onOpenChange={(open) => { if (!open) dongDialog(); }}><DialogContent><DialogHeader><DialogTitle>{dialog === "quy-trinh" ? "Sửa thông tin quy trình" : "Thêm chuyển bước"}</DialogTitle><DialogDescription>Cập nhật thông tin quy trình.</DialogDescription></DialogHeader>

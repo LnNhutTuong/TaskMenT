@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
@@ -44,9 +45,7 @@ export default function Header() {
       <div className="container mx-auto px-4 md:px-6 flex items-center justify-between">
         {/* Logo Area */}
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded bg-blue-900 flex items-center justify-center text-white font-bold text-lg shadow-sm">
-            AGU
-          </div>
+          <Image src="/logo-agu.png" alt="Logo Trường Đại học An Giang" width={40} height={40} className="shrink-0" />
           <div className="hidden sm:block">
             <h1 className="font-bold text-slate-900 leading-tight tracking-tight">
               Quản trị công việc

@@ -142,7 +142,7 @@ export const useGoNguoiThucHien = (nhiemVuId: string, nguoiDungId: string) => {
                 queryKey: ["cong-thuc"]
             })
 
-            toast.success("Gỡ người thực hiện thành công",
+            toast.success("Gỡ người thực hiện  thành công",
                 {description: new Date().toLocaleString()}
             )
         },
