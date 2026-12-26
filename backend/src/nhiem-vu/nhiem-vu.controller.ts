@@ -5,11 +5,15 @@ import { UpdateNhiemVuDto } from './dto/update-nhiem-vu.dto.js';
 import { CurrentUser } from '../auth/decorations/current-user.decorator.js';
 import type { AuthUser } from '../auth/types/jwt-payload.type.js';
 import { QueryNhiemVuDto } from './dto/query-nhiem-vu.dto.js';
+import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu.dto.js';
 
 @Controller('nhiem-vu')
 export class NhiemVuController {
   constructor(private readonly nhiemVuService: NhiemVuService) {}
 
+  // ==============
+  // Nhiệm vụ
+  // ==============
   @Post()
   create(@Body() createNhiemVuDto: CreateNhiemVuDto, @CurrentUser() user: AuthUser) {
     return this.nhiemVuService.create(createNhiemVuDto, user.id);
@@ -34,4 +38,19 @@ export class NhiemVuController {
   remove(@Param('nhiemVuId') nhiemVuId: string, @CurrentUser() user: AuthUser) {
     return this.nhiemVuService.remove(nhiemVuId, user.id);
   }
+
+    
+  // ==============
+  // Giao Nhiệm vụ
+  // ==============
+  @Post(':nhiemVuId/nguoi-thuc-hien')
+  giaoNhiemVu(@Param('nhiemVuId') nhiemVuId: string, @Body() dto: GiaoNhiemVuDto, @CurrentUser() user: AuthUser) {
+    return this.nhiemVuService.giaoNhiemVu(nhiemVuId, dto, user.id);
+  }
+
+  @Delete(':nhiemVuId/nguoi-thuc-hien/:nguoiDungId')
+  goNguoiThucHien(@Param('nhiemVuId') nhiemVuId: string, @Param('nguoiDungId') nguoiDungId: string, @CurrentUser() user: AuthUser){
+    return this.nhiemVuService.goNguoiThucHien(nhiemVuId, nguoiDungId, user.id)
+  }
+
 }

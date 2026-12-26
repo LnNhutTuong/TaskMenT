@@ -100,6 +100,8 @@ export type NhiemVuChiTietType = NhiemVuCoBan & {
   nhiemVuCha: NhiemVuTomTat | null
 
   nhiemVuCon: NhiemVuTomTat[]
+
+  nguoiThucHien: NhiemVuNguoiThucHienType[]
 }
 
 // ========================================
@@ -160,4 +162,36 @@ export type KetQuaQueryNhiemVuType = {
   page: number
   limit: number
   totalPages: number
+}
+
+
+export type NhiemVuNguoiThucHienType = {
+  nguoiDung: {
+    id: string
+    ten: string
+    email: string
+  }
+  boPhan: {
+    id: string
+    ma: string
+    ten: string
+  }
+  buocQuyTrinh: {
+    id: string
+    ten: string
+    mau: string | null
+    laBuocDau: boolean
+    laBuocCuoi: boolean
+  } | null
+  nguoiGiao: {
+    id: string
+    ten: string
+  } | null
+  ngayGiao: string
+  ngayHoanThanh: string | null
+}
+
+export type GiaoNhiemVuBody = {
+  nguoiDungId: string,
+  boPhanId: string,
 }

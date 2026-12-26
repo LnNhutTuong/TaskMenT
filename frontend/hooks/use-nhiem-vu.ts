@@ -1,4 +1,4 @@
-import { QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { GiaoNhiemVuBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { nhiemVuApi } from "@/services/nhiem-vu.service"
 import { layThongBaoLoi } from "@/utils/lay-thong-bao"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -89,6 +89,60 @@ export const useXoaNhiemVu = (nhiemVuId: string) => {
             })
 
             toast.success("Xóa nhiệm vụ thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useGiaoNhiemVu = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: GiaoNhiemVuBody) => nhiemVuApi.giaoNhiemVu(nhiemVuId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            queryClient.invalidateQueries({
+                queryKey: ["cong-thuc"]
+            })
+
+            toast.success("Giao nhiệm vụ thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useGoNguoiThucHien = (nhiemVuId: string, nguoiDungId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => nhiemVuApi.goNguoiThucHien(nhiemVuId, nguoiDungId),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            queryClient.invalidateQueries({
+                queryKey: ["cong-thuc"]
+            })
+
+            toast.success("Gỡ người thực hiện thành công",
                 {description: new Date().toLocaleString()}
             )
         },
