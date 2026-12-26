@@ -46,3 +46,10 @@ export type TaoNhiemVuFormValues = z.infer<
 export type SuaNhiemVuFormValues = z.infer<
   typeof suaNhiemVuSchema
 >
+
+export const giaoNhiemVuSchema = z.object({
+  boPhanId: z.string().min(1, 'Vui lòng chọn bộ phận'),
+  nguoiDungId: z.string().min(1, 'Vui lòng chọn người thực hiện'),
+});
+
+export type GiaoNhiemVuFormValues = z.infer<typeof giaoNhiemVuSchema>;

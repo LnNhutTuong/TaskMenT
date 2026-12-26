@@ -1,4 +1,4 @@
-import { KetQuaQueryNhiemVuType, NhiemVuChiTietType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { GiaoNhiemVuBody, KetQuaQueryNhiemVuType, NhiemVuChiTietType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { clientApi } from "@/lib/axios/client"
 
 export const nhiemVuApi = {
@@ -24,6 +24,16 @@ export const nhiemVuApi = {
 
     xoaNhiemVu: async (nhiemVuId: string) => {
         const {data} = await clientApi.delete(`/nhiem-vu/${nhiemVuId}`);
+        return data;
+    },
+
+    giaoNhiemVu: async (nhiemVuId: string, body: GiaoNhiemVuBody) => {
+        const {data} = await clientApi.post<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/nguoi-thuc-hien`, body);
+        return data;
+    },
+
+    goNguoiThucHien: async (nhiemVuId: string, nguoiDungId: string) => {
+        const {data} = await clientApi.delete(`/nhiem-vu/${nhiemVuId}/nguoi-thuc-hien/${nguoiDungId}`);
         return data;
     }
 }
