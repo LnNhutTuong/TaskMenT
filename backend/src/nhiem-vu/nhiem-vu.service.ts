@@ -14,7 +14,7 @@ import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu/giao-nhiem-vu.dto.js';
 import { kiemTraHuongGiao } from './utils/kiem-tra-huong-giao.js';
 import { DoiTrangThaiCaNhanDto } from './dto/ca-nhan/doi-trang-thai-ca-nhan.dto.js';
 import { BoTinhCongThucService } from '../cong-thuc/bo-tinh-cong-thuc.service.js';
-import { GiaTriChiSoItemDto } from './dto/chi-so/nhap-chi-so.dto.js';
+import { GiaTriChiSoItemDto, NhapChiSoDto } from './dto/chi-so/nhap-chi-so.dto.js';
 
 @Injectable()
 export class NhiemVuService {
@@ -929,4 +929,40 @@ export class NhiemVuService {
       throw new BadRequestException('Chỉ số không hợp lệ');
     }
   }
+
+  async nhapMucTieu(nhiemVuId: string, dto: NhapChiSoDto, userId: string) {
+    await this.kiemTraNhapChiSo(nhiemVuId, userId, NhomChiSo.MUC_TIEU , dto.danhSach);
+    
+    const nguoiThucHien = await this.prisma.nhiemVuNguoiThucHien.findMany({
+      where:{
+        nhiemVuId
+      }
+    })
+
+    if(nguoiThucHien.length === 0){
+      throw new BadRequestException("Nhiệm vụ này hiện tại không có ai thực hiện");
+    }
+
+    const kpiChot = await this.prisma.kpiChot.findFirst({
+      where: {
+        nhiemVuId 
+      } 
+    });
+    
+    if (kpiChot){
+      throw new BadRequestException('Nhiệm vụ này đã chốt KPI, không thể thay đổi');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      for (const nguoi of nguoiThucHien) for (const muc of dto.danhSach) {
+        await tx.giaTriChiSo.upsert({
+          where:{ 
+            nhiemVuId_nguoiDungId_chiSoId: { nhiemVuId, nguoiDungId: nguoi.nguoiDungId, chiSoId: muc.chiSoId } 
+          },
+          create: { nhiemVuId, nguoiDungId: nguoi.nguoiDungId, chiSoId: muc.chiSoId, giaTri: muc.giaTri },
+          update: { giaTri: muc.giaTri },
+        })
+      }
+    })
+  }      
 }
