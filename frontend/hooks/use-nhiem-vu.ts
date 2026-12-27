@@ -1,4 +1,4 @@
-import { GiaoNhiemVuBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { nhiemVuApi } from "@/services/nhiem-vu.service"
 import { layThongBaoLoi } from "@/utils/lay-thong-bao"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -143,6 +143,54 @@ export const useGoNguoiThucHien = (nhiemVuId: string, nguoiDungId: string) => {
             })
 
             toast.success("Gỡ người thực hiện  thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useDoiTrangThaiCaNhan = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: (body: DoiTrangThaiCaNhanBody) => nhiemVuApi.doiTrangThaiCaNhan(nhiemVuId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Cập nhật trạng thái thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const xacNhanHoanThanh = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => nhiemVuApi.xacNhanHoanThanh(nhiemVuId),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Xác nhận hoàn thành thành công",
                 {description: new Date().toLocaleString()}
             )
         },

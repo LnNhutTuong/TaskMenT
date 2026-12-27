@@ -1,4 +1,4 @@
-import { GiaoNhiemVuBody, KetQuaQueryNhiemVuType, NhiemVuChiTietType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, KetQuaQueryNhiemVuType, NhiemVuChiTietType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { clientApi } from "@/lib/axios/client"
 
 export const nhiemVuApi = {
@@ -34,6 +34,16 @@ export const nhiemVuApi = {
 
     goNguoiThucHien: async (nhiemVuId: string, nguoiDungId: string) => {
         const {data} = await clientApi.delete(`/nhiem-vu/${nhiemVuId}/nguoi-thuc-hien/${nguoiDungId}`);
+        return data;
+    },
+
+    doiTrangThaiCaNhan: async (nhiemVuId: string, body: DoiTrangThaiCaNhanBody) => {
+        const {data} = await clientApi.patch<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/trang-thai-ca-nhan`, body);
+        return data;
+    },
+
+    xacNhanHoanThanh: async (nhiemVuId: string) => {
+        const {data} = await clientApi.patch<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/xac-nhan-hoan-thanh`);
         return data;
     }
 }

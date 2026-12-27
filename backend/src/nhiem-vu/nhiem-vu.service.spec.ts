@@ -38,12 +38,16 @@ describe('NhiemVuService', () => {
     buocQuyTrinh: {
       findFirst: vi.fn(),
     },
+    chuyenBuoc: {
+      findFirst: vi.fn(),
+    },
     thanhVienBoPhan: {
       findFirst: vi.fn(),
     },
     nhiemVuNguoiThucHien: {
       findUnique: vi.fn(),
       create: vi.fn(),
+      update: vi.fn(),
       delete: vi.fn(),
     },
     giaTriChiSo: {
@@ -146,6 +150,24 @@ describe('NhiemVuService', () => {
           }),
         }),
       );
+    });
+
+    it('chặn thêm nhiệm vụ con khi nhiệm vụ cha đã hoàn thành', async () => {
+      mockPrisma.boPhan.findUnique.mockResolvedValue(boPhanMau);
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({
+        id: 'nv-cha',
+        buocQuyTrinh: { laBuocCuoi: true },
+      });
+
+      await expect(
+        service.create(
+          { tieuDe: 'Nhiệm vụ con', boPhanQuanLyId: 'bp-1', nhiemVuChaId: 'nv-cha' },
+          'user-1',
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.$transaction).not.toHaveBeenCalled();
     });
 
     it('ném BadRequestException (400) khi nhiệm vụ cha không hợp lệ', async () => {
@@ -447,6 +469,20 @@ describe('NhiemVuService', () => {
       expect(mockPrisma.nhiemVuNguoiThucHien.create).not.toHaveBeenCalled();
     });
 
+    it('chặn giao thêm người khi nhiệm vụ đã hoàn thành', async () => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({
+        ...nhiemVuHoatDong,
+        buocQuyTrinh: { laBuocCuoi: true },
+      });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+
+      await expect(
+        service.giaoNhiemVu('nv-1', { nguoiDungId: 'user-nhan', boPhanId: 'bp-1' }, 'user-giao'),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.nhiemVuNguoiThucHien.create).not.toHaveBeenCalled();
+    });
+
     it('giao nội bộ (cùng bộ phận quản lý) thành công', async () => {
       mockPrisma.nhiemVu.findUnique.mockResolvedValue(nhiemVuHoatDong);
       mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
@@ -674,6 +710,20 @@ describe('NhiemVuService', () => {
       expect(mockPrisma.nhiemVuNguoiThucHien.delete).not.toHaveBeenCalled();
     });
 
+    it('chặn gỡ khi nhiệm vụ đã hoàn thành', async () => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({
+        ...nhiemVuMau,
+        buocQuyTrinh: { laBuocCuoi: true },
+      });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+
+      await expect(
+        service.goNguoiThucHien('nv-1', 'user-nhan', 'user-giao'),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.nhiemVuNguoiThucHien.delete).not.toHaveBeenCalled();
+    });
+
     it('gỡ người thực hiện thành công khi hợp lệ', async () => {
       mockPrisma.nhiemVu.findUnique.mockResolvedValue(nhiemVuMau);
       mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
@@ -695,6 +745,264 @@ describe('NhiemVuService', () => {
         },
       });
       expect(result).toEqual({ nhiemVuId: 'nv-1', nguoiDungId: 'user-nhan' });
+    });
+  });
+
+  describe('doiTrangThaiCaNhan', () => {
+    const cacBuoc = [
+      { id: 'buoc-todo', quyTrinhId: 'qt-1', laBuocCuoi: false, thuTu: 0 },
+      { id: 'buoc-dang-lam', quyTrinhId: 'qt-1', laBuocCuoi: false, thuTu: 1 },
+      { id: 'buoc-xong', quyTrinhId: 'qt-1', laBuocCuoi: true, thuTu: 2 },
+    ];
+
+    // Không có cạnh todo -> xong: không được nhảy cóc
+    const cacCanh = [
+      { tuBuocId: 'buoc-todo', denBuocId: 'buoc-dang-lam' },
+      { tuBuocId: 'buoc-dang-lam', denBuocId: 'buoc-xong' },
+      { tuBuocId: 'buoc-xong', denBuocId: 'buoc-dang-lam' },
+    ];
+
+    const timBuoc = (id: string) => cacBuoc.find((b) => b.id === id) ?? null;
+
+    const setup = (buocCaNhanId: string, buocTongId = 'buoc-todo') => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({
+        ...nhiemVuMau,
+        coHieuLuc: true,
+        buocQuyTrinhId: buocTongId,
+        buocQuyTrinh: timBuoc(buocTongId),
+      });
+      mockPrisma.nhiemVuNguoiThucHien.findUnique.mockResolvedValue({
+        nhiemVuId: 'nv-1',
+        nguoiDungId: 'user-1',
+        buocQuyTrinhId: buocCaNhanId,
+      });
+      mockPrisma.quyTrinh.findUnique.mockResolvedValue({
+        id: 'qt-1',
+        boPhanId: 'bp-1',
+      });
+      mockPrisma.kpiChot.findUnique.mockResolvedValue(null);
+      mockPrisma.buocQuyTrinh.findFirst.mockImplementation(({ where }) =>
+        Promise.resolve(timBuoc(where.id)),
+      );
+      mockPrisma.chuyenBuoc.findFirst.mockImplementation(({ where }) =>
+        Promise.resolve(
+          cacCanh.find(
+            (c) =>
+              c.tuBuocId === where.tuBuocId && c.denBuocId === where.denBuocId,
+          ) ?? null,
+        ),
+      );
+      mockPrisma.nhiemVuNguoiThucHien.update.mockImplementation(({ data }) =>
+        Promise.resolve({ nhiemVuId: 'nv-1', nguoiDungId: 'user-1', ...data }),
+      );
+    };
+
+    it('đổi trạng thái hợp lệ theo ChuyenBuoc, chưa tới bước cuối thì ngayHoanThanh là null', async () => {
+      setup('buoc-todo');
+
+      const result = await service.doiTrangThaiCaNhan(
+        'nv-1',
+        { buocQuyTrinhId: 'buoc-dang-lam' },
+        'user-1',
+      );
+
+      expect(mockPrisma.chuyenBuoc.findFirst).toHaveBeenCalledWith({
+        where: {
+          quyTrinhId: 'qt-1',
+          tuBuocId: 'buoc-todo',
+          denBuocId: 'buoc-dang-lam',
+        },
+      });
+      expect(mockPrisma.nhiemVuNguoiThucHien.update).toHaveBeenCalledWith({
+        where: {
+          nhiemVuId_nguoiDungId: { nhiemVuId: 'nv-1', nguoiDungId: 'user-1' },
+        },
+        data: { buocQuyTrinhId: 'buoc-dang-lam', ngayHoanThanh: null },
+      });
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+      expect(result.buocQuyTrinhId).toBe('buoc-dang-lam');
+    });
+
+    it('set ngayHoanThanh khi vào bước cuối và không tự đổi trạng thái tổng', async () => {
+      setup('buoc-dang-lam');
+
+      await service.doiTrangThaiCaNhan(
+        'nv-1',
+        { buocQuyTrinhId: 'buoc-xong' },
+        'user-1',
+      );
+
+      expect(mockPrisma.nhiemVuNguoiThucHien.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: {
+            buocQuyTrinhId: 'buoc-xong',
+            ngayHoanThanh: expect.any(Date),
+          },
+        }),
+      );
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('reset ngayHoanThanh về null khi lùi khỏi bước cuối', async () => {
+      setup('buoc-xong');
+
+      await service.doiTrangThaiCaNhan(
+        'nv-1',
+        { buocQuyTrinhId: 'buoc-dang-lam' },
+        'user-1',
+      );
+
+      expect(mockPrisma.nhiemVuNguoiThucHien.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: { buocQuyTrinhId: 'buoc-dang-lam', ngayHoanThanh: null },
+        }),
+      );
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('chặn đổi trạng thái khi nhiệm vụ đã được xác nhận hoàn thành', async () => {
+      setup('buoc-xong', 'buoc-xong');
+
+      await expect(
+        service.doiTrangThaiCaNhan('nv-1', { buocQuyTrinhId: 'buoc-dang-lam' }, 'user-1'),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.nhiemVuNguoiThucHien.update).not.toHaveBeenCalled();
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('ném ForbiddenException khi không phải người thực hiện', async () => {
+      setup('buoc-todo');
+      mockPrisma.nhiemVuNguoiThucHien.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.doiTrangThaiCaNhan(
+          'nv-1',
+          { buocQuyTrinhId: 'buoc-dang-lam' },
+          'user-ngoai',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(mockPrisma.nhiemVuNguoiThucHien.findUnique).toHaveBeenCalledWith({
+        where: {
+          nhiemVuId_nguoiDungId: {
+            nhiemVuId: 'nv-1',
+            nguoiDungId: 'user-ngoai',
+          },
+        },
+      });
+      expect(mockPrisma.nhiemVuNguoiThucHien.update).not.toHaveBeenCalled();
+    });
+
+    it('ném BadRequestException khi chuyển bước không có cạnh trong ChuyenBuoc', async () => {
+      setup('buoc-todo');
+
+      await expect(
+        service.doiTrangThaiCaNhan(
+          'nv-1',
+          { buocQuyTrinhId: 'buoc-xong' },
+          'user-1',
+        ),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.chuyenBuoc.findFirst).toHaveBeenCalledWith({
+        where: {
+          quyTrinhId: 'qt-1',
+          tuBuocId: 'buoc-todo',
+          denBuocId: 'buoc-xong',
+        },
+      });
+      expect(mockPrisma.nhiemVuNguoiThucHien.update).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('xacNhanHoanThanh', () => {
+    const nguoiThucHien = (nguoiDungId: string, laBuocCuoi: boolean) => ({
+      nhiemVuId: 'nv-1',
+      nguoiDungId,
+      buocQuyTrinh: {
+        id: laBuocCuoi ? 'buoc-xong' : 'buoc-dang-lam',
+        laBuocCuoi,
+      },
+    });
+
+    const setup = (
+      danhSach: ReturnType<typeof nguoiThucHien>[],
+      nhiemVuCon: { buocQuyTrinh: { laBuocCuoi: boolean } }[] = [],
+    ) => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({
+        ...nhiemVuMau,
+        coHieuLuc: true,
+        nguoiThucHien: danhSach,
+        nhiemVuCon,
+      });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+      mockPrisma.buocQuyTrinh.findFirst.mockResolvedValue({
+        id: 'buoc-xong',
+        laBuocCuoi: true,
+      });
+      mockPrisma.nhiemVu.update.mockResolvedValue({
+        ...nhiemVuMau,
+        buocQuyTrinhId: 'buoc-xong',
+      });
+    };
+
+    it('ném BadRequestException khi còn 1 người chưa đạt bước cuối', async () => {
+      setup([nguoiThucHien('user-1', true), nguoiThucHien('user-2', false)]);
+
+      await expect(
+        service.xacNhanHoanThanh('nv-1', 'user-quan-ly'),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('ném ForbiddenException khi thiếu quyền NHIEM_VU_SUA dù mọi người đã xong', async () => {
+      setup([nguoiThucHien('user-1', true), nguoiThucHien('user-2', true)]);
+      mockPermission.kiemTraQuyenTrongBoPhan.mockRejectedValue(
+        new ForbiddenException('Bạn không có đủ thẩm quyền để thực hiện hành động này'),
+      );
+
+      await expect(
+        service.xacNhanHoanThanh('nv-1', 'user-1'),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1',
+        QUYEN.NHIEM_VU_SUA,
+        'bp-1',
+      );
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('chặn xác nhận khi còn nhiệm vụ con chưa hoàn thành', async () => {
+      setup([nguoiThucHien('user-1', true)], [{ buocQuyTrinh: { laBuocCuoi: false } }]);
+
+      await expect(
+        service.xacNhanHoanThanh('nv-1', 'user-quan-ly'),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('chuyển nhiệm vụ sang bước cuối khi mọi người đều ở bước cuối', async () => {
+      setup([nguoiThucHien('user-1', true), nguoiThucHien('user-2', true)]);
+
+      const result = await service.xacNhanHoanThanh('nv-1', 'user-quan-ly');
+
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-quan-ly',
+        QUYEN.NHIEM_VU_SUA,
+        'bp-1',
+      );
+      expect(mockPrisma.buocQuyTrinh.findFirst).toHaveBeenCalledWith({
+        where: { quyTrinh: { boPhanId: 'bp-1' }, laBuocCuoi: true },
+      });
+      expect(mockPrisma.nhiemVu.update).toHaveBeenCalledWith({
+        where: { id: 'nv-1' },
+        data: { buocQuyTrinhId: 'buoc-xong' },
+      });
+      expect(result.buocQuyTrinhId).toBe('buoc-xong');
     });
   });
 });

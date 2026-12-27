@@ -1,5 +1,5 @@
 import { IsDateString, IsEnum, IsNotEmpty, IsObject, IsOptional, IsString } from "class-validator"
-import { MucUuTien } from "../../generated/prisma/enums.js"
+import { MucUuTien } from "../../../generated/prisma/enums.js"
 
 export class CreateNhiemVuDto {
     @IsNotEmpty()

@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsDateString, IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
-import { MucUuTien } from '../../generated/prisma/enums.js';
+import { MucUuTien } from '../../../generated/prisma/enums.js';
 
 
 export class QueryNhiemVuDto {

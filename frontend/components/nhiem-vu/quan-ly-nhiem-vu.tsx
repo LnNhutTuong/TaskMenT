@@ -16,12 +16,15 @@ import DialogGiaoNhiemVu from "@/components/nhiem-vu/dialog/dialog-giao-nhiem-vu
 import DialogNhiemVu from "@/components/nhiem-vu/dialog/dialog-nhiem-vu";
 import { QUYEN, type MaQuyen } from "@/constants/quyen";
 import { MucUuTien, type NhiemVuNguoiThucHienType, type NhiemVuType } from "@/features/nhiem-vu/type/nhiem-vu.type";
+import type { BuocQuyTrinhType } from "@/features/quy-trinh/type/quy-trinh.types";
+import { useAuth } from "@/hooks/use-auth";
 import { useCayBoPhan } from "@/hooks/use-bo-phan";
 import { useDebounce } from "@/hooks/use-debounce";
-import { useChiTietNhiemVu, useGetDs, useGoNguoiThucHien, useSuaNhiemVu, useXoaNhiemVu } from "@/hooks/use-nhiem-vu";
+import { useChiTietNhiemVu, useDoiTrangThaiCaNhan, useGetDs, useGoNguoiThucHien, useSuaNhiemVu, useXoaNhiemVu, xacNhanHoanThanh as useXacNhanHoanThanh } from "@/hooks/use-nhiem-vu";
 import { useGetDs as useDsChiSo } from "@/hooks/user-chi-so";
 import { hienThiBieuThuc, taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
 import { usePermission } from "@/hooks/use-permission";
+import { useQuyTrinhBoPhan } from "@/hooks/use-quy-trinh";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { Plus } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -79,16 +82,63 @@ function BangNhiemVu({ data, isLoading, isError, onThuLai, onMoChiTiet, onSua, o
   })}<DongTrong soDong={SO_DONG_MOI_TRANG - data.length} soCot={6} /></TableBody></Table>;
 }
 
-function DsNguoiThucHien({ data, coQuyenGiao, onGo }: {
+type BuocHienTai = { id: string; ten: string; mau?: string | null } | null;
+
+function NhanTrangThai({ buoc, dsBuoc }: { buoc: BuocHienTai; dsBuoc?: BuocQuyTrinhType[] }) {
+  const buocTrongQuyTrinh = dsBuoc?.find((item) => item.id === buoc?.id);
+  const nhan = buoc ? (buocTrongQuyTrinh?.nhan ?? NHAN_BUOC[buoc.ten] ?? buoc.ten) : "Chưa có trạng thái";
+  return <span className="inline-flex items-center gap-2"><span className="size-2.5 shrink-0 rounded-full border" style={{ backgroundColor: buocTrongQuyTrinh?.mau ?? buoc?.mau ?? "transparent" }} />{nhan}</span>;
+}
+
+function TrangThaiCaNhan({ nhiemVuId, buocHienTai, quyTrinh }: {
+  nhiemVuId: string;
+  buocHienTai: BuocHienTai;
+  quyTrinh: ReturnType<typeof useQuyTrinhBoPhan>;
+}) {
+  const doiTrangThai = useDoiTrangThaiCaNhan(nhiemVuId);
+  const { data, isLoading, isError, refetch } = quyTrinh;
+
+  if (isLoading) return <Skeleton className="h-10 w-full" />;
+  if (isError) return <div className="flex flex-wrap items-center justify-between gap-2 text-sm"><NhanTrangThai buoc={buocHienTai} /><span className="text-destructive">Không thể tải quy trình.</span><Button type="button" variant="outline" size="sm" onClick={() => { void refetch(); }}>Thử lại</Button></div>;
+  if (!data?.buoc.length) return <p className="text-sm text-muted-foreground">Quy trình chưa có bước nào.</p>;
+
+  const buocHienTaiId = buocHienTai?.id ?? "";
+  const idBuocDich = new Set(data.chuyenBuoc.filter((cb) => cb.tuBuocId === buocHienTaiId).map((cb) => cb.denBuocId));
+  // Người chưa có bước nào thì backend cho chọn bước bất kỳ
+  const dsLuaChon = buocHienTaiId ? data.buoc.filter((buoc) => buoc.id === buocHienTaiId || idBuocDich.has(buoc.id)) : data.buoc;
+
+  return <div className="space-y-1">
+    <Select aria-label="Trạng thái của bạn" value={buocHienTaiId} disabled={doiTrangThai.isPending} onValueChange={(buocQuyTrinhId) => { if (buocQuyTrinhId && buocQuyTrinhId !== buocHienTaiId) doiTrangThai.mutate({ buocQuyTrinhId }); }}>
+      {!buocHienTaiId && <option value="">Chọn trạng thái</option>}
+      {dsLuaChon.map((buoc) => <option key={buoc.id} value={buoc.id}>{buoc.nhan}</option>)}
+    </Select>
+    {!!buocHienTaiId && !idBuocDich.size && <p className="text-xs text-muted-foreground">Không có bước tiếp theo trong quy trình.</p>}
+  </div>;
+}
+
+function DsNguoiThucHien({ data, nhiemVuId, coTheDoiTrangThai, quyTrinh, coTheGo, onGo }: {
   data: NhiemVuNguoiThucHienType[];
-  coQuyenGiao: boolean;
+  nhiemVuId: string;
+  coTheDoiTrangThai: boolean;
+  quyTrinh: ReturnType<typeof useQuyTrinhBoPhan>;
+  coTheGo: boolean;
   onGo: (nguoiDung: NhiemVuNguoiThucHienType["nguoiDung"]) => void;
 }) {
+  const { user: currentUser } = useAuth();
+
   if (!data.length) return <Card className="p-5 text-center text-sm text-muted-foreground">Chưa có người thực hiện.</Card>;
-  return <div className="space-y-2">{data.map(({ nguoiDung, boPhan, buocQuyTrinh }) => <Card key={nguoiDung.id} className="flex items-center justify-between gap-3 p-3">
-    <div className="min-w-0"><p className="text-sm font-medium">{nguoiDung.ten}</p><p className="text-xs text-muted-foreground">{boPhan.ten}</p><p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground"><span className="size-2.5 rounded-full border" style={{ backgroundColor: buocQuyTrinh?.mau ?? "transparent" }} />{buocQuyTrinh?.ten ?? "Chưa có trạng thái"}</p></div>
-    {coQuyenGiao && <Button type="button" variant="destructive" size="sm" className="shrink-0" onClick={() => onGo(nguoiDung)}>Gỡ</Button>}
-  </Card>)}</div>;
+  return <div className="space-y-2">{data.map(({ nguoiDung, boPhan, buocQuyTrinh }) => {
+    const laToi = nguoiDung.id === currentUser?.id;
+    return <Card key={nguoiDung.id} className="space-y-2 p-3">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0"><p className="text-sm font-medium">{nguoiDung.ten}{laToi && <span className="font-normal text-muted-foreground"> (bạn)</span>}</p><p className="text-xs text-muted-foreground">{boPhan.ten}</p></div>
+        {coTheGo && <Button type="button" variant="destructive" size="sm" className="shrink-0" onClick={() => onGo(nguoiDung)}>Gỡ</Button>}
+      </div>
+      {laToi && coTheDoiTrangThai
+        ? <TrangThaiCaNhan nhiemVuId={nhiemVuId} buocHienTai={buocQuyTrinh} quyTrinh={quyTrinh} />
+        : <p className="text-xs text-muted-foreground"><NhanTrangThai buoc={buocQuyTrinh} dsBuoc={quyTrinh.data?.buoc} /></p>}
+    </Card>;
+  })}</div>;
 }
 
 export default function QuanLyNhiemVu() {
@@ -125,6 +175,12 @@ export default function QuanLyNhiemVu() {
   const xoa = useXoaNhiemVu(nhiemVuCanXoa?.id ?? "");
   const goNguoi = useGoNguoiThucHien(chiTietId ?? "", nguoiCanGo?.id ?? "");
   const coQuyenGiao = !!chiTiet && coQuyenTaiBoPhan(QUYEN.NHIEM_VU_GIAO, chiTiet.boPhanQuanLyId);
+  const quyTrinh = useQuyTrinhBoPhan(chiTiet?.boPhanQuanLyId ?? null);
+  const xacNhanXong = useXacNhanHoanThanh(chiTietId ?? "");
+  // Đã xác nhận hoàn thành thì đóng nhiệm vụ, không còn thao tác nào làm lùi trạng thái
+  const daHoanThanh = !!chiTiet?.buocQuyTrinh?.laBuocCuoi;
+  const canXacNhan = !!chiTiet && chiTiet.coHieuLuc && !daHoanThanh && coQuyenTaiBoPhan(QUYEN.NHIEM_VU_SUA, chiTiet.boPhanQuanLyId);
+  const tatCaDaXong = !!chiTiet?.nguoiThucHien.length && chiTiet.nguoiThucHien.every((n) => n.buocQuyTrinh?.laBuocCuoi);
 
   const datLaiBoLoc = () => { setTuKhoa(""); setBoPhanId(""); setMucUuTien(""); setTrang(1); };
   const doiBoLoc = (capNhatGiaTri: () => void) => { capNhatGiaTri(); setTrang(1); };
@@ -179,14 +235,18 @@ export default function QuanLyNhiemVu() {
     <Dialog open={!!nhiemVuCanXoa} onOpenChange={(open) => { if (!open && !xoa.isPending) setNhiemVuCanXoa(null); }}><DialogContent><DialogHeader><DialogTitle>Xóa nhiệm vụ?</DialogTitle><DialogDescription>Bạn có chắc muốn xóa nhiệm vụ “{nhiemVuCanXoa?.tieuDe}” không? Nhiệm vụ đã chốt KPI hoặc còn nhiệm vụ con sẽ không thể xóa.</DialogDescription></DialogHeader><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={() => setNhiemVuCanXoa(null)} disabled={xoa.isPending}>Hủy</Button><Button type="button" variant="destructive" onClick={xacNhanXoa} disabled={xoa.isPending}>{xoa.isPending ? "Đang xóa..." : "Xóa nhiệm vụ"}</Button></div></DialogContent></Dialog>
     {chiTiet && <DialogGiaoNhiemVu open={moDialogGiao} onOpenChange={setMoDialogGiao} nhiemVuId={chiTiet.id} boPhanQuanLyId={chiTiet.boPhanQuanLyId} dsNguoiDaGiaoId={chiTiet.nguoiThucHien.map((item) => item.nguoiDung.id)} />}
     <Dialog open={!!nguoiCanGo} onOpenChange={(open) => { if (!open && !goNguoi.isPending) setNguoiCanGo(null); }}><DialogContent><DialogHeader><DialogTitle>Gỡ người thực hiện?</DialogTitle><DialogDescription>Bạn có chắc muốn gỡ “{nguoiCanGo?.ten}” khỏi nhiệm vụ này không? Người đã chốt KPI sẽ không thể gỡ.</DialogDescription></DialogHeader><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={() => setNguoiCanGo(null)} disabled={goNguoi.isPending}>Hủy</Button><Button type="button" variant="destructive" onClick={xacNhanGo} disabled={goNguoi.isPending}>{goNguoi.isPending ? "Đang gỡ..." : "Gỡ"}</Button></div></DialogContent></Dialog>
-    <Sheet open={!!dangChon} onOpenChange={(open) => { if (!open) setDangChon(null); }}><SheetContent className="w-full overflow-y-auto sm:max-w-xl"><SheetHeader className="border-b border-border pb-4 pr-12"><SheetTitle>{chiTiet?.tieuDe ?? dangChon?.tieuDe ?? "Chi tiết nhiệm vụ"}</SheetTitle><SheetDescription>{chiTiet?.ma ?? dangChon?.ma} · {chiTiet?.boPhanQuanLy?.ten ?? dangChon?.boPhanQuanLy?.ten ?? ""}</SheetDescription><p className="text-sm text-muted-foreground">Hạn hoàn thành: {dinhDangNgay(chiTiet?.hanHoanThanh ?? dangChon?.hanHoanThanh)}</p></SheetHeader>
+    <Sheet open={!!dangChon} onOpenChange={(open) => { if (!open) setDangChon(null); }}><SheetContent className="w-full overflow-y-auto sm:max-w-xl"><SheetHeader className="border-b border-border pb-4 pr-12"><SheetTitle>{chiTiet?.tieuDe ?? dangChon?.tieuDe ?? "Chi tiết nhiệm vụ"}</SheetTitle><SheetDescription>{chiTiet?.ma ?? dangChon?.ma} · {chiTiet?.boPhanQuanLy?.ten ?? dangChon?.boPhanQuanLy?.ten ?? ""}</SheetDescription><p className="text-sm text-muted-foreground">Hạn hoàn thành: {dinhDangNgay(chiTiet?.hanHoanThanh ?? dangChon?.hanHoanThanh)}</p>
+        {canXacNhan && (tatCaDaXong
+          ? <Button type="button" size="lg" className="mt-3 self-start" disabled={xacNhanXong.isPending} onClick={() => xacNhanXong.mutate()}>{xacNhanXong.isPending ? "Đang xác nhận..." : "Xác nhận hoàn thành"}</Button>
+          : <p className="mt-2 text-xs text-muted-foreground">Cần tất cả người thực hiện đạt bước cuối để xác nhận hoàn thành.</p>)}
+      </SheetHeader>
       {dangTaiChiTiet ? <div className="space-y-3 px-4"><Skeleton className="h-16 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-20 w-full" /></div> : loiChiTiet ? <div className="px-4 text-sm text-muted-foreground"><p>Không thể tải chi tiết nhiệm vụ.</p><Button className="mt-3" type="button" variant="outline" size="sm" onClick={() => taiLaiChiTiet()}>Thử lại</Button></div> : chiTiet ? <div className="space-y-6 px-4 pb-6">
-        <section className="grid gap-3 text-sm sm:grid-cols-2"><Card className="space-y-1 p-4"><h3 className="font-medium">Trạng thái</h3><p className="text-muted-foreground">{chiTiet.buocQuyTrinh?.ten ?? "Chưa có trạng thái"} · {chiTiet.coHieuLuc ? "Đang hiển thị" : "Đang ẩn"}</p></Card><Card className="space-y-1 p-4"><h3 className="font-medium">Mức ưu tiên</h3><p className="text-muted-foreground">{NHAN_UU_TIEN[chiTiet.mucUuTien]}</p></Card></section>
+        <section className="grid gap-3 text-sm sm:grid-cols-2"><Card className="space-y-1 p-4"><h3 className="font-medium">Trạng thái</h3><p className="text-muted-foreground"><NhanTrangThai buoc={chiTiet.buocQuyTrinh} dsBuoc={quyTrinh.data?.buoc} /> · {chiTiet.coHieuLuc ? "Đang hiển thị" : "Đang ẩn"}</p></Card><Card className="space-y-1 p-4"><h3 className="font-medium">Mức ưu tiên</h3><p className="text-muted-foreground">{NHAN_UU_TIEN[chiTiet.mucUuTien]}</p></Card></section>
         <section className="space-y-2"><h3 className="font-medium">Mô tả</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTa || "Chưa có mô tả."}</p></section>
         <section className="space-y-2 border-t border-border pt-4"><h3 className="font-medium">KPI</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTaKpi || "Chưa có mô tả KPI."}</p>{chiTiet.congThuc && <p className="text-sm text-muted-foreground">Công thức: <code className="rounded bg-muted px-1.5 py-0.5">{hienThiBieuThuc(chiTiet.congThuc.bieuThuc, dsChiSo.filter((chiSo) => chiSo.boPhanId === chiTiet.boPhanQuanLyId))}</code></p>}</section>
         {chiTiet.nhiemVuCha && <section className="space-y-1 border-t border-border pt-4"><h3 className="font-medium">Nhiệm vụ cha</h3><p className="text-sm text-muted-foreground">{chiTiet.nhiemVuCha.ma} · {chiTiet.nhiemVuCha.tieuDe}</p></section>}
-        <section className="space-y-3 border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Nhiệm vụ con <span className="text-sm font-normal text-muted-foreground">({chiTiet.nhiemVuCon.length})</span></h3>{chiTiet.nhiemVuCha === null && coQuyenTaiBoPhan(QUYEN.NHIEM_VU_TAO, chiTiet.boPhanQuanLyId) && <Button type="button" variant="create" size="sm" onClick={() => setMoDialogCon(true)}><Plus />Thêm nhiệm vụ con</Button>}</div>{!chiTiet.nhiemVuCon.length ? <Card className="p-5 text-center text-sm text-muted-foreground">Chưa có nhiệm vụ con.</Card> : <div className="space-y-2">{chiTiet.nhiemVuCon.map((item) => <Card key={item.id} className="p-3"><p className="font-mono text-xs text-muted-foreground">{item.ma}</p><p className="text-sm font-medium">{item.tieuDe}</p></Card>)}</div>}</section>
-        <section className="space-y-3 border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Người thực hiện <span className="text-sm font-normal text-muted-foreground">({chiTiet.nguoiThucHien.length})</span></h3>{chiTiet.coHieuLuc && coQuyenGiao && <Button type="button" variant="create" size="sm" onClick={() => setMoDialogGiao(true)}><Plus />Giao việc</Button>}</div><DsNguoiThucHien data={chiTiet.nguoiThucHien} coQuyenGiao={coQuyenGiao} onGo={setNguoiCanGo} /></section>
+        <section className="space-y-3 border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Nhiệm vụ con <span className="text-sm font-normal text-muted-foreground">({chiTiet.nhiemVuCon.length})</span></h3>{chiTiet.nhiemVuCha === null && !daHoanThanh && coQuyenTaiBoPhan(QUYEN.NHIEM_VU_TAO, chiTiet.boPhanQuanLyId) && <Button type="button" variant="create" size="sm" onClick={() => setMoDialogCon(true)}><Plus />Thêm nhiệm vụ con</Button>}</div>{!chiTiet.nhiemVuCon.length ? <Card className="p-5 text-center text-sm text-muted-foreground">Chưa có nhiệm vụ con.</Card> : <div className="space-y-2">{chiTiet.nhiemVuCon.map((item) => <Card key={item.id} className="p-3"><p className="font-mono text-xs text-muted-foreground">{item.ma}</p><p className="text-sm font-medium">{item.tieuDe}</p></Card>)}</div>}</section>
+        <section className="space-y-3 border-t border-border pt-4"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-medium">Người thực hiện <span className="text-sm font-normal text-muted-foreground">({chiTiet.nguoiThucHien.length})</span></h3>{chiTiet.coHieuLuc && !daHoanThanh && coQuyenGiao && <Button type="button" variant="create" size="sm" onClick={() => setMoDialogGiao(true)}><Plus />Giao việc</Button>}</div><DsNguoiThucHien data={chiTiet.nguoiThucHien} nhiemVuId={chiTiet.id} coTheDoiTrangThai={chiTiet.coHieuLuc && !daHoanThanh} quyTrinh={quyTrinh} coTheGo={coQuyenGiao && !daHoanThanh} onGo={setNguoiCanGo} /></section>
       </div> : null}
     </SheetContent></Sheet>
   </section>;
