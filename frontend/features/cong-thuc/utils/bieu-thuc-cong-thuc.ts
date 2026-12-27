@@ -1,4 +1,5 @@
 import type { ChiSoType } from "@/features/chi-so/type/chí-so.type";
+import type { CongThucType } from "@/features/cong-thuc/type/cong-thuc-type";
 
 const nhanNhom: Record<ChiSoType["nhom"], string> = {
   MUC_TIEU: "Mục tiêu",
@@ -38,4 +39,29 @@ export const hienThiBieuThuc = (bieuThuc: string, dsChiSo: ChiSoBieuThuc[]) => {
 export const luuBieuThuc = (bieuThuc: string, dsChiSo: ChiSoBieuThuc[]) => {
   const theoNhan = new Map(dsChiSo.map((chiSo) => [chiSo.nhanBieuThuc, chiSo.khoa]));
   return bieuThuc.replace(/\[\[([^\]]+)\]\]/g, (token, nhan: string) => theoNhan.get(nhan) ?? token);
+};
+
+export const nhanDienMauCongThuc = (congThuc: CongThucType, dsChiSo: ChiSoBieuThuc[]) => {
+  const diem = Number(congThuc.bieuThucToiDa);
+  if (!Number.isFinite(diem) || diem <= 0) return null;
+  const bieuThucTyLe = (ketQua: string, mucTieu: string) => `${mucTieu} > 0 ? ${diem} * min(max(${ketQua} / ${mucTieu}, 0), 1) : 0`;
+  const bieuThucDatKhongDat = (ketQua: string) => `${diem} * min(max(${ketQua}, 0), 1)`;
+
+  for (const ketQua of dsChiSo.filter((chiSo) => chiSo.nhom === "KET_QUA")) {
+    if (congThuc.bieuThuc === bieuThucDatKhongDat(ketQua.khoa)) {
+      return { kieu: "DAT_KHONG_DAT" as const, ketQuaChiSoId: ketQua.id, mucTieuChiSoId: "", diemToiDa: String(diem) };
+    }
+    for (const mucTieu of dsChiSo.filter((chiSo) => chiSo.nhom === "MUC_TIEU")) {
+      if (congThuc.bieuThuc === bieuThucTyLe(ketQua.khoa, mucTieu.khoa)) {
+        return { kieu: "TY_LE_MUC_TIEU" as const, ketQuaChiSoId: ketQua.id, mucTieuChiSoId: mucTieu.id, diemToiDa: String(diem) };
+      }
+    }
+  }
+  return null;
+};
+
+export const hienThiBieuThucGon = (congThuc: CongThucType, dsChiSo: ChiSoBieuThuc[]) => {
+  if (congThuc.capApDung !== "NHIEM_VU") return congThuc.bieuThuc;
+  const dsChiSoBoPhan = dsChiSo.filter((chiSo) => chiSo.boPhanId === congThuc.boPhanId);
+  return hienThiBieuThuc(congThuc.bieuThuc, dsChiSoBoPhan).replace(/\[\[([^\]]+)\]\]/g, "[$1]");
 };

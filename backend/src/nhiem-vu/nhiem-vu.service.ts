@@ -4,7 +4,7 @@ import { UpdateNhiemVuDto } from './dto/nhiem-vu/update-nhiem-vu.dto.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { QUYEN } from '../permission/constants/quyen-han.constants.js';
-import { CapApDungCongThuc } from '../generated/prisma/enums.js';
+import { CapApDungCongThuc, NhomChiSo } from '../generated/prisma/enums.js';
 import { NotFound } from '@aws-sdk/client-s3';
 import { saoChepQuyTrinhMauChoBoPhan } from '../quy-trinh/utils/sao-chep-quy-trinh-mau.util.js';
 import { sinhMaNhiemVu } from './utils/sinh-ma-nhiem-vu.js';
@@ -13,14 +13,16 @@ import { Prisma } from '../generated/prisma/client.js';
 import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu/giao-nhiem-vu.dto.js';
 import { kiemTraHuongGiao } from './utils/kiem-tra-huong-giao.js';
 import { DoiTrangThaiCaNhanDto } from './dto/ca-nhan/doi-trang-thai-ca-nhan.dto.js';
-import { all } from 'mathjs';
+import { BoTinhCongThucService } from '../cong-thuc/bo-tinh-cong-thuc.service.js';
+import { GiaTriChiSoItemDto } from './dto/chi-so/nhap-chi-so.dto.js';
 
 @Injectable()
 export class NhiemVuService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly permission: PermissionService
+    private readonly permission: PermissionService,
+    private readonly boTinhCongThuc: BoTinhCongThucService 
   ){}
   
   // ==============
@@ -857,5 +859,74 @@ export class NhiemVuService {
       }
     })
 
+  }
+
+  // ==============
+  // Chỉ số
+  // ==============
+  private async layChiSoCuaCongThuc(congThuc: { bieuThuc: string; bieuThucToiDa: string | null }, boPhanId: string){
+    const bien = this.boTinhCongThuc.trichXuatBien(congThuc.bieuThuc);
+
+    if (congThuc.bieuThucToiDa){
+      bien.push(...this.boTinhCongThuc.trichXuatBien(congThuc.bieuThucToiDa));
+    }
+
+    return this.prisma.chiSo.findMany({
+      where:{
+         boPhanId, khoa: {
+           in: bien
+          } 
+        }, 
+      select:{ 
+        id: true,
+        nhom: true
+      },
+    })
+  }
+
+  private async kiemTraNhapChiSo(nhiemVuId: string, userId: string, nhom: NhomChiSo, danhSach: GiaTriChiSoItemDto[]){
+    const dsId = danhSach.map((x) => x.chiSoId);
+    if (new Set(dsId).size !== dsId.length){
+      throw new BadRequestException('Mỗi chỉ số chỉ được gửi một lần');
+    }
+
+    const nhiemVu = await this.prisma.nhiemVu.findUnique({
+      where:{
+        id: nhiemVuId,
+        deletedAt: null,
+        boPhanQuanLy:{
+          ngungHoatDong: false
+        }
+      },
+      include:{
+        buocQuyTrinh: true,
+        congThuc: true
+      }
+    })
+
+    if(!nhiemVu){
+      throw new NotFoundException("Không tìm thấy nhiệm vụ này");
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_NHAP_CHI_SO, nhiemVu.boPhanQuanLyId);
+
+    if(nhiemVu.coHieuLuc !== true){
+      throw new BadRequestException("Nhiệm vụ hiện chưa có hiệu lực");
+    }
+
+    if(nhiemVu.buocQuyTrinh?.laBuocCuoi){
+      throw new BadRequestException('Nhiệm vụ này đã hoàn thành')
+    }
+
+    if(!nhiemVu.congThuc){
+      throw new BadRequestException("Nhiệm vụ này chưa có công thức để tính KPI");
+    }
+
+    const chiSo = await this.layChiSoCuaCongThuc(nhiemVu.congThuc, nhiemVu.boPhanQuanLyId);
+    const idHopLe = new Set(chiSo.filter((c) => c.nhom === nhom).map((c) => c.id));
+
+    if (dsId.some((id) => !idHopLe.has(id))){
+      throw new BadRequestException('Chỉ số không hợp lệ');
+    }
   }
 }
