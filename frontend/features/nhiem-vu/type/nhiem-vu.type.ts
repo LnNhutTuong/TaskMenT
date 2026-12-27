@@ -65,6 +65,7 @@ export type NhiemVuType = NhiemVuCoBan & {
     id: string
     ten: string
     mau: string | null
+    laBuocCuoi: boolean
   } | null
 }
 
@@ -94,7 +95,8 @@ export type NhiemVuChiTietType = NhiemVuCoBan & {
     id: string
     ten: string
     laBuocDau: boolean
-    laBuocCuoi: boolean
+    laBuocCuoi: boolean,
+    mau: string | null
   } | null
 
   nhiemVuCha: NhiemVuTomTat | null
@@ -194,4 +196,8 @@ export type NhiemVuNguoiThucHienType = {
 export type GiaoNhiemVuBody = {
   nguoiDungId: string,
   boPhanId: string,
+}
+
+export type DoiTrangThaiCaNhanBody = {
+  buocQuyTrinhId: string
 }

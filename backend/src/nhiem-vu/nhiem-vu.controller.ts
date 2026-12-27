@@ -1,11 +1,12 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
 import { NhiemVuService } from './nhiem-vu.service.js';
-import { CreateNhiemVuDto } from './dto/create-nhiem-vu.dto.js';
-import { UpdateNhiemVuDto } from './dto/update-nhiem-vu.dto.js';
+import { CreateNhiemVuDto } from './dto/nhiem-vu/create-nhiem-vu.dto.js';
+import { UpdateNhiemVuDto } from './dto/nhiem-vu/update-nhiem-vu.dto.js';
 import { CurrentUser } from '../auth/decorations/current-user.decorator.js';
 import type { AuthUser } from '../auth/types/jwt-payload.type.js';
-import { QueryNhiemVuDto } from './dto/query-nhiem-vu.dto.js';
-import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu.dto.js';
+import { QueryNhiemVuDto } from './dto/nhiem-vu/query-nhiem-vu.dto.js';
+import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu/giao-nhiem-vu.dto.js';
+import { DoiTrangThaiCaNhanDto } from './dto/ca-nhan/doi-trang-thai-ca-nhan.dto.js';
 
 @Controller('nhiem-vu')
 export class NhiemVuController {
@@ -53,4 +54,13 @@ export class NhiemVuController {
     return this.nhiemVuService.goNguoiThucHien(nhiemVuId, nguoiDungId, user.id)
   }
 
+  @Patch(':nhiemVuId/trang-thai-ca-nhan')
+  doiTrangThaiCaNhan(@Param('nhiemVuId') nhiemVuId: string, @Body() dto: DoiTrangThaiCaNhanDto, @CurrentUser() user: AuthUser){
+    return this.nhiemVuService.doiTrangThaiCaNhan(nhiemVuId, dto, user.id)
+  }
+
+  @Patch(':nhiemVuId/xac-nhan-hoan-thanh')
+  xacNhanHoanThanh(@Param('nhiemVuId') nhiemVuId: string, @CurrentUser() user: AuthUser){
+    return this.nhiemVuService.xacNhanHoanThanh(nhiemVuId, user.id)
+  }
 }

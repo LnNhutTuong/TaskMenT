@@ -91,8 +91,9 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(function Select(
         <SelectPrimitive.Value placeholder="Chọn..." />
         <SelectPrimitive.Icon><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></SelectPrimitive.Icon>
       </SelectPrimitive.Trigger>
-      <SelectPrimitive.Portal {...(portalContainer ? { container: portalContainer } : {})}>
-        <SelectPrimitive.Positioner sideOffset={4} alignItemWithTrigger={false} className="z-50 outline-none">
+      {/* absolute: thẻ portal không được chiếm khoảng gap của dialog flex/grid, nếu không dialog bị giật khi mở */}
+      <SelectPrimitive.Portal className="absolute" {...(portalContainer ? { container: portalContainer } : {})}>
+        <SelectPrimitive.Positioner positionMethod="fixed" sideOffset={4} alignItemWithTrigger={false} className="z-50 outline-none">
           <SelectPrimitive.Popup className="max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <SelectPrimitive.List>
               {options.map((option) => <SelectPrimitive.Item key={`${option.value}:${layChu(option.label)}`} value={option.value === "" ? null : option.value} disabled={option.disabled} className="relative flex min-h-9 cursor-pointer items-center rounded-md py-2 pr-8 pl-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50">
