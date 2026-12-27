@@ -2,24 +2,51 @@ name: Dọn rác
 
 on:
   schedule:
-    - cron: "0 20 * * *"
+    - cron: "0 20 * * *" # 20:00 UTC = 03:00 giờ Việt Nam
   workflow_dispatch:
 
+# Workflow chỉ gọi API, không cần quyền gì trên repo
+permissions: {}
+
+# Không cho hai lần dọn chạy chồng lên nhau
+concurrency:
+  group: don-rac
+  cancel-in-progress: false
+
 jobs:
-  don-tep-tin-mo-coi:
+  don-rac:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      API_URL: ${{ secrets.API_URL }}
+      INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
 
     steps:
+      - name: Đánh thức server
+        id: danh_thuc
+        run: |
+          for lan in $(seq 1 20); do
+            ma=$(curl -sS -o /dev/null -D headers.txt -w '%{http_code}' --max-time 90 "$API_URL" || true)
+            echo "Lần $lan: HTTP $ma"
+            case "$ma" in
+              000|429|502|503|504) sleep 15 ;;
+              *) exit 0 ;; # kể cả 401/404 cũng là server đã trả lời
+            esac
+          done
+          cat headers.txt || true
+          echo "::error::Server không dậy sau 20 lần gọi"
+          exit 1
+
       - name: Dọn văn bản rác
         run: |
-          curl -X POST "${{ secrets.API_URL }}/van-ban/don-an" \
-          -H "x-internal-key: ${{ secrets.INTERNAL_API_KEY }}" -f \
-          --max-time 120 \
-          --retry 3
+          curl -sS -i --fail-with-body -X POST "$API_URL/van-ban/don-an" \
+            -H "x-internal-key: $INTERNAL_API_KEY" \
+            --max-time 120 --retry 3 --retry-delay 30
 
       - name: Dọn tệp tin mồ côi
+        # Vẫn chạy khi bước trên lỗi, miễn là server đã dậy
+        if: ${{ !cancelled() && steps.danh_thuc.outcome == 'success' }}
         run: |
-          curl -X POST "${{ secrets.API_URL }}/tep-tin/don-mo-coi" \
-          -H "x-internal-key: ${{ secrets.INTERNAL_API_KEY }}" -f \
-          --max-time 120 \
-          --retry 2
+          curl -sS -i --fail-with-body -X POST "$API_URL/tep-tin/don-mo-coi" \
+            -H "x-internal-key: $INTERNAL_API_KEY" \
+            --max-time 120 --retry 3 --retry-delay 30
