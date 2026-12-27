@@ -297,6 +297,43 @@ describe('NhiemVuService', () => {
     });
   });
 
+  describe('khóa nhiệm vụ đã hoàn thành', () => {
+    const daXong = { laBuocCuoi: true };
+
+    it('chặn sửa', async () => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({ ...nhiemVuMau, buocQuyTrinh: daXong });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+
+      await expect(
+        service.update('nv-1', { tieuDe: 'Tên mới' }, 'user-1'),
+      ).rejects.toThrow('không thể sửa hoặc ẩn');
+
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('chặn ẩn', async () => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({ ...nhiemVuMau, buocQuyTrinh: daXong });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+
+      await expect(
+        service.update('nv-1', { coHieuLuc: false }, 'user-1'),
+      ).rejects.toThrow('không thể sửa hoặc ẩn');
+
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('chặn xóa nhiệm vụ con khi cha đã hoàn thành', async () => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue({ ...nhiemVuMau, nhiemVuCha: { buocQuyTrinh: daXong } });
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+
+      await expect(service.remove('nv-1', 'user-1')).rejects.toThrow(
+        'Nhiệm vụ cha đã hoàn thành',
+      );
+
+      expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+  });
+
   describe('remove', () => {
     it('chặn xóa khi nhiệm vụ đã chốt KPI', async () => {
       mockPrisma.nhiemVu.findUnique.mockResolvedValue(nhiemVuMau);
@@ -973,6 +1010,17 @@ describe('NhiemVuService', () => {
         'bp-1',
       );
       expect(mockPrisma.nhiemVu.update).not.toHaveBeenCalled();
+    });
+
+    it('tính cả nhiệm vụ con đang ẩn khi kiểm tra', async () => {
+      setup([nguoiThucHien('user-1', true)], [{ buocQuyTrinh: { laBuocCuoi: false } }]);
+
+      await expect(
+        service.xacNhanHoanThanh('nv-1', 'user-quan-ly'),
+      ).rejects.toThrow(BadRequestException);
+
+      const [{ include }] = mockPrisma.nhiemVu.findUnique.mock.calls[0];
+      expect(include.nhiemVuCon.where).toEqual({ deletedAt: null });
     });
 
     it('chặn xác nhận khi còn nhiệm vụ con chưa hoàn thành', async () => {

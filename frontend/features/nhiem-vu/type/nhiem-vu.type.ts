@@ -65,6 +65,7 @@ export type NhiemVuType = NhiemVuCoBan & {
     id: string
     ten: string
     mau: string | null
+    laBuocCuoi: boolean
   } | null
 }
 

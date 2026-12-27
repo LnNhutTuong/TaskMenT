@@ -270,6 +270,7 @@ export class NhiemVuService {
               id: true,
               ten: true,
               mau: true,
+              laBuocCuoi: true,
             },
           },
         },
@@ -395,6 +396,9 @@ export class NhiemVuService {
         id: nhiemVuId,
         deletedAt: null,
       },
+      include: {
+        buocQuyTrinh: true,
+      },
     });
 
     if (!nhiemVu) {
@@ -406,6 +410,12 @@ export class NhiemVuService {
       QUYEN.NHIEM_VU_SUA,
       nhiemVu.boPhanQuanLyId,
     );
+
+    if (nhiemVu.buocQuyTrinh?.laBuocCuoi) {
+      throw new BadRequestException(
+        "Nhiệm vụ đã hoàn thành, không thể sửa hoặc ẩn",
+      );
+    }
 
     const doiCongThuc =
       dto.congThucId !== undefined &&
@@ -481,6 +491,13 @@ export class NhiemVuService {
       where: {
         id: nhiemVuId,
         deletedAt: null
+      },
+      include:{
+        nhiemVuCha:{
+          include:{
+            buocQuyTrinh: true
+          }
+        }
       }
     })
 
@@ -489,6 +506,10 @@ export class NhiemVuService {
     }
 
     await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_XOA, nhiemVu.boPhanQuanLyId);
+
+    if(nhiemVu.nhiemVuCha?.buocQuyTrinh?.laBuocCuoi){
+      throw new BadRequestException("Nhiệm vụ cha đã hoàn thành, không thể xóa nhiệm vụ con");
+    }
 
     const kpiChot = await this.prisma.kpiChot.findFirst({
       where:{
@@ -784,7 +805,6 @@ export class NhiemVuService {
         nhiemVuCon:{
           where:{
             deletedAt: null,
-            coHieuLuc: true
           },
           include:{
             buocQuyTrinh: true
@@ -838,6 +858,4 @@ export class NhiemVuService {
     })
 
   }
-
-  
 }

@@ -179,7 +179,7 @@ export const useDoiTrangThaiCaNhan = (nhiemVuId: string) => {
     })
 }
 
-export const xacNhanHoanThanh = (nhiemVuId: string) => {
+export const useXacNhanHoanThanh = (nhiemVuId: string) => {
     const queryClient = useQueryClient();
 
     return useMutation({
