@@ -363,11 +363,22 @@ export class NhiemVuService {
               }
             },
             ngayGiao: true,
-            ngayHoanThanh: true
+            ngayHoanThanh: true,
+            giaTriChiSo: {
+              select: {
+                giaTri: true,
+                chiSo: { 
+                  select: {
+                     khoa: true, ten: true, nhom: true 
+                    } 
+                  }
+                }
+              }
+            }
           }
         }
       }
-    })
+    )
 
     if(!nhiemVu){
       throw new NotFoundException("Không tìm thấy nhiệm vụ này");
