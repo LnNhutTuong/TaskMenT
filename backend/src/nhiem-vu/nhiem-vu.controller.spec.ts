@@ -3,6 +3,7 @@ import { NhiemVuController } from './nhiem-vu.controller.js';
 import { NhiemVuService } from './nhiem-vu.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionService } from '../permission/permission.service.js';
+import { BoTinhCongThucService } from '../cong-thuc/bo-tinh-cong-thuc.service.js';
 
 describe('NhiemVuController', () => {
   let controller: NhiemVuController;
@@ -14,6 +15,7 @@ describe('NhiemVuController', () => {
         NhiemVuService,
         { provide: PrismaService, useValue: {} },
         { provide: PermissionService, useValue: {} },
+        { provide: BoTinhCongThucService, useValue: {} },
       ],
     }).compile();
 

@@ -15,7 +15,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { usePermission } from "@/hooks/use-permission";
 import { useDsCongThuc, useXoaCongThuc } from "@/hooks/use-cong-thuc";
 import { useGetDs as useDsChiSo } from "@/hooks/user-chi-so";
-import { taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
+import { hienThiBieuThucGon, taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
 import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
@@ -30,6 +30,7 @@ export default function QuanLyCongThuc() {
   const [moDialogTao, setMoDialogTao] = useState(false);
   const [congThucDangSua, setCongThucDangSua] = useState<CongThucType | null>(null);
   const [congThucCanXoa, setCongThucCanXoa] = useState<CongThucType | null>(null);
+  const [congThucDangXem, setCongThucDangXem] = useState<CongThucType | null>(null);
   const tuKhoaDebounce = useDebounce(tuKhoa, 400);
   const params: QueryCongThucType = { tuKhoa: tuKhoaDebounce.trim() || undefined, boPhanId: boPhanId || undefined, capApDung: capApDung || undefined };
   const { data, isLoading, isError, refetch } = useDsCongThuc(params);
@@ -65,9 +66,10 @@ export default function QuanLyCongThuc() {
     <ThanhCongCuCongThuc tuKhoa={tuKhoa} boPhanId={boPhanId} capApDung={capApDung} dsBoPhan={dsBoPhan} onTuKhoaChange={setTuKhoa} onBoPhanChange={setBoPhanId} onCapApDungChange={setCapApDung} />
     {dangTaiBoPhan && <p className="text-sm text-muted-foreground">Đang tải danh sách bộ phận...</p>}
     {loiTaiBoPhan && <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Không thể tải danh sách bộ phận.</span><Button type="button" variant="outline" size="sm" onClick={() => taiLaiBoPhan()}>Tải lại</Button></div>}
-    <div className="overflow-x-auto rounded-lg border border-border"><BangCongThuc dsCongThuc={dsCongThucTrang} dsChiSo={dsChiSo} isLoading={isLoading || dangTaiChiSo} isError={isError} onThuLai={() => { void refetch(); }} onSua={setCongThucDangSua} onXoa={setCongThucCanXoa} coQuyenTaiBoPhan={coQuyenTaiBoPhan} /></div>
+    <div className="overflow-x-auto rounded-lg border border-border"><BangCongThuc dsCongThuc={dsCongThucTrang} dsChiSo={dsChiSo} isLoading={isLoading || dangTaiChiSo} isError={isError} onThuLai={() => { void refetch(); }} onXem={setCongThucDangXem} onSua={setCongThucDangSua} onXoa={setCongThucCanXoa} coQuyenTaiBoPhan={coQuyenTaiBoPhan} /></div>
     <PhanTrang moTa={`${data?.count ?? 0} công thức`} trang={trang} soTrang={soTrang} onDoiTrang={(moi) => setViTri({ khoaLoc, trang: moi })} />
     <DialogCongThuc open={moDialogTao || !!congThucDangSua} onOpenChange={dongDialogCongThuc} congThucDangSua={congThucDangSua} boPhanIdMacDinh={coQuyenTaiBoPhan(QUYEN.CONG_THUC_TAO, boPhanId) ? boPhanId : ""} />
+    <Dialog open={!!congThucDangXem} onOpenChange={(open) => { if (!open) setCongThucDangXem(null); }}><DialogContent><DialogHeader><DialogTitle>Biểu thức tính điểm</DialogTitle><DialogDescription>{congThucDangXem?.ten}</DialogDescription></DialogHeader><code className="block break-words rounded bg-muted p-3 font-mono text-sm leading-6">{congThucDangXem && hienThiBieuThucGon(congThucDangXem, dsChiSo)}</code></DialogContent></Dialog>
     <Dialog open={!!congThucCanXoa} onOpenChange={(open) => { if (!open && !xoaCongThuc.isPending) setCongThucCanXoa(null); }}><DialogContent><DialogHeader><DialogTitle>Xóa công thức?</DialogTitle><DialogDescription>Bạn có chắc muốn xóa công thức “{congThucCanXoa?.ten}” không? Thao tác này không thể hoàn tác.</DialogDescription></DialogHeader><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={() => setCongThucCanXoa(null)} disabled={xoaCongThuc.isPending}>Hủy</Button><Button type="button" variant="destructive" onClick={xacNhanXoa} disabled={xoaCongThuc.isPending}>{xoaCongThuc.isPending ? "Đang xóa..." : "Xóa công thức"}</Button></div></DialogContent></Dialog>
   </section>;
 }

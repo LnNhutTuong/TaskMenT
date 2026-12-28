@@ -7,6 +7,7 @@ import type { AuthUser } from '../auth/types/jwt-payload.type.js';
 import { QueryNhiemVuDto } from './dto/nhiem-vu/query-nhiem-vu.dto.js';
 import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu/giao-nhiem-vu.dto.js';
 import { DoiTrangThaiCaNhanDto } from './dto/ca-nhan/doi-trang-thai-ca-nhan.dto.js';
+import { NhapChiSoDto } from './dto/chi-so/nhap-chi-so.dto.js';
 
 @Controller('nhiem-vu')
 export class NhiemVuController {
@@ -63,4 +64,15 @@ export class NhiemVuController {
   xacNhanHoanThanh(@Param('nhiemVuId') nhiemVuId: string, @CurrentUser() user: AuthUser){
     return this.nhiemVuService.xacNhanHoanThanh(nhiemVuId, user.id)
   }
+
+  @Patch(':nhiemVuId/chi-so-muc-tieu')
+  nhapMucTieu(@Param('nhiemVuId') nhiemVuId: string, @Body() dto: NhapChiSoDto, @CurrentUser() user: AuthUser) {
+    return this.nhiemVuService.nhapMucTieu(nhiemVuId, dto, user.id);
+  }
+
+  @Patch(':nhiemVuId/nguoi-thuc-hien/:nguoiDungId/chi-so-ket-qua')
+  nhapKetQua(@Param('nhiemVuId') nhiemVuId: string, @Param('nguoiDungId') nguoiDungId: string, @Body() dto: NhapChiSoDto, @CurrentUser() user: AuthUser){
+    return this.nhiemVuService.nhapKetQua(nhiemVuId, nguoiDungId, dto, user.id)
+  }
+  
 }

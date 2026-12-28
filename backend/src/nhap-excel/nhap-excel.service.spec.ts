@@ -49,7 +49,7 @@ describe('NhapExcelService', () => {
       ]);
       const res = await service.XemTruoc('BO_PHAN' as any, 'u1', 'a.xlsx', buffer);
       expect(res.trangThai).toBe('XEM_TRUOC');
-      expect(res.tomTat?.soLoi).toBe(0);
+      expect(res.tomTat).toMatchObject({ soLoi: 0 });
     });
 
     it('file có 1 dòng lỗi', async () => {

@@ -18,29 +18,10 @@ import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { hienThiBieuThuc, luuBieuThuc, taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
+import { hienThiBieuThuc, luuBieuThuc, nhanDienMauCongThuc, taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
 
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; congThucDangSua?: CongThucType | null; boPhanIdMacDinh?: string };
 type KieuTaoCongThuc = "TY_LE_MUC_TIEU" | "DAT_KHONG_DAT" | "TU_GHEP";
-
-function nhanDienMauCongThuc(congThuc: CongThucType, dsChiSo: ReturnType<typeof taoChiSoBieuThuc>) {
-  const diem = Number(congThuc.bieuThucToiDa);
-  if (!Number.isFinite(diem) || diem <= 0) return null;
-  const bieuThucTyLe = (ketQua: string, mucTieu: string) => `${mucTieu} > 0 ? ${diem} * min(max(${ketQua} / ${mucTieu}, 0), 1) : 0`;
-  const bieuThucDatKhongDat = (ketQua: string) => `${diem} * min(max(${ketQua}, 0), 1)`;
-
-  for (const ketQua of dsChiSo.filter((chiSo) => chiSo.nhom === "KET_QUA")) {
-    if (congThuc.bieuThuc === bieuThucDatKhongDat(ketQua.khoa)) {
-      return { kieu: "DAT_KHONG_DAT" as const, ketQuaChiSoId: ketQua.id, mucTieuChiSoId: "", diemToiDa: String(diem) };
-    }
-    for (const mucTieu of dsChiSo.filter((chiSo) => chiSo.nhom === "MUC_TIEU")) {
-      if (congThuc.bieuThuc === bieuThucTyLe(ketQua.khoa, mucTieu.khoa)) {
-        return { kieu: "TY_LE_MUC_TIEU" as const, ketQuaChiSoId: ketQua.id, mucTieuChiSoId: mucTieu.id, diemToiDa: String(diem) };
-      }
-    }
-  }
-  return null;
-}
 
 export default function DialogCongThuc({ open, onOpenChange, congThucDangSua, boPhanIdMacDinh = "" }: Props) {
   const isEdit = !!congThucDangSua;
