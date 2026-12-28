@@ -1007,9 +1007,9 @@ export class NhiemVuService {
       throw new BadRequestException('Nhiệm vụ này đã chốt KPI, không thể thay đổi');
     }
 
-    await this.prisma.$transaction(async (tx) => {
+    return await this.prisma.$transaction(async (tx) => {
       for (const nguoi of nguoiThucHien) for (const muc of dto.danhSach) {
-        return await tx.giaTriChiSo.upsert({
+         await tx.giaTriChiSo.upsert({
           where:{ 
             nhiemVuId_nguoiDungId_chiSoId: { nhiemVuId, nguoiDungId: nguoi.nguoiDungId, chiSoId: muc.chiSoId } 
           },
@@ -1049,9 +1049,9 @@ export class NhiemVuService {
       throw new BadRequestException('Người đã chốt KPI, không thể nhập kết quả');
     }
 
-    await this.prisma.$transaction(async (tx) => {
+    return await this.prisma.$transaction(async (tx) => {
       for (const muc of dto.danhSach) {
-        return await tx.giaTriChiSo.upsert({
+        await tx.giaTriChiSo.upsert({
           where:{ 
             nhiemVuId_nguoiDungId_chiSoId: { nhiemVuId, nguoiDungId, chiSoId: muc.chiSoId } 
           },
