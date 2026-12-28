@@ -53,6 +53,8 @@ describe('NhiemVuService', () => {
     },
     giaTriChiSo: {
       findFirst: vi.fn(),
+      findMany: vi.fn(),
+      createMany: vi.fn(),
     },
     kpiChot: {
       findFirst: vi.fn(),
@@ -85,6 +87,7 @@ describe('NhiemVuService', () => {
 
   beforeEach(async () => {
     vi.clearAllMocks();
+    mockPrisma.giaTriChiSo.findMany.mockResolvedValue([]);
     mockPrisma.$transaction = vi.fn((cb: (tx: typeof mockPrisma) => unknown) =>
       cb(mockPrisma),
     );

@@ -615,6 +615,13 @@ export class NhiemVuService {
       throw new BadRequestException("Người dùng này không phải là thành viên còn hiệu lực của bộ phận này");
     }
 
+    const daGiao = await this.prisma.nhiemVuNguoiThucHien.findUnique({ 
+      where: { 
+        nhiemVuId_nguoiDungId: { nhiemVuId, nguoiDungId: dto.nguoiDungId } } });
+    if (daGiao){
+      throw new ConflictException('Người này đã được giao nhiệm vụ này');
+    }
+
     const buocDauQuyTrinh = await this.prisma.buocQuyTrinh.findFirst({
       where:{
         quyTrinh:{
@@ -628,15 +635,34 @@ export class NhiemVuService {
       throw new NotFoundException("Không tìm thấy bước đầu trong quy trình");
     }
 
-    return await this.prisma.nhiemVuNguoiThucHien.create({
-      data:{
-        nhiemVuId,
-        nguoiDungId: dto.nguoiDungId,
-        boPhanId: dto.boPhanId,
-        buocQuyTrinhId: buocDauQuyTrinh.id,
-        nguoiGiaoId: userId
-      }
-    });
+    const mucTieu = await this.prisma.giaTriChiSo.findMany({
+      where: { 
+        nhiemVuId, 
+        chiSo: { nhom: NhomChiSo.MUC_TIEU } }, 
+        distinct: ['chiSoId'],
+    })
+    
+    return await this.prisma.$transaction(async (tx) => {
+      const moi = await tx.nhiemVuNguoiThucHien.create({
+        data:{
+          nhiemVuId,
+          nguoiDungId: dto.nguoiDungId,
+          boPhanId: dto.boPhanId,
+          buocQuyTrinhId: buocDauQuyTrinh.id,
+          nguoiGiaoId: userId
+        }
+      });
+
+      await tx.giaTriChiSo.createMany({
+        data: mucTieu.map((m) => ({
+           nhiemVuId, nguoiDungId: moi.nguoiDungId, chiSoId: m.chiSoId, giaTri: m.giaTri
+          })) 
+        });
+
+
+      return moi;
+    })
+  
   }
 
   async goNguoiThucHien(nhiemVuId: string, nguoiDungId: string, userId: string){
