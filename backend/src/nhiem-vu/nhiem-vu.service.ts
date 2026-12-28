@@ -811,7 +811,8 @@ export class NhiemVuService {
           include:{
             buocQuyTrinh: true
           }
-        }
+        },
+        congThuc: true
       }
     })
 
@@ -835,6 +836,22 @@ export class NhiemVuService {
 
     if(nhiemVu.nhiemVuCon.some((con) => !con.buocQuyTrinh?.laBuocCuoi)){
       throw new BadRequestException("Còn nhiệm vụ con chưa hoàn thành");
+    }
+
+    if (nhiemVu.congThuc) {
+      const chiSo = await this.layChiSoCuaCongThuc(nhiemVu.congThuc, nhiemVu.boPhanQuanLyId);
+      const soGiaTri = await this.prisma.giaTriChiSo.count({
+        where: {
+          nhiemVuId, 
+          chiSoId: {
+           in: chiSo.map((c) => c.id) 
+          } 
+        } 
+      });
+      
+      if (soGiaTri < nhiemVu.nguoiThucHien.length * chiSo.length){
+        throw new BadRequestException('Thiếu chỉ sổ để tính KPI');
+      } 
     }
 
     const buocCuoi = await this.prisma.buocQuyTrinh.findFirst({
@@ -955,7 +972,7 @@ export class NhiemVuService {
 
     await this.prisma.$transaction(async (tx) => {
       for (const nguoi of nguoiThucHien) for (const muc of dto.danhSach) {
-        await tx.giaTriChiSo.upsert({
+        return await tx.giaTriChiSo.upsert({
           where:{ 
             nhiemVuId_nguoiDungId_chiSoId: { nhiemVuId, nguoiDungId: nguoi.nguoiDungId, chiSoId: muc.chiSoId } 
           },
@@ -964,5 +981,50 @@ export class NhiemVuService {
         })
       }
     })
-  }      
+  }
+
+  async nhapKetQua(nhiemVuId: string, nguoiDungId: string, dto: NhapChiSoDto, userId: string) {
+    await this.kiemTraNhapChiSo(nhiemVuId, userId, NhomChiSo.KET_QUA, dto.danhSach);
+    const nguoi = await this.prisma.nhiemVuNguoiThucHien.findUnique({
+      where: { 
+        nhiemVuId_nguoiDungId: {nhiemVuId, nguoiDungId} 
+      }, 
+      include: {
+        buocQuyTrinh: true 
+      },
+    })
+
+    if(!nguoi){
+      throw new NotFoundException("Không tìm thấy người thực hiện nhiệm vụ");
+    }
+
+    if (!nguoi.buocQuyTrinh?.laBuocCuoi){
+      throw new BadRequestException('Người thực hiện chưa đạt bước cuối cùng của nhiệm vụ');
+    }
+
+    const kpiChot = await this.prisma.kpiChot.findUnique({ 
+      where: {
+        nhiemVuId_nguoiDungId: {nhiemVuId, nguoiDungId}
+       } 
+    });
+    
+    if (kpiChot){
+      throw new BadRequestException('Người đã chốt KPI, không thể nhập kết quả');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      for (const muc of dto.danhSach) {
+        return await tx.giaTriChiSo.upsert({
+          where:{ 
+            nhiemVuId_nguoiDungId_chiSoId: { nhiemVuId, nguoiDungId, chiSoId: muc.chiSoId } 
+          },
+          create: { nhiemVuId, nguoiDungId, chiSoId: muc.chiSoId, giaTri: muc.giaTri },
+          update: { giaTri: muc.giaTri },
+        })
+      }
+    })
+
+
+  }
+  
 }

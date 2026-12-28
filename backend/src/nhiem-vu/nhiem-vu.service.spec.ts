@@ -9,6 +9,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { NhiemVuService } from './nhiem-vu.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionService } from '../permission/permission.service.js';
+import { BoTinhCongThucService } from '../cong-thuc/bo-tinh-cong-thuc.service.js';
 import { CapApDungCongThuc } from '../generated/prisma/enums.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { QUYEN } from '../permission/constants/quyen-han.constants.js';
@@ -93,6 +94,7 @@ describe('NhiemVuService', () => {
         NhiemVuService,
         { provide: PrismaService, useValue: mockPrisma },
         { provide: PermissionService, useValue: mockPermission },
+        { provide: BoTinhCongThucService, useValue: { trichXuatBien: vi.fn() } },
       ],
     }).compile();
 

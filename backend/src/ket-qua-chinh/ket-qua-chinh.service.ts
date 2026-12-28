@@ -64,11 +64,11 @@ export class KetQuaChinhService {
     }
   }
 
-  private kemTienDo(kr: {
+  private kemTienDo<T extends {
       giaTriBatDau: number;
       giaTriHienTai: number;
       giaTriMucTieu: number;
-  }) {
+  }>(kr: T) {
       return {
           ...kr,
           tienDo: tinhTienDoKetQuaChinh(
