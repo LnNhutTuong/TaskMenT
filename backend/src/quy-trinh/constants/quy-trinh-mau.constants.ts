@@ -26,18 +26,11 @@ export const CAC_BUOC_MAU = [
     mau: '#3b82f6',
   },
   {
-    ma: 'CHO_DUYET',
-    ten: 'Chờ duyệt',
-    laBuocDau: false,
-    thuTu: 3,
-    mau: '#f59e0b',
-  },
-  {
     ma: 'HOAN_THANH',
     ten: 'Hoàn thành',
     laBuocDau: false,
     laBuocCuoi: true,
-    thuTu: 4,
+    thuTu: 3,
     mau: '#22c55e',
   },
 ] as const;
@@ -53,17 +46,17 @@ export const CAC_CHUYEN_BUOC_MAU = [
   },
   {
     tu: 'DANG_LAM',
-    den: 'CHO_DUYET',
-    nhan: 'Gửi duyệt',
-  },
-  {
-    tu: 'CHO_DUYET',
     den: 'HOAN_THANH',
-    nhan: 'Phê duyệt',
+    nhan: 'Hoàn thành',
   },
   {
-    tu: 'CHO_DUYET',
+    tu: 'DANG_LAM',
+    den: 'CHUA_LAM',
+    nhan: 'Hoàn tác',
+  },
+  {
+    tu: 'HOAN_THANH',
     den: 'DANG_LAM',
-    nhan: 'Trả lại',
+    nhan: 'Mở lại',
   },
 ] as const;

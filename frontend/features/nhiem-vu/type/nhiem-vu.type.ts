@@ -70,6 +70,13 @@ export type NhiemVuType = NhiemVuCoBan & {
     mau: string | null
     laBuocCuoi: boolean
   } | null
+
+  nguoiThucHien: { 
+    nguoiDungId: string; 
+    buocQuyTrinh: { 
+      id: string; ten: string; mau: string | null; laBuocCuoi: boolean 
+    } | null 
+  }[]
 }
 
 // ========================================

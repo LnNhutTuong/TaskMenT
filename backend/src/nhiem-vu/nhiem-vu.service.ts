@@ -285,6 +285,16 @@ export class NhiemVuService {
               laBuocCuoi: true,
             },
           },
+          nguoiThucHien: { 
+              select: { 
+                nguoiDungId: true, 
+                buocQuyTrinh: { 
+                  select: { 
+                    id: true, ten: true, mau: true, laBuocCuoi: true 
+                } 
+              } 
+            }
+          },
         },
         orderBy: {
           createdAt: 'desc',
