@@ -1281,7 +1281,7 @@ describe('NhiemVuService', () => {
 
     it('người được giao xem được nhiệm vụ nhưng vẫn chịu giới hạn xem KR và văn bản ẩn', async () => {
       mockPrisma.nhiemVu.findUnique.mockResolvedValueOnce({
-        ...chiTiet, nguoiThucHien: [{ nguoiDung: { id: 'user-1' } }],
+        ...chiTiet, nguoiThucHien: [{ nguoiDung: { id: 'user-1' }, boPhan: { id: 'bp-1' } }],
       });
       await xem();
       expect(mockPermission.kiemTraQuyenTrongBoPhan).not.toHaveBeenCalled();
@@ -1302,6 +1302,76 @@ describe('NhiemVuService', () => {
     it('từ chối người ngoài không có quyền xem nhiệm vụ', async () => {
       mockPermission.kiemTraQuyenTrongBoPhan.mockRejectedValueOnce(new ForbiddenException());
       await expect(xem()).rejects.toThrow(ForbiddenException);
+    });
+  });
+
+  describe('Nhập chỉ số theo thứ bậc', () => {
+    // bp-1 có bộ phận cha bp-cha; bp-goc là bộ phận gốc
+    const capBac: Record<string, string> = {
+      'gv:bp-1': 'THANH_VIEN',
+      'pho:bp-1': 'PHO',
+      'truong:bp-1': 'TRUONG',
+      'truong-cha:bp-cha': 'TRUONG',
+      'hieu-truong:bp-goc': 'TRUONG',
+    };
+
+    const kiemTra = (nguoiNhap: string, nguoiDuocNhap: string, boPhanId = 'bp-1') =>
+      service['kiemTraCapNhapChiSo'](nguoiNhap, nguoiDuocNhap, boPhanId);
+
+    beforeEach(() => {
+      mockPrisma.thanhVienBoPhan.findFirst.mockImplementation(({ where }) => {
+        const cap = capBac[`${where.nguoiDungId}:${where.boPhanId}`];
+        const dung = cap && (!where.capBac || where.capBac === cap);
+        return Promise.resolve(dung ? { capBac: cap } : null);
+      });
+      mockPrisma.boPhan.findUnique.mockImplementation(({ where }) =>
+        Promise.resolve({ boPhanChaId: where.id === 'bp-goc' ? null : 'bp-cha' }),
+      );
+      mockPermission.laAdmin.mockResolvedValue(false);
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+    });
+
+    it.each(['gv', 'pho', 'truong'])('%s không được tự nhập cho mình', async (nguoi) => {
+      await expect(kiemTra(nguoi, nguoi)).rejects.toThrow(ForbiddenException);
+    });
+
+    it('xét cấp bậc theo bộ phận của người thực hiện, không theo bộ phận quản lý', async () => {
+      mockPrisma.nhiemVuNguoiThucHien.findUnique.mockResolvedValueOnce({ nguoiDungId: 'gv', boPhanId: 'bo-mon' });
+      mockPrisma.nhiemVu.findUnique.mockResolvedValueOnce({ id: 'nv-1', boPhanQuanLyId: 'khoa' });
+      const spy = vi
+        .spyOn(service as unknown as { kiemTraCapNhapChiSo: () => Promise<void> }, 'kiemTraCapNhapChiSo')
+        .mockRejectedValueOnce(new ForbiddenException());
+
+      await expect(service.nhapKetQua('nv-1', 'gv', { danhSach: [] }, 'truong')).rejects.toThrow(ForbiddenException);
+      expect(spy).toHaveBeenCalledWith('truong', 'gv', 'bo-mon');
+      spy.mockRestore();
+    });
+
+    it('Trưởng gốc được tự nhập', async () => {
+      await expect(kiemTra('hieu-truong', 'hieu-truong', 'bp-goc')).resolves.toBeUndefined();
+    });
+
+    it('ADMIN cũng không được tự nhập', async () => {
+      mockPermission.laAdmin.mockResolvedValue(true);
+      await expect(kiemTra('gv', 'gv')).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Trưởng chỉ do Trưởng bộ phận cha nhập', async () => {
+      await expect(kiemTra('truong-cha', 'truong')).resolves.toBeUndefined();
+      await expect(kiemTra('pho', 'truong')).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Phó chỉ do Trưởng bộ phận quản lý nhập', async () => {
+      await expect(kiemTra('truong', 'pho')).resolves.toBeUndefined();
+      await expect(kiemTra('truong-cha', 'pho')).rejects.toThrow(ForbiddenException);
+    });
+
+    it('Thành viên và người ngoài bộ phận: xét quyền ở bộ phận quản lý', async () => {
+      mockPermission.kiemTraQuyenTrongBoPhan.mockClear();
+      await kiemTra('pho', 'gv');
+      await kiemTra('pho', 'nguoi-ngoai');
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenCalledTimes(2);
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith('pho', QUYEN.NHIEM_VU_NHAP_CHI_SO, 'bp-1');
     });
   });
 });

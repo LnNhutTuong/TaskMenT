@@ -4,7 +4,7 @@ import { UpdateNhiemVuDto } from './dto/nhiem-vu/update-nhiem-vu.dto.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { MaQuyen, QUYEN } from '../permission/constants/quyen-han.constants.js';
-import { CapApDungCongThuc, NhomChiSo, TrangThaiVanBan } from '../generated/prisma/enums.js';
+import { CapApDungCongThuc, CapBac, NhomChiSo, TrangThaiVanBan } from '../generated/prisma/enums.js';
 import { NotFound } from '@aws-sdk/client-s3';
 import { saoChepQuyTrinhMauChoBoPhan } from '../quy-trinh/utils/sao-chep-quy-trinh-mau.util.js';
 import { sinhMaNhiemVu } from './utils/sinh-ma-nhiem-vu.js';
@@ -226,12 +226,15 @@ export class NhiemVuService {
         QUYEN.NHIEM_VU_XEM,
       );
 
-      // Thấy việc của bộ phận mình có quyền xem, hoặc việc mình được giao
+      const dieuKienNhap = await this.layDieuKienDuocNhap(userId);
+
+      // Thấy việc của bộ phận mình có quyền xem, việc mình được giao, hoặc việc mình cần nhập chỉ số
       where.AND = [
         {
           OR: [
             { boPhanQuanLyId: { in: listBoPhan } },
             { nguoiThucHien: { some: { nguoiDungId: userId } } },
+            { nguoiThucHien: { some: { OR: dieuKienNhap } } },
           ],
         },
       ];
@@ -460,12 +463,25 @@ export class NhiemVuService {
       (n) => n.nguoiDung.id === userId,
     );
 
-    if(!laNguoiThucHien){
+    const quyenNhap = await Promise.all(
+      nhiemVu.nguoiThucHien.map((n) => this.duocPhepNhap(userId, n.nguoiDung.id, n.boPhan.id)),
+    );
+
+    // Người cần nhập chỉ số cho nhiệm vụ này thì cũng được xem
+    if(!laNguoiThucHien && !quyenNhap.some(Boolean)){
       await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_XEM, boPhan.id);
     }
 
+    // Trả kèm chỉ số của công thức vì người nhập có thể không có quyền xem chỉ số của bộ phận quản lý
+    const chiSo = nhiemVu.congThuc
+      ? await this.layChiSoCuaCongThuc(nhiemVu.congThuc, nhiemVu.boPhanQuanLyId)
+      : [];
+
     return {
       ...nhiemVu,
+      nguoiThucHien: nhiemVu.nguoiThucHien.map((n, i) => ({ ...n, duocNhapKetQua: quyenNhap[i] })),
+      duocNhapMucTieu: quyenNhap.length > 0 && quyenNhap.every(Boolean),
+      chiSo,
       ketQuaChinh: nhiemVu.ketQuaChinh.map(x => x.ketQuaChinh),
       vanBan: nhiemVu.vanBan.map(x => x.vanBan),
     };
@@ -1005,12 +1021,126 @@ export class NhiemVuService {
         }, 
       select:{ 
         id: true,
+        khoa: true,
+        ten: true,
+        donViDo: true,
         nhom: true
       },
     })
   }
 
-  private async kiemTraNhapChiSo(nhiemVuId: string, userId: string, nhom: NhomChiSo, danhSach: GiaTriChiSoItemDto[]){
+  private async kiemTraCapNhapChiSo(userId: string, nguoiDuocNhapId: string, boPhanId: string){
+    const conHieuLuc = [{ ngayKetThuc: null }, { ngayKetThuc: { gte: new Date() } }];
+
+    // Không còn là thành viên bộ phận này thì coi như thành viên thường
+    const nguoiDuocNhap = await this.prisma.thanhVienBoPhan.findFirst({
+      where:{ nguoiDungId: nguoiDuocNhapId, boPhanId, OR: conHieuLuc },
+      select:{ capBac: true }
+    })
+
+    const boPhan = await this.prisma.boPhan.findUnique({
+      where:{
+        id: boPhanId
+      },
+      select:{
+        boPhanChaId: true
+      }
+    })
+
+    if(!boPhan){
+      throw new NotFoundException("Không tìm thấy bộ phận này");
+    }
+
+    const laTruongGoc = nguoiDuocNhap?.capBac === CapBac.TRUONG && !boPhan.boPhanChaId;
+
+    // Đặt trước ADMIN: ADMIN cũng không được tự nhập
+    if(userId === nguoiDuocNhapId){
+      if(laTruongGoc) return;
+      throw new ForbiddenException("Bạn không thể tự nhập chỉ số cho bản thân mình");
+    }
+
+    if(await this.permission.laAdmin(userId)) return;
+
+    // Trưởng do Trưởng bộ phận cha nhập, Phó do Trưởng cùng bộ phận nhập
+    if(nguoiDuocNhap?.capBac === CapBac.TRUONG || nguoiDuocNhap?.capBac === CapBac.PHO){
+      const boPhanCanXet = nguoiDuocNhap.capBac === CapBac.TRUONG ? boPhan.boPhanChaId : boPhanId;
+
+      const truong = boPhanCanXet && await this.prisma.thanhVienBoPhan.findFirst({
+        where:{
+          nguoiDungId: userId,
+          boPhanId: boPhanCanXet,
+          capBac: CapBac.TRUONG,
+          boPhan: { ngungHoatDong: false },
+          OR: conHieuLuc
+        }
+      })
+
+      if(!truong){
+        throw new ForbiddenException("Bạn không đủ cấp bậc để nhập chỉ số cho người này");
+      }
+      return;
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_NHAP_CHI_SO, boPhanId);
+  }
+
+  private async duocPhepNhap(userId: string, nguoiDuocNhapId: string, boPhanId: string){
+    try {
+      await this.kiemTraCapNhapChiSo(userId, nguoiDuocNhapId, boPhanId);
+      return true;
+    } catch (error: unknown) {
+      if(error instanceof ForbiddenException) return false;
+      throw error;
+    }
+  }
+
+  // Lọc người thực hiện mà userId được nhập chỉ số, cùng luật với kiemTraCapNhapChiSo
+  private async layDieuKienDuocNhap(userId: string): Promise<Prisma.NhiemVuNguoiThucHienWhereInput[]>{
+    const conHieuLuc = [{ ngayKetThuc: null }, { ngayKetThuc: { gte: new Date() } }];
+
+    const [boPhanCoQuyen, dsLamTruong] = await Promise.all([
+      this.permission.layBoPhanCoQuyen(userId, QUYEN.NHIEM_VU_NHAP_CHI_SO),
+      this.prisma.thanhVienBoPhan.findMany({
+        where: { nguoiDungId: userId, capBac: CapBac.TRUONG, boPhan: { ngungHoatDong: false }, OR: conHieuLuc },
+        select: { boPhanId: true },
+      }),
+    ]);
+    const boPhanLamTruong = dsLamTruong.map((x) => x.boPhanId);
+    const dsBoPhan = [...new Set([...boPhanCoQuyen, ...boPhanLamTruong])];
+    if(dsBoPhan.length === 0) return [];
+
+    const [dsLanhDao, dsTruongCon] = await Promise.all([
+      this.prisma.thanhVienBoPhan.findMany({
+        where: { boPhanId: { in: dsBoPhan }, capBac: { in: [CapBac.TRUONG, CapBac.PHO] }, OR: conHieuLuc },
+        select: { nguoiDungId: true, boPhanId: true, capBac: true },
+      }),
+      this.prisma.thanhVienBoPhan.findMany({
+        where: { capBac: CapBac.TRUONG, boPhan: { boPhanChaId: { in: boPhanLamTruong } }, OR: conHieuLuc },
+        select: { nguoiDungId: true, boPhanId: true },
+      }),
+    ]);
+
+    // Trong cùng bộ phận: không ai ở đây nhập cho Trưởng, còn Phó chỉ Trưởng mới nhập
+    const cungBoPhan = dsBoPhan.map((boPhanId) => ({
+      boPhanId,
+      nguoiDungId: {
+        notIn: [
+          userId,
+          ...dsLanhDao
+            .filter((x) => x.boPhanId === boPhanId && (x.capBac === CapBac.TRUONG || !boPhanLamTruong.includes(boPhanId)))
+            .map((x) => x.nguoiDungId),
+        ],
+      },
+    }));
+
+    const truongCon = dsTruongCon
+      .filter((x) => x.nguoiDungId !== userId)
+      .map((x) => ({ nguoiDungId: x.nguoiDungId, boPhanId: x.boPhanId }));
+
+    return [...cungBoPhan, ...truongCon];
+  }
+
+  private async kiemTraNhapChiSo(nhiemVuId: string, userId: string, nhom: NhomChiSo, danhSach: GiaTriChiSoItemDto[], dsNguoiDuocNhap: { nguoiDungId: string; boPhanId: string }[]){
     const dsId = danhSach.map((x) => x.chiSoId);
     if (new Set(dsId).size !== dsId.length){
       throw new BadRequestException('Mỗi chỉ số chỉ được gửi một lần');
@@ -1034,7 +1164,16 @@ export class NhiemVuService {
       throw new NotFoundException("Không tìm thấy nhiệm vụ này");
     }
 
-    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_NHAP_CHI_SO, nhiemVu.boPhanQuanLyId);
+    // Chưa có người thực hiện thì vẫn phải có quyền nhập, tránh lộ trạng thái nhiệm vụ
+    if(dsNguoiDuocNhap.length === 0){
+      await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_NHAP_CHI_SO, nhiemVu.boPhanQuanLyId);
+    }
+
+    // Cấp bậc xét theo bộ phận mà người thực hiện làm thay mặt, không theo bộ phận quản lý.
+    // Giá trị dùng chung: người nhập phải đủ cấp với từng người được nhập
+    for (const nguoi of dsNguoiDuocNhap){
+      await this.kiemTraCapNhapChiSo(userId, nguoi.nguoiDungId, nguoi.boPhanId);
+    }
 
     if(nhiemVu.coHieuLuc !== true){
       throw new BadRequestException("Nhiệm vụ hiện chưa có hiệu lực");
@@ -1057,13 +1196,13 @@ export class NhiemVuService {
   }
 
   async nhapMucTieu(nhiemVuId: string, dto: NhapChiSoDto, userId: string) {
-    await this.kiemTraNhapChiSo(nhiemVuId, userId, NhomChiSo.MUC_TIEU , dto.danhSach);
-    
     const nguoiThucHien = await this.prisma.nhiemVuNguoiThucHien.findMany({
       where:{
         nhiemVuId
       }
     })
+
+    await this.kiemTraNhapChiSo(nhiemVuId, userId, NhomChiSo.MUC_TIEU , dto.danhSach, nguoiThucHien);
 
     if(nguoiThucHien.length === 0){
       throw new BadRequestException("Nhiệm vụ này hiện tại không có ai thực hiện");
@@ -1093,7 +1232,6 @@ export class NhiemVuService {
   }
 
   async nhapKetQua(nhiemVuId: string, nguoiDungId: string, dto: NhapChiSoDto, userId: string) {
-    await this.kiemTraNhapChiSo(nhiemVuId, userId, NhomChiSo.KET_QUA, dto.danhSach);
     const nguoi = await this.prisma.nhiemVuNguoiThucHien.findUnique({
       where: { 
         nhiemVuId_nguoiDungId: {nhiemVuId, nguoiDungId} 
@@ -1102,6 +1240,8 @@ export class NhiemVuService {
         buocQuyTrinh: true 
       },
     })
+
+    await this.kiemTraNhapChiSo(nhiemVuId, userId, NhomChiSo.KET_QUA, dto.danhSach, nguoi ? [nguoi] : []);
 
     if(!nguoi){
       throw new NotFoundException("Không tìm thấy người thực hiện nhiệm vụ");

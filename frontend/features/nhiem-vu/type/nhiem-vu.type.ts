@@ -119,6 +119,18 @@ export type NhiemVuChiTietType = NhiemVuCoBan & {
   ketQuaChinh: KetQuaChinhLienKetType[]
 
   vanBan: VanBanLienKetType[]
+
+  // Chỉ số có trong công thức của nhiệm vụ
+  chiSo: ChiSoNhapType[]
+  duocNhapMucTieu: boolean
+}
+
+export type ChiSoNhapType = {
+  id: string
+  khoa: string
+  ten: string
+  donViDo: string | null
+  nhom: NhomChiSo
 }
 
 // ========================================
@@ -213,6 +225,7 @@ export type NhiemVuNguoiThucHienType = {
       khoa: string; 
       ten: string; 
       nhom: NhomChiSo } }[]
+  duocNhapKetQua: boolean
 }
 
 export type GiaoNhiemVuBody = {
