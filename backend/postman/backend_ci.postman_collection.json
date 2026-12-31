@@ -5964,6 +5964,2092 @@
 					"response": []
 				}
 			]
+		},
+		{
+			"name": "Giao việc và nhập chỉ số (S8)",
+			"item": [
+				{
+					"name": "S0a Tạo Khoa",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set(\"s8run\", Date.now().toString().slice(-6));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8Khoa\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ma\": \"S8K{{s8run}}\", \"ten\": \"Khoa S8\", \"loai\": \"KHOA\", \"boPhanChaId\": \"{{idBgh}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0b Tạo Bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8BoMon\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"ma\": \"S8B{{s8run}}\", \"ten\": \"Bộ môn S8\", \"loai\": \"BO_MON\", \"boPhanChaId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0c Vai trò bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"const res = pm.response.json(); const ds = res.dsVaiTro;",
+									"pm.collectionVariables.set(\"s8VtTruongBm\", ds.find((v) => v.capBac === \"TRUONG\").id);",
+									"pm.collectionVariables.set(\"s8VtTvBm\", ds.find((v) => v.capBac === \"THANH_VIEN\").id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/vai-tro?loaiBoPhan=BO_MON",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"vai-tro"
+							],
+							"query": [
+								{
+									"key": "loaiBoPhan",
+									"value": "BO_MON"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0d Gán Trưởng khoa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{s8Khoa}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{s8Khoa}}",
+								"thanh-vien"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTruong}}\", \"vaiTroId\": \"{{vtTruong}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0e Gán Phó khoa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{s8Khoa}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{s8Khoa}}",
+								"thanh-vien"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idPho}}\", \"vaiTroId\": \"{{vtPho}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0f Gán giảng viên khoa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{s8Khoa}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{s8Khoa}}",
+								"thanh-vien"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTv}}\", \"vaiTroId\": \"{{vtTv}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0g Gán Trưởng bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{s8BoMon}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{s8BoMon}}",
+								"thanh-vien"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idNgoai}}\", \"vaiTroId\": \"{{s8VtTruongBm}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0h Gán giảng viên bộ môn (kiêm nhiệm)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/bo-phan/{{s8BoMon}}/thanh-vien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"bo-phan",
+								"{{s8BoMon}}",
+								"thanh-vien"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTv}}\", \"vaiTroId\": \"{{s8VtTvBm}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0i Chỉ số mục tiêu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8Mt\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\": \"{{s8Khoa}}\", \"khoa\": \"muc_tieu\", \"ten\": \"Mục tiêu\", \"nhom\": \"MUC_TIEU\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0j Chỉ số thực tế",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8Kq\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/chi-so",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"chi-so"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\": \"{{s8Khoa}}\", \"khoa\": \"thuc_te\", \"ten\": \"Thực tế\", \"nhom\": \"KET_QUA\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0k Công thức",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8Ct\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/cong-thuc",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"cong-thuc"
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"boPhanId\": \"{{s8Khoa}}\", \"ten\": \"Tỷ lệ\", \"bieuThuc\": \"min(thuc_te / muc_tieu, 1)\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0l Trưởng tạo nhiệm vụ",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8Nv\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\": \"S0l Trưởng tạo nhiệm vụ\", \"boPhanQuanLyId\": \"{{s8Khoa}}\", \"congThucId\": \"{{s8Ct}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "S0m Lấy các bước quy trình",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"const b = pm.response.json().buoc; const tim = (t) => b.find((x) => x.ten === t).id;",
+									"pm.collectionVariables.set(\"s8Dang\", tim(\"DANG_LAM\"));",
+									"pm.collectionVariables.set(\"s8Xong\", tim(\"HOAN_THANH\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/quy-trinh?boPhanId={{s8Khoa}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"quy-trinh"
+							],
+							"query": [
+								{
+									"key": "boPhanId",
+									"value": "{{s8Khoa}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G01 Giảng viên không được giao việc",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTv}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G02 Người ngoài bộ phận",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idNgoai}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G03 Giao ngang sang khoa khác",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idPho}}\", \"boPhanId\": \"{{bpB}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G04 Trưởng giao giảng viên",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"ghi người giao\", () => pm.expect(pm.response.json().nguoiGiaoId).to.eql(pm.collectionVariables.get(\"idTruong\")));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTv}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G05 Giao lại cùng người",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTv}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C01 Người thực hiện không được nhập mục tiêu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/chi-so-muc-tieu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"chi-so-muc-tieu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Mt}}\",\"giaTri\":10}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C02 Phó nhập mục tiêu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/chi-so-muc-tieu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"chi-so-muc-tieu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Mt}}\",\"giaTri\":10}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "G06 Giao thêm Phó",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idPho}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C03 Người giao sau được chép mục tiêu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"const res = pm.response.json(); const pho = res.nguoiThucHien.find((n) => n.nguoiDung.id === pm.collectionVariables.get(\"idPho\"));",
+									"pm.test(\"có mục tiêu\", () => pm.expect(pho.giaTriChiSo.find((g) => g.chiSo.khoa === \"muc_tieu\").giaTri).to.eql(10));",
+									"pm.test(\"cờ nhập của Trưởng\", () => { pm.expect(res.duocNhapMucTieu).to.be.true; pm.expect(pho.duocNhapKetQua).to.be.true; });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C04 Phó tham gia thì không sửa được mục tiêu chung",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/chi-so-muc-tieu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"chi-so-muc-tieu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Mt}}\",\"giaTri\":10}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C05 Nhập kết quả khi người đó chưa xong",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idTv}}/chi-so-ket-qua",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idTv}}",
+								"chi-so-ket-qua"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Kq}}\",\"giaTri\":8}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "T01 Nhảy thẳng sang Hoàn thành",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/trang-thai-ca-nhan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"trang-thai-ca-nhan"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"buocQuyTrinhId\":\"{{s8Xong}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "T02 Không phải người thực hiện",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/trang-thai-ca-nhan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"trang-thai-ca-nhan"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenNgoai}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"buocQuyTrinhId\":\"{{s8Dang}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "T03 Chuyển sang Đang làm",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/trang-thai-ca-nhan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"trang-thai-ca-nhan"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"buocQuyTrinhId\":\"{{s8Dang}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "T04 Chuyển sang Hoàn thành",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"có ngày hoàn thành\", () => pm.expect(pm.response.json().ngayHoanThanh).to.not.be.null);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/trang-thai-ca-nhan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"trang-thai-ca-nhan"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"buocQuyTrinhId\":\"{{s8Xong}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X01 Xác nhận khi còn người chưa xong",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/xac-nhan-hoan-thanh",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"xac-nhan-hoan-thanh"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C06 Không tự nhập kết quả",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idTv}}/chi-so-ket-qua",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idTv}}",
+								"chi-so-ket-qua"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Kq}}\",\"giaTri\":8}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "C07 Phó nhập kết quả giảng viên",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idTv}}/chi-so-ket-qua",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idTv}}",
+								"chi-so-ket-qua"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Kq}}\",\"giaTri\":8}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "R01 Giảng viên không được gỡ người",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idPho}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idPho}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "R02 Trưởng gỡ Phó",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idPho}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idPho}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "R03 Gỡ người chưa được giao",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idPho}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idPho}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X02 Trưởng xác nhận hoàn thành",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/xac-nhan-hoan-thanh",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"xac-nhan-hoan-thanh"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X03 Đổi trạng thái sau khi đã xác nhận",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/trang-thai-ca-nhan",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"trang-thai-ca-nhan"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTv}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"buocQuyTrinhId\":\"{{s8Dang}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X04 Giao thêm sau khi hoàn thành",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idPho}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "X05 Sửa kết quả sau khi hoàn thành",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8Nv}}/nguoi-thuc-hien/{{idTv}}/chi-so-ket-qua",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8Nv}}",
+								"nguoi-thuc-hien",
+								"{{idTv}}",
+								"chi-so-ket-qua"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenPho}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Kq}}\",\"giaTri\":8}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B01 Tạo nhiệm vụ cho bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8NvBm\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\": \"B01 Tạo nhiệm vụ cho bộ môn\", \"boPhanQuanLyId\": \"{{s8Khoa}}\", \"congThucId\": \"{{s8Ct}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B02 Giao xuống giảng viên bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8NvBm}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8NvBm}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idTv}}\", \"boPhanId\": \"{{s8BoMon}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B03 Trưởng khoa không nhập cho giảng viên bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8NvBm}}/chi-so-muc-tieu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8NvBm}}",
+								"chi-so-muc-tieu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenTruong}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Mt}}\",\"giaTri\":10}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B04 Trưởng bộ môn thấy trong danh sách",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"có nhiệm vụ cần nhập\", () => pm.expect(pm.response.json().data.map((n) => n.id)).to.include(pm.collectionVariables.get(\"s8NvBm\")));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu?limit=100",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "100"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenNgoai}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B05 Trưởng bộ môn mở chi tiết",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));",
+									"const res = pm.response.json();",
+									"pm.test(\"được nhập\", () => { pm.expect(res.duocNhapMucTieu).to.be.true; pm.expect(res.nguoiThucHien[0].duocNhapKetQua).to.be.true; });",
+									"pm.test(\"kèm chỉ số\", () => pm.expect(res.chiSo).to.have.lengthOf(2));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8NvBm}}",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8NvBm}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenNgoai}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B06 Trưởng bộ môn nhập mục tiêu",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8NvBm}}/chi-so-muc-tieu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8NvBm}}",
+								"chi-so-muc-tieu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenNgoai}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"danhSach\":[{\"chiSoId\":\"{{s8Mt}}\",\"giaTri\":10}]}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B07 Tạo nhiệm vụ của bộ môn",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"s8NvLen\", pm.response.json().id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"tieuDe\": \"B07 Tạo nhiệm vụ của bộ môn\", \"boPhanQuanLyId\": \"{{s8BoMon}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "B08 Không giao ngược lên khoa",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{BASE_URL}}/nhiem-vu/{{s8NvLen}}/nguoi-thuc-hien",
+							"host": [
+								"{{BASE_URL}}"
+							],
+							"path": [
+								"nhiem-vu",
+								"{{s8NvLen}}",
+								"nguoi-thuc-hien"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAdmin}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"nguoiDungId\": \"{{idPho}}\", \"boPhanId\": \"{{s8Khoa}}\"}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				}
+			]
 		}
 	],
 	"auth": {
