@@ -99,6 +99,8 @@ export class QuyTrinhService {
   // Quy Trình
   // ===========================
   async layQuyTrinhTheoBoPhan(boPhanId: string, userId: string){
+    if(!boPhanId) throw new BadRequestException("Thiếu bộ phận");
+
     // Người được giao việc của bộ phận này cũng cần quy trình để đổi trạng thái
     const dangThucHien = boPhanId
       ? await this.prisma.nhiemVuNguoiThucHien.findFirst({

@@ -1,10 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { DANH_SACH_MENU } from "./constants/menu";
-// import { auth0 } from "./lib/auth0";
-
-// export async function proxy(request: NextRequest) {
-//   return auth0.middleware(request);
-// }
+import { auth0 } from "./lib/auth0";
 
 // 1. Định nghĩa các tiền tố route cần bảo vệ
 const protectedPrefixes = DANH_SACH_MENU.flatMap((menu) => [
@@ -15,9 +11,12 @@ const protectedPrefixes = DANH_SACH_MENU.flatMap((menu) => [
 // 2. Định nghĩa các route đăng nhập/đăng ký
 const authPrefixes = ["/auth/login"];
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  
+  if (pathname === "/api/auth/login" || pathname === "/auth/callback"){
+    return auth0.middleware(request);
+  }
+
   // Lấy token từ cookie
   const token = request.cookies.get("access_token")?.value;
   const refreshToken = request.cookies.get("refresh_token")?.value;
@@ -52,6 +51,8 @@ export function proxy(request: NextRequest) {
 // 3. Cấu hình Matcher để bỏ qua static assets, file hệ thống Next.js
 export const config = {
   matcher: [
+    // route đăng nhập Auth0 nằm dưới /api nên phải khai riêng
+    "/api/auth/login",
     /*
      * Khớp tất cả request TRỪ:
      * - _next/static (static files)
