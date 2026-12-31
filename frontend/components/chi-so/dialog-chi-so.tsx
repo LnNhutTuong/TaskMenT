@@ -59,7 +59,7 @@ export default function DialogChiSo({ open, onOpenChange, chiSoDangSua, boPhanId
   const onSubmit = (values: ChiSoFormData) => {
     const body: TaoChiSoBody = { ...values, moTa: values.moTa || undefined, donViDo: values.donViDo || undefined };
     if (chiSoDangSua) {
-      sua.mutate({ khoa: body.khoa, ten: body.ten, moTa: body.moTa, donViDo: body.donViDo, nhom: body.nhom }, { onSuccess: () => dongDialog(false) });
+      sua.mutate({ khoa: body.khoa, ten: body.ten, moTa: values.moTa ?? "", donViDo: values.donViDo ?? "", nhom: body.nhom }, { onSuccess: () => dongDialog(false) });
       return;
     }
     tao.mutate(body, { onSuccess: () => dongDialog(false) });
@@ -74,7 +74,7 @@ export default function DialogChiSo({ open, onOpenChange, chiSoDangSua, boPhanId
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FieldGroup>
               <Field><FieldLabel htmlFor="chi-so-bo-phan">Bộ phận</FieldLabel><Controller control={form.control} name="boPhanId" render={({ field }) => <Select id="chi-so-bo-phan" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} disabled={isEdit || !!boPhanIdMacDinh} className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"><option value="">Chọn bộ phận</option>{dsBoPhan.map((boPhan) => <option key={boPhan.id} value={boPhan.id}>{boPhan.ten}</option>)}</Select>} /><FieldError errors={[form.formState.errors.boPhanId]} /></Field>
-              <Field><FieldLabel htmlFor="chi-so-ten">Tên chỉ số</FieldLabel><Input id="chi-so-ten" {...form.register("ten", { onChange: capNhatTen })} /><FieldError errors={[form.formState.errors.ten]} /></Field>
+              <Field><FieldLabel htmlFor="chi-so-ten">Tên chỉ số</FieldLabel><Input id="chi-so-ten" {...form.register("ten", { onChange: capNhatTen })} /><FieldError errors={[form.formState.errors.ten ?? (form.formState.errors.khoa && { message: "Tên chỉ số phải bắt đầu bằng chữ cái" })]} /></Field>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field><FieldLabel htmlFor="chi-so-nhom">Nhóm</FieldLabel><Controller control={form.control} name="nhom" render={({ field }) => <Select id="chi-so-nhom" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref}><option value="MUC_TIEU">Mục tiêu</option><option value="KET_QUA">Kết quả</option></Select>} /><FieldError errors={[form.formState.errors.nhom]} /></Field>
                 <Field><FieldLabel htmlFor="chi-so-don-vi">Đơn vị đo</FieldLabel><Input id="chi-so-don-vi" placeholder="%, lượt, giờ" {...form.register("donViDo")} /><FieldError errors={[form.formState.errors.donViDo]} /></Field>

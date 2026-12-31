@@ -47,4 +47,4 @@ export type TaoCongThucType = {
     capApDung?: CapApDungCongThuc 
 }
 
-export type SuaCongThucType = Partial<Omit<TaoCongThucType, 'boPhanId'>>
+export type SuaCongThucType = Partial<Omit<TaoCongThucType, 'boPhanId' | 'bieuThucToiDa'>> & { bieuThucToiDa?: string | null }

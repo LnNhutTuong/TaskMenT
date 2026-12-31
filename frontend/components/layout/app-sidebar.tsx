@@ -48,8 +48,13 @@ export function AppSidebar() {
 
   // Lọc menu và menu con theo quyền
   const menuLoc = DANH_SACH_MENU.filter(coTheHien)
-    .map((muc) => ({ ...muc, con: muc.con?.filter(coTheHien) }))
-    .filter((muc) => !muc.con || muc.con.length > 0);
+    .map((muc) => ({
+      ...muc,
+      con: muc.con?.filter(coTheHien),
+      // Mục cha trùng đường dẫn với một mục con chỉ là nhóm, không có trang riêng
+      laNhom: muc.con?.some((c) => c.duongDan === muc.duongDan),
+    }))
+    .filter((muc) => !muc.laNhom || !!muc.con?.length);
 
   return (
       <Sidebar collapsible="icon">

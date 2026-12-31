@@ -110,7 +110,7 @@ export function DialogBuocQuyTrinh({
                 id="buoc-nhan"
                 {...register("nhan", {
                   onChange: (event) => {
-                    if (!daSuaMaTay) {
+                    if (cheDo === "tao" && !daSuaMaTay) {
                       setValue("ten", goiYMaBuoc(event.target.value), {
                         shouldValidate: true,
                         shouldDirty: true,
@@ -162,6 +162,7 @@ export function DialogBuocQuyTrinh({
                   min={0}
                   {...register("thuTu", { valueAsNumber: true })}
                 />
+                <FieldError errors={[errors.thuTu]} />
               </Field>
 
               <div className="flex flex-col gap-2 pt-6 text-sm">

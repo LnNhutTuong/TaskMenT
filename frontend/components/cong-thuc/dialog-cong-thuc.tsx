@@ -138,7 +138,7 @@ export default function DialogCongThuc({ open, onOpenChange, congThucDangSua, bo
       bieuThucToiDa: values.capApDung === "NHIEM_VU" && kieuTao === "TU_GHEP" ? luuBieuThuc(bieuThucToiDa, dsChiSo) : bieuThucToiDa,
     });
     if (congThucDangSua) {
-      sua.mutate({ ten: payload.ten, bieuThuc: payload.bieuThuc, bieuThucToiDa: payload.bieuThucToiDa, moTa: payload.moTa || undefined, capApDung: payload.capApDung }, { onSuccess: () => dongDialog(false) });
+      sua.mutate({ ten: payload.ten, bieuThuc: payload.bieuThuc, bieuThucToiDa: payload.bieuThucToiDa ?? (congThucDangSua.bieuThucToiDa ? null : undefined), moTa: payload.moTa ?? "", capApDung: payload.capApDung }, { onSuccess: () => dongDialog(false) });
       return;
     }
     const body: TaoCongThucType = { ...payload, moTa: payload.moTa || undefined };

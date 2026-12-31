@@ -181,7 +181,7 @@ export function LoginPage() {
             </h1>
             <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
               {step === "email"
-                ? "Đăng nhập không cần mật khẩu. Vui lòng nhập email trường (@student.agu.edu.vn) để nhận mã xác minh."
+                ? "Đăng nhập không cần mật khẩu. Vui lòng nhập email trường (@agu.edu.vn) để nhận mã xác minh."
                 : "Nhập mã xác thực 6 chữ số (OTP) vừa được gửi đến hộp thư của bạn."}
             </p>
           </div>

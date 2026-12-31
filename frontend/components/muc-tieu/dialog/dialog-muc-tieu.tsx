@@ -60,7 +60,7 @@ export default function DialogMucTieu({ open, onOpenChange, mucTieuDangSua, boPh
       ngayKetThuc: giaTri.ngayKetThuc || undefined,
     };
     if (mucTieuDangSua) {
-      sua.mutate({ tieuDe: body.tieuDe, moTa: body.moTa, ngayBatDau: body.ngayBatDau, ngayKetThuc: body.ngayKetThuc }, { onSuccess: () => onOpenChange(false) });
+      sua.mutate({ tieuDe: body.tieuDe, moTa: giaTri.moTa ?? "", ngayBatDau: giaTri.ngayBatDau || null, ngayKetThuc: giaTri.ngayKetThuc || null }, { onSuccess: () => onOpenChange(false) });
       return;
     }
     tao.mutate(body, { onSuccess: () => onOpenChange(false) });

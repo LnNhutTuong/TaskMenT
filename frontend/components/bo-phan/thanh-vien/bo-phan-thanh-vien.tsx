@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TenCapBac, type thanhVienBoPhanType } from "@/features/bo-phan/type/boPhan.type";
-import { useDsThanhVien } from "@/hooks/use-bo-phan";
+import { useDsThanhVien, useBoPhan } from "@/hooks/use-bo-phan";
 import { Ellipsis } from "lucide-react";
 import { useState } from "react";
 import DialogDoiVaiTro from "./dialog/doi-vai-tro";
@@ -109,6 +109,7 @@ function DongThanhVien({
 export default function BoPhanThanhVien({ boPhanId }: Props) {
   const { coQuyenTaiBoPhan } = usePermission();
   const duocQuanLyThanhVien = coQuyenTaiBoPhan(QUYEN.THANH_VIEN_QUAN_LY, boPhanId ?? undefined);
+  const { data: boPhan } = useBoPhan(boPhanId);
   const [prevBoPhanId, setPrevBoPhanId] = useState(boPhanId);
   const [baoGomDaKetThuc, setBaoGomDaKetThuc] = useState(false);
 
@@ -142,7 +143,7 @@ export default function BoPhanThanhVien({ boPhanId }: Props) {
             />
             Bao gồm thành viên đã kết thúc
           </label>
-          {duocQuanLyThanhVien && <Button
+          {duocQuanLyThanhVien && !boPhan?.ngungHoatDong && <Button
             type="button"
             onClick={() => setMoDialogThemThanhVien(true)}
             disabled={!boPhanId}
