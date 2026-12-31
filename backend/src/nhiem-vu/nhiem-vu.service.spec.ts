@@ -10,7 +10,7 @@ import { NhiemVuService } from './nhiem-vu.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { BoTinhCongThucService } from '../cong-thuc/bo-tinh-cong-thuc.service.js';
-import { CapApDungCongThuc } from '../generated/prisma/enums.js';
+import { CapApDungCongThuc, TrangThaiVanBan } from '../generated/prisma/enums.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { QUYEN } from '../permission/constants/quyen-han.constants.js';
 
@@ -60,11 +60,16 @@ describe('NhiemVuService', () => {
       findFirst: vi.fn(),
       findUnique: vi.fn(),
     },
+    ketQuaChinh: { findUnique: vi.fn() },
+    vanBan: { findUnique: vi.fn() },
+    nhiemVuKetQuaChinh: { create: vi.fn(), delete: vi.fn() },
+    vanBanNhiemVu: { create: vi.fn(), delete: vi.fn() },
     $transaction: vi.fn(),
   };
 
   const mockPermission = {
     laAdmin: vi.fn(),
+    coQuyenTrongBoPhan: vi.fn(),
     kiemTraQuyenTrongBoPhan: vi.fn(),
     layBoPhanCoQuyen: vi.fn(),
   };
@@ -1056,6 +1061,247 @@ describe('NhiemVuService', () => {
         data: { buocQuyTrinhId: 'buoc-xong' },
       });
       expect(result.buocQuyTrinhId).toBe('buoc-xong');
+    });
+  });
+
+  describe('Liên kết nhiệm vụ với KR và văn bản', () => {
+    const nhiemVuId = nhiemVuMau.id;
+    const userId = 'user-1';
+    const ketQuaChinhId = 'kr-1';
+    const vanBanId = 'vb-1';
+    const nhiemVu = {
+      ...nhiemVuMau,
+      coHieuLuc: true,
+      buocQuyTrinh: { laBuocCuoi: false },
+    };
+    const kr = { id: ketQuaChinhId, mucTieu: { boPhanId: boPhanMau.id } };
+    const vanBan = { id: vanBanId, boPhanQuanLyId: 'bp-2', trangThai: TrangThaiVanBan.CON_HIEU_LUC };
+    const ganKR = () => service.lienKetKetQuaChinh(nhiemVuId, { ketQuaChinhId }, userId);
+    const ganVanBan = () => service.lienKetVanBan(nhiemVuId, { vanBanId }, userId);
+    const loiPrisma = (code: string) =>
+      new Prisma.PrismaClientKnownRequestError('Lỗi Prisma', { code, clientVersion: '7.10.0' });
+
+    beforeEach(() => {
+      vi.resetAllMocks();
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue(nhiemVu);
+      mockPrisma.ketQuaChinh.findUnique.mockResolvedValue(kr);
+      mockPrisma.vanBan.findUnique.mockResolvedValue(vanBan);
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+      mockPermission.coQuyenTrongBoPhan.mockResolvedValue(true);
+    });
+
+    describe.each([
+      {
+        ten: 'KR',
+        quyen: QUYEN.NHIEM_VU_LIEN_KET_OKR,
+        bangNoi: mockPrisma.nhiemVuKetQuaChinh,
+        lienKet: { nhiemVuId, ketQuaChinhId },
+        khoa: 'nhiemVuId_ketQuaChinhId',
+        gan: ganKR,
+        go: () => service.goKetQuaChinh(nhiemVuId, ketQuaChinhId, userId),
+      },
+      {
+        ten: 'văn bản',
+        quyen: QUYEN.NHIEM_VU_SUA,
+        bangNoi: mockPrisma.vanBanNhiemVu,
+        lienKet: { nhiemVuId, vanBanId },
+        khoa: 'vanBanId_nhiemVuId',
+        gan: ganVanBan,
+        go: () => service.goVanBan(nhiemVuId, vanBanId, userId),
+      },
+    ])('$ten', ({ quyen, bangNoi, lienKet, khoa, gan, go }) => {
+      beforeEach(() => {
+        bangNoi.create.mockResolvedValue(lienKet);
+        bangNoi.delete.mockResolvedValue(lienKet);
+      });
+
+      it('gắn đúng cặp ID vào bảng nối', async () => {
+        await expect(gan()).resolves.toEqual(lienKet);
+        expect(bangNoi.create).toHaveBeenCalledWith({ data: lienKet });
+      });
+
+      it('gỡ đúng một liên kết theo khóa ghép', async () => {
+        await expect(go()).resolves.toEqual(lienKet);
+        expect(bangNoi.delete).toHaveBeenCalledWith({
+          where: expect.objectContaining({ [khoa]: lienKet }),
+        });
+      });
+
+      it('báo xung đột khi gắn trùng', async () => {
+        bangNoi.create.mockRejectedValueOnce(loiPrisma('P2002'));
+        await expect(gan()).rejects.toThrow(ConflictException);
+      });
+
+      it('trả 404 khi liên kết đã bị gỡ trước lúc xóa', async () => {
+        bangNoi.delete.mockRejectedValueOnce(loiPrisma('P2025'));
+        await expect(go()).rejects.toThrow(NotFoundException);
+      });
+
+      it('không nuốt lỗi ghi dữ liệu ngoài dự kiến', async () => {
+        const loi = new Error('Mất kết nối');
+        bangNoi.create.mockRejectedValueOnce(loi);
+        await expect(gan()).rejects.toBe(loi);
+      });
+
+      describe.each([
+        { ten: 'gắn', thucHien: gan, ghi: bangNoi.create },
+        { ten: 'gỡ', thucHien: go, ghi: bangNoi.delete },
+      ])('$ten', ({ thucHien, ghi }) => {
+        it('chỉ tìm nhiệm vụ chưa xóa thuộc bộ phận đang hoạt động', async () => {
+          mockPrisma.nhiemVu.findUnique.mockResolvedValueOnce(null);
+          await expect(thucHien()).rejects.toThrow(NotFoundException);
+          expect(mockPrisma.nhiemVu.findUnique.mock.calls[0][0].where).toMatchObject({
+            id: nhiemVuId, deletedAt: null, boPhanQuanLy: { ngungHoatDong: false },
+          });
+          expect(ghi).not.toHaveBeenCalled();
+        });
+
+        it('chặn khi thiếu quyền tại bộ phận quản lý nhiệm vụ', async () => {
+          mockPermission.coQuyenTrongBoPhan.mockResolvedValue(false);
+          mockPermission.kiemTraQuyenTrongBoPhan.mockRejectedValue(new ForbiddenException());
+          await expect(thucHien()).rejects.toThrow(ForbiddenException);
+          expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(userId, quyen, boPhanMau.id);
+          expect(ghi).not.toHaveBeenCalled();
+        });
+
+        it.each([
+          { lyDo: 'chưa có hiệu lực', thayDoi: { coHieuLuc: false } },
+          { lyDo: 'đã hoàn thành', thayDoi: { buocQuyTrinh: { laBuocCuoi: true } } },
+        ])('chặn khi nhiệm vụ $lyDo', async ({ thayDoi }) => {
+          mockPrisma.nhiemVu.findUnique.mockResolvedValueOnce({ ...nhiemVu, ...thayDoi });
+          await expect(thucHien()).rejects.toThrow(BadRequestException);
+          expect(ghi).not.toHaveBeenCalled();
+        });
+      });
+    });
+
+    it('cần thêm quyền xem KR dù đã có quyền liên kết OKR', async () => {
+      mockPermission.kiemTraQuyenTrongBoPhan
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new ForbiddenException());
+      await expect(ganKR()).rejects.toThrow(ForbiddenException);
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenNthCalledWith(
+        2, userId, QUYEN.KET_QUA_CHINH_XEM, boPhanMau.id,
+      );
+      expect(mockPrisma.nhiemVuKetQuaChinh.create).not.toHaveBeenCalled();
+    });
+
+    it('loại KR không tồn tại hoặc có mục tiêu đã xóa mềm', async () => {
+      mockPrisma.ketQuaChinh.findUnique.mockResolvedValueOnce(null);
+      await expect(ganKR()).rejects.toThrow(NotFoundException);
+      expect(mockPrisma.ketQuaChinh.findUnique.mock.calls[0][0].where).toMatchObject({
+        id: ketQuaChinhId, mucTieu: { deletedAt: null },
+      });
+      expect(mockPrisma.nhiemVuKetQuaChinh.create).not.toHaveBeenCalled();
+    });
+
+    it('không cho gắn KR của bộ phận khác', async () => {
+      mockPrisma.ketQuaChinh.findUnique.mockResolvedValueOnce({
+        ...kr, mucTieu: { boPhanId: 'bp-2' },
+      });
+      await expect(ganKR()).rejects.toThrow(BadRequestException);
+      expect(mockPrisma.nhiemVuKetQuaChinh.create).not.toHaveBeenCalled();
+    });
+
+    it('cho chọn văn bản còn hiệu lực của bộ phận khác', async () => {
+      mockPrisma.vanBanNhiemVu.create.mockResolvedValueOnce({ nhiemVuId, vanBanId });
+      await ganVanBan();
+      const [{ where }] = mockPrisma.vanBan.findUnique.mock.calls[0];
+      expect(where.id).toBe(vanBanId);
+      expect(where).not.toHaveProperty('boPhanQuanLyId');
+      expect(mockPrisma.vanBanNhiemVu.create).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+      { ten: 'không tồn tại', banGhi: null, loi: NotFoundException },
+      { ten: 'đã ẩn', banGhi: { ...vanBan, trangThai: TrangThaiVanBan.DA_AN }, loi: NotFoundException },
+      { ten: 'hết hiệu lực', banGhi: { ...vanBan, trangThai: TrangThaiVanBan.HET_HIEU_LUC }, loi: BadRequestException },
+    ])('không cho gắn văn bản $ten', async ({ banGhi, loi }) => {
+      mockPrisma.vanBan.findUnique.mockImplementationOnce(async ({ where }) =>
+        where.trangThai === TrangThaiVanBan.CON_HIEU_LUC ? null : banGhi,
+      );
+      await expect(ganVanBan()).rejects.toThrow(loi);
+      expect(mockPrisma.vanBanNhiemVu.create).not.toHaveBeenCalled();
+    });
+
+    it('gỡ được văn bản hết hiệu lực nhưng vẫn loại văn bản đã ẩn', async () => {
+      mockPrisma.vanBanNhiemVu.delete.mockResolvedValue({ nhiemVuId, vanBanId });
+      await expect(service.goVanBan(nhiemVuId, vanBanId, userId)).resolves.toEqual({
+        nhiemVuId, vanBanId,
+      });
+      expect(mockPrisma.vanBanNhiemVu.delete.mock.calls[0][0].where.vanBan).toEqual({
+        trangThai: { not: TrangThaiVanBan.DA_AN },
+      });
+    });
+  });
+
+  describe('findOne - hiển thị các liên kết', () => {
+    const chiTiet = { ...nhiemVuMau, nguoiThucHien: [], ketQuaChinh: [], vanBan: [] };
+    const xem = () => service.findOne(nhiemVuMau.id, 'user-1');
+
+    beforeEach(() => {
+      mockPermission.laAdmin.mockResolvedValue(false);
+      mockPermission.layBoPhanCoQuyen.mockResolvedValue([]);
+      mockPermission.kiemTraQuyenTrongBoPhan.mockResolvedValue(undefined);
+      mockPrisma.boPhan.findUnique.mockResolvedValue(boPhanMau);
+      mockPrisma.nhiemVu.findUnique.mockResolvedValue(chiTiet);
+    });
+
+    it('trả hai mảng rỗng khi chưa có liên kết', async () => {
+      await expect(xem()).resolves.toMatchObject({ ketQuaChinh: [], vanBan: [] });
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).toHaveBeenCalledWith(
+        'user-1', QUYEN.NHIEM_VU_XEM, boPhanMau.id,
+      );
+    });
+
+    it('trả danh sách phẳng, giữ văn bản hết hiệu lực và lọc đúng quyền từng bộ phận', async () => {
+      const kr = { id: 'kr-1', tieuDe: 'Tổ chức hội thảo' };
+      const vanBan = { id: 'vb-1', trangThai: TrangThaiVanBan.HET_HIEU_LUC };
+      mockPermission.layBoPhanCoQuyen.mockImplementation(async (_, quyen) =>
+        quyen === QUYEN.KET_QUA_CHINH_XEM ? ['bp-1'] : ['bp-2'],
+      );
+      mockPrisma.nhiemVu.findUnique.mockResolvedValueOnce({
+        ...chiTiet, ketQuaChinh: [{ ketQuaChinh: kr }], vanBan: [{ vanBan }],
+      });
+
+      await expect(xem()).resolves.toMatchObject({ ketQuaChinh: [kr], vanBan: [vanBan] });
+      const [{ include }] = mockPrisma.nhiemVu.findUnique.mock.calls[0];
+      expect(include.ketQuaChinh.where).toEqual({
+        ketQuaChinh: { mucTieu: { deletedAt: null, boPhanId: { in: ['bp-1'] } } },
+      });
+      expect(include.vanBan.where).toEqual({
+        vanBan: {
+          OR: [
+            { trangThai: { not: TrangThaiVanBan.DA_AN } },
+            { boPhanQuanLyId: { in: ['bp-2'] } },
+          ],
+        },
+      });
+    });
+
+    it('người được giao xem được nhiệm vụ nhưng vẫn chịu giới hạn xem KR và văn bản ẩn', async () => {
+      mockPrisma.nhiemVu.findUnique.mockResolvedValueOnce({
+        ...chiTiet, nguoiThucHien: [{ nguoiDung: { id: 'user-1' } }],
+      });
+      await xem();
+      expect(mockPermission.kiemTraQuyenTrongBoPhan).not.toHaveBeenCalled();
+      const [{ include }] = mockPrisma.nhiemVu.findUnique.mock.calls[0];
+      expect(include.ketQuaChinh.where.ketQuaChinh.mucTieu.boPhanId).toEqual({ in: [] });
+      expect(include.vanBan.where.vanBan.OR).toContainEqual({ boPhanQuanLyId: { in: [] } });
+    });
+
+    it('ADMIN xem mọi bộ phận nhưng vẫn loại mục tiêu đã xóa mềm', async () => {
+      mockPermission.laAdmin.mockResolvedValueOnce(true);
+      await xem();
+      expect(mockPermission.layBoPhanCoQuyen).not.toHaveBeenCalled();
+      const [{ include }] = mockPrisma.nhiemVu.findUnique.mock.calls[0];
+      expect(include.ketQuaChinh.where).toEqual({ ketQuaChinh: { mucTieu: { deletedAt: null } } });
+      expect(include.vanBan.where).toEqual({});
+    });
+
+    it('từ chối người ngoài không có quyền xem nhiệm vụ', async () => {
+      mockPermission.kiemTraQuyenTrongBoPhan.mockRejectedValueOnce(new ForbiddenException());
+      await expect(xem()).rejects.toThrow(ForbiddenException);
     });
   });
 });

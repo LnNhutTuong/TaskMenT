@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/sidebar";
 import { DANH_SACH_MENU } from "@/constants/menu";
 import type { MucMenuCon } from "@/constants/menu";
+import { useBoPhanDangChon } from "@/hooks/use-bo-phan-dang-chon";
 import { usePermission } from "@/hooks/use-permission";
 import { useRouter } from "next/navigation";
 
@@ -30,17 +31,19 @@ export function AppSidebar() {
   const router = useRouter();
 
   const pathname = usePathname();
-  const { coQuyen, isLoading, laAdmin } = usePermission();
+  const { coQuyen, coQuyenTaiBoPhan, isLoading, laAdmin } = usePermission();
+  const { boPhanId } = useBoPhanDangChon();
   const [mucMo, setMucMo] = useState<Record<string, boolean>>({});
 
   // Mục đang đứng: đúng đường dẫn, hoặc là trang con (ví dụ /bo-phan/abc thuộc mục /bo-phan)
   const dangDung = (duongDan: string) =>
     pathname === duongDan || pathname.startsWith(`${duongDan}/`);
 
-  const coTheHien = (muc: Pick<MucMenuCon, "quyen" | "chiAdmin">) => {
+  const coTheHien = (muc: Pick<MucMenuCon, "quyen" | "chiAdmin" | "theoBoPhan">) => {
     if (muc.chiAdmin) return laAdmin;
-    if (muc.quyen) return coQuyen(muc.quyen);
-    return true;
+    if (!muc.quyen) return true;
+    if (muc.theoBoPhan && boPhanId) return coQuyenTaiBoPhan(muc.quyen, boPhanId);
+    return coQuyen(muc.quyen);
   };
 
   // Lọc menu và menu con theo quyền
@@ -53,12 +56,12 @@ export function AppSidebar() {
         {/* Logo */}
         <SidebarHeader>
           <div onClick={() => router.push("/")} className="flex items-center gap-3 px-2 py-1.5 cursor-pointer hover:bg-slate-100">
-            <Image src="/logo-agu.png" alt="Logo Trường Đại học An Giang" width={40} height={40} className="shrink-0" />
+              <Image src="/logo-agu.png" alt="Logo Trường Đại học An Giang" width={40} height={40} className="shrink-0" />
             <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
               <p className="truncate text-md font-bold text-slate-900">
                 Quản lý công việc
               </p>
-              <p className="truncate text-[12px] text-slate-500">
+              <p className="truncate text-xs text-slate-600">
                 Trường Đại học An Giang
               </p>
             </div>

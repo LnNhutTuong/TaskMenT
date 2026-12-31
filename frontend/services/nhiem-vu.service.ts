@@ -1,4 +1,4 @@
-import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, KetQuaQueryNhiemVuType, NhiemVuChiTietType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, KetQuaQueryNhiemVuType, LienKetKetQuaChinhBody, LienKetVanBanBody, NhiemVuChiTietType, NhiemVuKetQuaChinhType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody, VanBanNhiemVuType } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { clientApi } from "@/lib/axios/client"
 
 export const nhiemVuApi = {
@@ -44,6 +44,26 @@ export const nhiemVuApi = {
 
     xacNhanHoanThanh: async (nhiemVuId: string) => {
         const {data} = await clientApi.patch<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/xac-nhan-hoan-thanh`);
+        return data;
+    },
+
+    lienKetKetQuaChinh: async (nhiemVuId: string, body: LienKetKetQuaChinhBody) => {
+        const {data} = await clientApi.post<NhiemVuKetQuaChinhType>(`/nhiem-vu/${nhiemVuId}/ket-qua-chinh`, body);
+        return data;
+    },
+
+    goLienKetKetQuaChinh: async (nhiemVuId: string, ketQuaChinhId: string) => {
+        const {data} = await clientApi.delete(`/nhiem-vu/${nhiemVuId}/ket-qua-chinh/${ketQuaChinhId}`);
+        return data;
+    },
+
+    lienKetVanBan: async (nhiemVuId: string, body: LienKetVanBanBody) => {
+        const {data} = await clientApi.post<VanBanNhiemVuType>(`/nhiem-vu/${nhiemVuId}/van-ban`, body);
+        return data;
+    },
+
+    goLienKetVanBan: async (nhiemVuId: string, vanBanId: string) => {
+        const {data} = await clientApi.delete(`/nhiem-vu/${nhiemVuId}/van-ban/${vanBanId}`);
         return data;
     }
 }

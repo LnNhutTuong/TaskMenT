@@ -86,7 +86,7 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(function Select(
         title={props.title}
         onBlur={xuLyMatFocus}
         onFocus={xuLyFocus}
-        className={cn("flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&>span:first-child]:min-w-0 [&>span:first-child]:truncate", className)}
+        className={cn("flex h-11 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 [&>span:first-child]:min-w-0 [&>span:first-child]:truncate", className)}
       >
         <SelectPrimitive.Value placeholder="Chọn..." />
         <SelectPrimitive.Icon><ChevronDown className="size-4 shrink-0 text-muted-foreground" /></SelectPrimitive.Icon>
@@ -96,7 +96,7 @@ export const Select = forwardRef<HTMLInputElement, SelectProps>(function Select(
         <SelectPrimitive.Positioner positionMethod="fixed" sideOffset={4} alignItemWithTrigger={false} className="z-50 outline-none">
           <SelectPrimitive.Popup className="max-h-[min(20rem,var(--available-height))] min-w-(--anchor-width) overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
             <SelectPrimitive.List>
-              {options.map((option) => <SelectPrimitive.Item key={`${option.value}:${layChu(option.label)}`} value={option.value === "" ? null : option.value} disabled={option.disabled} className="relative flex min-h-9 cursor-pointer items-center rounded-md py-2 pr-8 pl-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50">
+              {options.map((option) => <SelectPrimitive.Item key={`${option.value}:${layChu(option.label)}`} value={option.value === "" ? null : option.value} disabled={option.disabled} className="relative flex min-h-10 cursor-pointer items-center rounded-md py-2 pr-8 pl-3 text-sm outline-none select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50">
                 <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
                 <SelectPrimitive.ItemIndicator className="absolute right-2 inline-flex items-center justify-center"><Check className="size-4" /></SelectPrimitive.ItemIndicator>
               </SelectPrimitive.Item>)}

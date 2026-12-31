@@ -23,13 +23,13 @@ import { useState, type KeyboardEvent } from "react";
 
 const SO_DONG_MOI_TRANG = 10;
 
-function dinhDangNgay(ngay: string | null) {
+export function dinhDangNgay(ngay: string | null) {
     if (!ngay) return "—";
     const [nam, thang, ngayTrongThang] = ngay.slice(0, 10).split("-");
     return `${ngayTrongThang}/${thang}/${nam}`;
 }
 
-function HienThiTrangThai({ trangThai }: { trangThai: VanBanType["trangThai"] }) {
+export function HienThiTrangThai({ trangThai }: { trangThai: VanBanType["trangThai"] }) {
     
     const thongTin = {
         [TrangThaiVanBan.CON_HIEU_LUC]: { ten: "Còn hiệu lực", variant: "success" as const },
@@ -147,7 +147,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                 }
             </div>
 
-            <div className={`grid gap-3 sm:grid-cols-2 ${coQuyenXemVanBanAn ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+            <div className={`grid grid-cols-2 gap-3 ${coQuyenXemVanBanAn ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
                 {[
                     { nhan: "Tổng văn bản", moTa: "Tính cả đã ẩn", giaTri: (data?.countHieuLuc ?? 0) + (data?.countHetHieuLuc ?? 0) + (data?.countAn ?? 0) },
                     { nhan: "Còn hiệu lực", moTa: "Đang áp dụng", giaTri: data?.countHieuLuc ?? 0 },
@@ -174,7 +174,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                     aria-label="Lọc theo loại văn bản"
                     value={params.loaiVanBanId ?? ""}
                     onChange={(event) => capNhatBoLoc({ loaiVanBanId: event.target.value || undefined })}
-                    className="w-48 shrink-0"
+                    className="w-full shrink-0 sm:w-48"
                 >
                     <option value="">Tất cả loại văn bản</option>
                     {dangTaiLoai && <option value="" disabled>Đang tải loại văn bản...</option>}
@@ -184,7 +184,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                     aria-label="Lọc theo bộ phận quản lý"
                     value={params.boPhanQuanLyId ?? ""}
                     onChange={(event) => capNhatBoLoc({ boPhanQuanLyId: event.target.value || undefined })}
-                    className="w-48 shrink-0"
+                    className="w-full shrink-0 sm:w-48"
                 >
                     <option value="">Tất cả bộ phận</option>
                     {dangTaiBoPhan && <option value="" disabled>Đang tải bộ phận...</option>}
@@ -194,7 +194,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                         aria-label="Lọc theo trạng thái"
                         value={params.trangThai ?? ""}
                         onChange={(event) => capNhatBoLoc({ trangThai: (event.target.value || undefined) as QueryVanBanType["trangThai"] })}
-                        className="w-48 shrink-0"
+                        className="w-full shrink-0 sm:w-48"
                     >
                         <option value="">Tất cả trạng thái</option>
                         <option value={TrangThaiVanBan.CON_HIEU_LUC}>Còn hiệu lực</option>
@@ -204,7 +204,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-                <label className="flex w-64 items-center gap-2 whitespace-nowrap text-sm text-muted-foreground">
+                <label className="flex w-full items-center sm:w-64 gap-2 whitespace-nowrap text-sm text-muted-foreground">
                     Từ ngày
                     <div className="relative min-w-0 flex-1">
                         <Input
@@ -227,7 +227,7 @@ export const QuanLyVanBan = ({ onClickVanBan }: Props) => {
                         </Button>
                     </div>
                 </label>
-                <label className="flex w-64 items-center gap-2 whitespace-nowrap text-sm text-muted-foreground">
+                <label className="flex w-full items-center sm:w-64 gap-2 whitespace-nowrap text-sm text-muted-foreground">
                     Đến ngày
                     <div className="relative min-w-0 flex-1">
                         <Input

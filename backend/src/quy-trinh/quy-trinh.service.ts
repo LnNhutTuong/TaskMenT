@@ -99,7 +99,23 @@ export class QuyTrinhService {
   // Quy Trình
   // ===========================
   async layQuyTrinhTheoBoPhan(boPhanId: string, userId: string){
-    await this.kiemTraQuyTrinh(userId, boPhanId, QUYEN.QUY_TRINH_XEM);
+    // Người được giao việc của bộ phận này cũng cần quy trình để đổi trạng thái
+    const dangThucHien = boPhanId
+      ? await this.prisma.nhiemVuNguoiThucHien.findFirst({
+          where: {
+            nguoiDungId: userId,
+            nhiemVu: {
+              boPhanQuanLyId: boPhanId,
+              deletedAt: null,
+              boPhanQuanLy: { ngungHoatDong: false },
+            },
+          },
+        })
+      : null;
+
+    if(!dangThucHien){
+      await this.kiemTraQuyTrinh(userId, boPhanId, QUYEN.QUY_TRINH_XEM);
+    }
 
     const quyTrinh = await this.prisma.quyTrinh.findUnique({
       where: {

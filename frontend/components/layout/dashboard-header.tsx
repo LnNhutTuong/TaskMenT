@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut, Menu } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -20,10 +20,13 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import { useSidebar } from "@/components/ui/sidebar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DANH_SACH_MENU } from "@/constants/menu";
 import { useAuth } from "@/hooks/use-auth";
+import { useBoPhanDangChon } from "@/hooks/use-bo-phan-dang-chon";
+import { NutDoiBoPhan } from "@/components/layout/nut-doi-bo-phan";
 
 type MucBreadcrumb = {
   ten: string;
@@ -63,23 +66,29 @@ export function DashboardHeader() {
   const pathname = usePathname();
   const { user, isLoading, logout, isLoggingOut } = useAuth();
 
+  const { boPhanId } = useBoPhanDangChon();
+  const { toggleSidebar } = useSidebar();
+
   const danhSachBreadcrumb = layBreadcrumb(pathname);
-  const vaiTroNgan = user?.laAdmin
-    ? "Quản trị"
-    : user?.boPhan?.[0]?.vaiTro?.ten;
+  const boPhanHienVaiTro =
+    user?.boPhan?.find((bp) => bp.idBoPhan === boPhanId) ?? user?.boPhan?.[0];
+  const vaiTroNgan = user?.laAdmin ? "Quản trị" : boPhanHienVaiTro?.vaiTro?.ten;
 
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white px-4 md:px-6">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 md:gap-4 md:px-6">
       {/* Bên trái: nút mở sidebar trên mobile + Breadcrumb */}
       <div className="flex min-w-0 items-center gap-2">
-        <div className="flex items-center gap-2 md:hidden">
-          <SidebarTrigger className="-ml-1" />
-          <Separator orientation="vertical" className="h-4" />
+        <div className="flex items-center gap-2 lg:hidden">
+          <Button type="button" variant="outline" size="lg" className="px-3" onClick={toggleSidebar}>
+            <Menu />
+            Menu
+          </Button>
+          <Separator orientation="vertical" className="h-4 max-sm:hidden" />
         </div>
 
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
+        <Breadcrumb className="max-sm:hidden">
+          <BreadcrumbList className="flex-nowrap whitespace-nowrap">
+            <BreadcrumbItem className={danhSachBreadcrumb.length ? "max-sm:hidden" : undefined}>
               {danhSachBreadcrumb.length === 0 ? (
                 <BreadcrumbPage className="font-medium text-slate-900">
                   Trang chủ
@@ -100,9 +109,9 @@ export function DashboardHeader() {
               return (
                 <span
                   key={muc.ten}
-                  className="inline-flex items-center gap-1.5"
+                  className={`inline-flex min-w-0 items-center gap-1.5 ${laMucCuoi ? "" : "max-sm:hidden"}`}
                 >
-                  <BreadcrumbSeparator className="text-slate-300">
+                  <BreadcrumbSeparator className="text-slate-300 max-sm:hidden">
                     /
                   </BreadcrumbSeparator>
                   <BreadcrumbItem>
@@ -126,8 +135,9 @@ export function DashboardHeader() {
         </Breadcrumb>
       </div>
 
-      {/* Bên phải: thông tin người dùng + dropdown đăng xuất */}
-      <div className="flex shrink-0 items-center">
+      {/* Bên phải: đổi bộ phận + thông tin người dùng + dropdown đăng xuất */}
+      <div className="flex shrink-0 items-center gap-2">
+        <NutDoiBoPhan />
         {isLoading ? (
           <div className="flex items-center gap-2.5 px-2 py-1.5">
             <Skeleton className="size-8 rounded-full" />
@@ -138,7 +148,7 @@ export function DashboardHeader() {
           </div>
         ) : user ? (
           <DropdownMenu>
-            <DropdownMenuTrigger className="flex cursor-pointer items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-300">
+            <DropdownMenuTrigger className="flex cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1.5 text-left sm:px-2 transition-colors outline-none hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-slate-300">
               <Avatar className="size-8 border border-slate-200">
                 <AvatarImage
                   src={user.anhDaiDien ?? undefined}
@@ -149,7 +159,7 @@ export function DashboardHeader() {
                 </AvatarFallback>
               </Avatar>
 
-              <div className="hidden min-w-0 sm:block">
+              <div className="hidden min-w-0 xl:block">
                 <div className="flex items-center gap-1.5">
                   <span className="max-w-40 truncate text-sm font-medium text-slate-900">
                     {user.ten}
@@ -157,7 +167,7 @@ export function DashboardHeader() {
                   {vaiTroNgan && (
                     <Badge
                       variant="secondary"
-                      className="border-slate-200 bg-slate-100 px-1.5 py-0 text-[11px] font-medium text-slate-600"
+                      className="border-slate-200 bg-slate-100 px-1.5 py-0 text-xs font-medium text-slate-600"
                     >
                       {vaiTroNgan}
                     </Badge>
@@ -172,7 +182,7 @@ export function DashboardHeader() {
             </DropdownMenuTrigger>
 
             <DropdownMenuContent align="end" className="w-56">
-              <div className="border-b border-slate-100 px-2 py-1.5 sm:hidden">
+              <div className="border-b border-slate-100 px-2 py-1.5 xl:hidden">
                 <p className="truncate text-sm font-medium text-slate-900">
                   {user.ten}
                 </p>

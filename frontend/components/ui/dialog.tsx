@@ -8,6 +8,7 @@ import type {
   HTMLAttributes,
 } from "react";
 import { forwardRef, useEffect, useRef, useState } from "react";
+import { giuSheetKhiNhanEsc } from "@/lib/phim-esc";
 import { cn } from "@/lib/utils";
 
 export const Dialog = DialogPrimitive.Root;
@@ -32,7 +33,7 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 export const DialogContent = forwardRef<
   ElementRef<typeof DialogPrimitive.Content>,
   ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, onInteractOutside, ...props }, ref) => {
+>(({ className, children, onInteractOutside, onEscapeKeyDown, ...props }, ref) => {
   const [isBumping, setIsBumping] = useState(false);
   const bumpTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -62,20 +63,24 @@ export const DialogContent = forwardRef<
       <DialogOverlay />
       <DialogPrimitive.Content
         ref={ref}
+        onEscapeKeyDown={(event) => {
+          onEscapeKeyDown?.(event);
+          if (!event.defaultPrevented) giuSheetKhiNhanEsc(event);
+        }}
         onInteractOutside={(event) => {
           event.preventDefault();
           onInteractOutside?.(event);
           triggerBump();
         }}
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-[47%] scale-[0.97] rounded-xl border border-border bg-background p-6 font-sans text-foreground opacity-0 shadow-lg transition-[opacity,transform] duration-200 ease-out data-[state=open]:-translate-y-1/2 data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:-translate-y-[47%] data-[state=closed]:scale-[0.97] data-[state=closed]:opacity-0 sm:p-8",
+          "fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto -translate-x-1/2 -translate-y-[47%] scale-[0.97] rounded-xl border border-border bg-background p-5 font-sans text-foreground opacity-0 shadow-lg transition-[opacity,transform] duration-200 ease-out data-[state=open]:-translate-y-1/2 data-[state=open]:scale-100 data-[state=open]:opacity-100 data-[state=closed]:-translate-y-[47%] data-[state=closed]:scale-[0.97] data-[state=closed]:opacity-0 sm:p-8",
           isBumping && "animate-[dialog-pop_220ms_ease-out] motion-reduce:animate-none",
           className,
         )}
         {...props}
       >
         {children}
-        <DialogPrimitive.Close className="absolute right-5 top-5 cursor-pointer rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+        <DialogPrimitive.Close className="absolute right-3 top-3 cursor-pointer rounded-md p-2 text-muted-foreground transition hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
           <X className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>

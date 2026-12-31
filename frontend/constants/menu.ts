@@ -8,6 +8,7 @@ import type { MaQuyen } from "@/constants/quyen";
 // - quyen:    chỉ hiện mục khi người dùng có quyền này ở bất kỳ bộ phận nào (FE-5 mới dùng).
 // - chiAdmin: chỉ hiện cho ADMIN (dùng cho trang mà backend khóa bằng AdminGuard).
 // - Không có cả hai: ai đăng nhập cũng thấy.
+// - theoBoPhan: trang lọc theo bộ phận đang chọn trên thanh đầu trang, quyền xét tại bộ phận đó.
 // Chỉ thêm mục khi trang tương ứng đã có, để bấm vào không bị 404.
 // ==============================================================================
 
@@ -17,6 +18,7 @@ export type MucMenuCon = {
   icon: LucideIcon;
   quyen?: MaQuyen;
   chiAdmin?: boolean;
+  theoBoPhan?: boolean;
 };
 
 export type MucMenu = {
@@ -25,6 +27,7 @@ export type MucMenu = {
   icon: LucideIcon;
   quyen?: MaQuyen;
   chiAdmin?: boolean;
+  theoBoPhan?: boolean;
   con?: MucMenuCon[];
 };
 
@@ -51,6 +54,7 @@ export const DANH_SACH_MENU: MucMenu[] = [
     duongDan: "/muc-tieu",
     icon: Target,
     quyen: QUYEN.MUC_TIEU_XEM,
+    theoBoPhan: true,
   },
   {
     ten: "KPI & Nhiệm vụ",
@@ -62,18 +66,21 @@ export const DANH_SACH_MENU: MucMenu[] = [
         duongDan: "/nhiem-vu",
         icon: ListTodo,
         quyen: QUYEN.NHIEM_VU_XEM,
+        theoBoPhan: true,
       },
       {
         ten: "Chỉ số KPI",
         duongDan: "/chi-so",
         icon: Gauge,
         quyen: QUYEN.CHI_SO_XEM,
+        theoBoPhan: true,
       },
       {
         ten: "Công thức KPI",
         duongDan: "/cong-thuc",
         icon: Calculator,
         quyen: QUYEN.CONG_THUC_XEM,
+        theoBoPhan: true,
       },
     ],
   },
@@ -82,6 +89,7 @@ export const DANH_SACH_MENU: MucMenu[] = [
     duongDan: "/quy-trinh",
     icon: GitBranch,
     quyen: QUYEN.QUY_TRINH_XEM,
+    theoBoPhan: true,
   },
   {
     ten: "Văn bản",

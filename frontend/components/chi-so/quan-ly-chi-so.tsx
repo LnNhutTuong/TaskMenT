@@ -10,20 +10,18 @@ import { TheSoLieu } from "@/components/ui/the-so-lieu";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QUYEN } from "@/constants/quyen";
 import type { ChiSoType, NhomChiSo, QueryChiSoType } from "@/features/chi-so/type/chí-so.type";
-import { useCayBoPhan } from "@/hooks/use-bo-phan";
+import { useBoPhanDangChon } from "@/hooks/use-bo-phan-dang-chon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePermission } from "@/hooks/use-permission";
 import { useGetDs, useXoaChiSo } from "@/hooks/user-chi-so";
-import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Plus } from "lucide-react";
 
 export default function QuanLyChiSo() {
   const { coQuyen, coQuyenTaiBoPhan } = usePermission();
-  const { data: cayBoPhan, isLoading: dangTaiBoPhan, isError: loiTaiBoPhan, refetch: taiLaiBoPhan } = useCayBoPhan(false);
-  const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((boPhan) => !boPhan.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.CHI_SO_XEM, boPhan.id)), [cayBoPhan, coQuyenTaiBoPhan]);
+  const { boPhanId } = useBoPhanDangChon();
+  const duocTao = boPhanId ? coQuyenTaiBoPhan(QUYEN.CHI_SO_TAO, boPhanId) : coQuyen(QUYEN.CHI_SO_TAO);
   const [tuKhoa, setTuKhoa] = useState("");
-  const [boPhanId, setBoPhanId] = useState("");
   const [nhom, setNhom] = useState<NhomChiSo | "">(""); 
   const [moDialogTao, setMoDialogTao] = useState(false);
   const [chiSoDangSua, setChiSoDangSua] = useState<ChiSoType | null>(null);
@@ -58,9 +56,9 @@ export default function QuanLyChiSo() {
     <section className="flex flex-1 flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
       <div><h1 className="text-xl font-semibold">Chỉ số KPI</h1><p className="text-sm text-muted-foreground">Chỉ số là các biến dùng để tính KPI</p></div>
-      {coQuyen(QUYEN.CHI_SO_TAO) && <Button type="button" size="lg" onClick={() => setMoDialogTao(true)}><Plus />Thêm chỉ số</Button>}
+      {duocTao && <Button type="button" size="lg" onClick={() => setMoDialogTao(true)}><Plus />Thêm chỉ số</Button>}
     </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { nhan: "Tổng chỉ số KPI", moTa: "Theo bộ lọc hiện tại", giaTri: data?.count ?? 0 },
           { nhan: "Chỉ số có dữ liệu ghi nhận", moTa: `${dsChiSo.length - soChiSoCoGiaTri} chưa dùng`, giaTri: soChiSoCoGiaTri },
@@ -70,17 +68,11 @@ export default function QuanLyChiSo() {
       </div>
       <ThanhCongCuChiSo
         tuKhoa={tuKhoa}
-        boPhanId={boPhanId}
         nhom={nhom}
-        dsBoPhan={dsBoPhan}
-       
         onTuKhoaChange={setTuKhoa}
-        onBoPhanChange={setBoPhanId}
         onNhomChange={setNhom}
        
       />
-      {dangTaiBoPhan && <p className="text-sm text-muted-foreground">Đang tải danh sách bộ phận...</p>}
-      {loiTaiBoPhan && <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Không thể tải danh sách bộ phận.</span><Button type="button" variant="outline" size="sm" onClick={() => taiLaiBoPhan()}>Tải lại</Button></div>}
       <div className="overflow-x-auto rounded-lg border border-border">
         <BangChiSo dsChiSo={dsChiSoTrang} isLoading={isLoading} isError={isError} onThuLai={() => { void refetch(); }} onSua={setChiSoDangSua} onXoa={setChiSoCanXoa} coQuyenTaiBoPhan={coQuyenTaiBoPhan} />
       </div>

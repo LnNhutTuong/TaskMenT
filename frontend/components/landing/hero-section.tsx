@@ -51,7 +51,7 @@ export default function HeroSection() {
       </div>
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-8 items-center">
           {/* Text Content */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -64,7 +64,7 @@ export default function HeroSection() {
               Trường Đại học An Giang
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 tracking-tight leading-[1.15] mb-6">
-              Quản lý công việc,
+              Quản lý công việc,{" "}
               <br className="hidden md:block" />
               <span className="text-blue-900">kết nối hiệu quả.</span>
             </h1>

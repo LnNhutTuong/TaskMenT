@@ -14,10 +14,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { QUYEN } from "@/constants/quyen";
 import { chuyenBuocSchema, suaQuyTrinhSchema, type BuocQuyTrinhFormValues, type ChuyenBuocFormValues, type SuaQuyTrinhFormValues } from "@/features/quy-trinh/schema/quy-trinh.schema";
 import type { BuocQuyTrinhType, ChuyenBuocType } from "@/features/quy-trinh/type/quy-trinh.types";
-import { useCayBoPhan } from "@/hooks/use-bo-phan";
+import { useBoPhanDangChon } from "@/hooks/use-bo-phan-dang-chon";
 import { useKhoiTaoQuyTrinh, useQuyTrinhBoPhan, useQuyTrinhMau, useSuaBuoc, useSuaQuyTrinh, useThemBuoc, useThemChuyenBuoc, useXoaBuoc, useXoaChuyenBuoc } from "@/hooks/use-quy-trinh";
 import { usePermission } from "@/hooks/use-permission";
-import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AxiosError } from "axios";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -28,11 +27,10 @@ type DialogLoai = "quy-trinh" | "buoc-moi" | "buoc-sua" | "chuyen-buoc" | null;
 
 export default function QuanLyQuyTrinh() {
   const { coQuyenTaiBoPhan, laAdmin } = usePermission();
-  const { data: cayBoPhan, isLoading: dangTaiBoPhan, isError: loiBoPhan, refetch: taiLaiBoPhan } = useCayBoPhan(false);
-  const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((bp) => !bp.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.QUY_TRINH_XEM, bp.id)), [cayBoPhan, coQuyenTaiBoPhan]);
   const [trangDangXem, setTrangDangXem] = useState(1);
-  const [boPhanId, setBoPhanId] = useState("");
-  const dangXemMau = laAdmin && boPhanId === "__mau__";
+  const { boPhanId } = useBoPhanDangChon();
+  const [xemMau, setXemMau] = useState(false);
+  const dangXemMau = laAdmin && xemMau;
   const quyTrinhQuery = useQuyTrinhBoPhan(dangXemMau || !boPhanId ? null : boPhanId);
   const mauQuery = useQuyTrinhMau(laAdmin);
   const quyTrinh = dangXemMau ? mauQuery.data : quyTrinhQuery.data;
@@ -74,7 +72,7 @@ export default function QuanLyQuyTrinh() {
   };
   const la404 = query.isError && query.error instanceof AxiosError && query.error.response?.status === 404;
   const khongCoQuyTrinh = !dangXemMau && (la404 || (!!boPhanId && !query.isLoading && !query.isError && !quyTrinh));
-  const loading = dangTaiBoPhan || query.isLoading;
+  const loading = query.isLoading;
 
   const dsChuyen = quyTrinh?.chuyenBuoc ?? [];
   const soTrangChuyen = Math.max(1, Math.ceil(dsChuyen.length / SO_DONG_BANG));
@@ -82,17 +80,16 @@ export default function QuanLyQuyTrinh() {
   const dsChuyenTrang = dsChuyen.slice((trangChuyen - 1) * SO_DONG_BANG, trangChuyen * SO_DONG_BANG);
 
   if (loading) return <section className="flex flex-col gap-4 p-4"><Skeleton className="h-9 w-56" /><Skeleton className="h-10 w-full max-w-xl" /><Skeleton className="h-64 w-full" /><Skeleton className="h-40 w-full" /></section>;
-  if (loiBoPhan) return <section className="space-y-3 p-4 text-sm text-muted-foreground"><p>Không thể tải danh sách bộ phận.</p><Button variant="outline" onClick={() => taiLaiBoPhan()}>Tải lại</Button></section>;
   if (query.isError && !la404) return <section className="space-y-3 p-4 text-sm text-muted-foreground"><p>Không thể tải quy trình.</p><Button variant="outline" onClick={() => query.refetch()}>Tải lại</Button></section>;
 
   return (
     <section className="flex flex-1 flex-col gap-3 p-4">
       <h1 className="text-xl font-semibold">Quy trình</h1>
-      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-4">
-        <Field className="min-w-56 flex-1 sm:max-w-sm"><FieldLabel htmlFor="quy-trinh-bo-phan">Phạm vi</FieldLabel><Select id="quy-trinh-bo-phan" value={boPhanId} onChange={(event) => setBoPhanId(event.target.value)}><option value="">Chọn bộ phận</option>{dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}{laAdmin && <option value="__mau__">Quy trình mẫu mặc định</option>}</Select></Field>
+      {(laAdmin || quyTrinh) && <div className="flex flex-wrap items-end gap-3 rounded-lg border border-border p-4">
+        {laAdmin && <Field className="min-w-56 flex-1 sm:max-w-sm"><FieldLabel htmlFor="quy-trinh-pham-vi">Phạm vi</FieldLabel><Select id="quy-trinh-pham-vi" value={xemMau ? "mau" : ""} onChange={(event) => setXemMau(event.target.value === "mau")}><option value="">Bộ phận đang chọn</option><option value="mau">Quy trình mẫu mặc định</option></Select></Field>}
         {quyTrinh && <><div className="min-w-56 flex-1"><p className="font-medium">{quyTrinh.ten}</p><p className="text-sm text-muted-foreground">{quyTrinh.moTa || "Chưa có mô tả"}</p></div>{duocSua && <Button variant="outline" onClick={() => setDialog("quy-trinh")}><Pencil />Sửa thông tin</Button>}</>}
-      </div>
-      {!boPhanId && <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Chọn bộ phận để xem quy trình.</p>}
+      </div>}
+      {!dangXemMau && !boPhanId && <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Chọn bộ phận ở thanh trên để xem quy trình.</p>}
       {dangXemMau && !query.isLoading && !query.isError && !quyTrinh && <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">Chưa có quy trình mẫu mặc định.</p>}
       {khongCoQuyTrinh && <div className="rounded-lg border border-dashed p-8 text-center"><p className="mb-3 text-sm text-muted-foreground">Bộ phận này chưa có quy trình.</p>{duocTao && <Button variant="default" disabled={taoQuyTrinh.isPending} onClick={() => taoQuyTrinh.mutate(boPhanId)}>{taoQuyTrinh.isPending ? "Đang khởi tạo..." : "Khởi tạo từ quy trình mẫu"}</Button>}</div>}
       {quyTrinh && <>

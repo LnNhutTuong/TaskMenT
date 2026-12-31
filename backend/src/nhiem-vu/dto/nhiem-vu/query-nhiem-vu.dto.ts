@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsDateString, IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsBooleanString, IsDateString, IsEnum, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 import { MucUuTien } from '../../../generated/prisma/enums.js';
 
 
@@ -8,6 +8,11 @@ export class QueryNhiemVuDto {
     @IsOptional()
     @IsString()
     boPhanQuanLyId?: string
+
+    // 'true': chỉ lấy việc mình được giao, ở mọi bộ phận
+    @IsOptional()
+    @IsBooleanString()
+    cuaToi?: string
 
     @IsOptional()
     @IsString()
