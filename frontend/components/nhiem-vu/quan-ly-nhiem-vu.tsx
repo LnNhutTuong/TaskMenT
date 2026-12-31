@@ -16,6 +16,8 @@ import DialogGiaoNhiemVu from "@/components/nhiem-vu/dialog/dialog-giao-nhiem-vu
 import DialogNhiemVu from "@/components/nhiem-vu/dialog/dialog-nhiem-vu";
 import MucKetQuaChinh from "@/components/nhiem-vu/lien-ket/muc-ket-qua-chinh";
 import MucVanBanCanCu from "@/components/nhiem-vu/lien-ket/muc-van-ban-can-cu";
+import KanbanNhiemVu from "@/components/nhiem-vu/kanban-nhiem-vu";
+import { MAU_UU_TIEN, NHAN_UU_TIEN } from "@/components/nhiem-vu/uu-tien";
 import { QUYEN, type MaQuyen } from "@/constants/quyen";
 import { MucUuTien, type NhiemVuNguoiThucHienType, type NhiemVuType } from "@/features/nhiem-vu/type/nhiem-vu.type";
 import type { BuocQuyTrinhType } from "@/features/quy-trinh/type/quy-trinh.types";
@@ -32,10 +34,8 @@ import { useMemo, useState } from "react";
 import type { KeyboardEvent } from "react";
 
 const SO_DONG_MOI_TRANG = 10;
-const MAU_UU_TIEN: Record<MucUuTien, "secondary" | "warning" | "destructive"> = { THAP: "secondary", TRUNG_BINH: "secondary", CAO: "warning", KHAN_CAP: "destructive" };
 // Nhãn cho các mã bước của quy trình mẫu; bước tự tạo thì hiện nguyên mã
 const NHAN_BUOC: Record<string, string> = { CHUA_LAM: "Chưa làm", DANG_LAM: "Đang làm", CHO_DUYET: "Chờ duyệt", HOAN_THANH: "Hoàn thành" };
-const NHAN_UU_TIEN: Record<MucUuTien, string> = { THAP: "Thấp", TRUNG_BINH: "Trung bình", CAO: "Cao", KHAN_CAP: "Khẩn cấp" };
 
 function dinhDangNgay(ngay?: string | null) {
   if (!ngay) return "—";
@@ -43,7 +43,7 @@ function dinhDangNgay(ngay?: string | null) {
   return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString("vi-VN");
 }
 
-function BangNhiemVu({ data, isLoading, isError, onThuLai, onMoChiTiet, onSua, onXoa, onAnHien, dangCapNhatId, coQuyenTaiBoPhan }: {
+function BangNhiemVu({ data, isLoading, isError, onThuLai, onMoChiTiet, onSua, onXoa, onAnHien, dangCapNhatId, coQuyenTaiBoPhan, userId, xemCuaToi, onDoiTrangThai }: {
   data: NhiemVuType[];
   isLoading: boolean;
   isError: boolean;
@@ -54,8 +54,11 @@ function BangNhiemVu({ data, isLoading, isError, onThuLai, onMoChiTiet, onSua, o
   onAnHien: (item: NhiemVuType) => void;
   dangCapNhatId: string | null;
   coQuyenTaiBoPhan: (maQuyen: MaQuyen, boPhanId?: string) => boolean;
+  userId?: string;
+  xemCuaToi: boolean;
+  onDoiTrangThai: (item: NhiemVuType) => void;
 }) {
-  const tieuDeCot = <TableHeader><TableRow><TableHead>Nhiệm vụ</TableHead><TableHead>Bộ phận</TableHead><TableHead>Ưu tiên</TableHead><TableHead>Hạn hoàn thành</TableHead><TableHead>Trạng thái</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader>;
+  const tieuDeCot = <TableHeader><TableRow><TableHead>Nhiệm vụ</TableHead><TableHead>Bộ phận</TableHead><TableHead>Ưu tiên</TableHead><TableHead>Hạn hoàn thành</TableHead><TableHead>{xemCuaToi ? "Trạng thái của bạn" : "Trạng thái"}</TableHead><TableHead className="text-right">Thao tác</TableHead></TableRow></TableHeader>;
   if (isLoading) return <Table>{tieuDeCot}<TableBody>{Array.from({ length: SO_DONG_MOI_TRANG }, (_, index) => <TableRow key={index} className="h-11">{Array.from({ length: 6 }, (_, cot) => <TableCell key={cot} className="py-0"><Skeleton className="h-4 w-24" /></TableCell>)}</TableRow>)}</TableBody></Table>;
   if (isError) return <Table>{tieuDeCot}<TableBody><DongThongBao soCot={6}><div className="space-y-3"><p>Không thể tải danh sách nhiệm vụ.</p><Button type="button" variant="outline" onClick={onThuLai}>Thử lại</Button></div></DongThongBao></TableBody></Table>;
   if (!data.length) return <Table>{tieuDeCot}<TableBody><DongThongBao soCot={6}>Chưa có nhiệm vụ phù hợp.</DongThongBao></TableBody></Table>;
@@ -64,14 +67,17 @@ function BangNhiemVu({ data, isLoading, isError, onThuLai, onMoChiTiet, onSua, o
     const xuLyPhim = (event: KeyboardEvent<HTMLTableRowElement>) => { if (event.target instanceof HTMLElement && event.target.closest("button")) return; if (event.key === "Enter" || event.key === " ") { event.preventDefault(); moChiTiet(); } };
     const coQuyenSua = coQuyenTaiBoPhan(QUYEN.NHIEM_VU_SUA, item.boPhanQuanLyId);
     const coQuyenXoa = coQuyenTaiBoPhan(QUYEN.NHIEM_VU_XOA, item.boPhanQuanLyId);
+    const phanCuaToi = item.nguoiThucHien.find((n) => n.nguoiDungId === userId);
+    const trangThai = xemCuaToi ? (phanCuaToi?.buocQuyTrinh ?? null) : item.buocQuyTrinh;
     return <TableRow key={item.id} className="h-11 cursor-pointer [&>td]:py-0" tabIndex={0} onClick={moChiTiet} onKeyDown={xuLyPhim} aria-label={`Mở nhiệm vụ ${item.tieuDe}`}>
       <TableCell className="max-w-sm leading-tight"><p className="truncate font-medium" title={item.tieuDe}>{item.tieuDe}</p><p className="font-mono text-xs text-muted-foreground">{item.ma}</p></TableCell>
       <TableCell>{item.boPhanQuanLy?.ten ?? "—"}</TableCell>
       <TableCell><Badge variant={MAU_UU_TIEN[item.mucUuTien]}>{NHAN_UU_TIEN[item.mucUuTien]}</Badge></TableCell>
       <TableCell className={item.hanHoanThanh && item.hanHoanThanh.slice(0, 10) < new Date().toLocaleDateString("sv-SE") && item.buocQuyTrinh?.ten !== "HOAN_THANH" ? "font-medium tabular-nums text-red-700" : "tabular-nums"}>{dinhDangNgay(item.hanHoanThanh)}</TableCell>
-      <TableCell><span className="mr-2 inline-block size-2.5 rounded-full border" style={{ backgroundColor: item.buocQuyTrinh?.mau ?? "transparent" }} />{item.buocQuyTrinh ? (NHAN_BUOC[item.buocQuyTrinh.ten] ?? item.buocQuyTrinh.ten) : "Chưa có trạng thái"}{!item.coHieuLuc && <span className="text-muted-foreground"> (đã ẩn)</span>}</TableCell>
+      <TableCell><span className="mr-2 inline-block size-2.5 rounded-full border" style={{ backgroundColor: trangThai?.mau ?? "transparent" }} />{trangThai ? (NHAN_BUOC[trangThai.ten] ?? trangThai.ten) : "Chưa có trạng thái"}{!item.coHieuLuc && <span className="text-muted-foreground"> (đã ẩn)</span>}</TableCell>
       <TableCell><div className="flex justify-end">
         <HopThaoTac tieuDe={item.tieuDe} thaoTac={[
+          ...(phanCuaToi && item.coHieuLuc && !item.buocQuyTrinh?.laBuocCuoi ? [{ nhan: "Đổi trạng thái", onClick: () => onDoiTrangThai(item) }] : []),
           ...(coQuyenSua && !item.buocQuyTrinh?.laBuocCuoi ? [
             { nhan: "Sửa", onClick: () => onSua(item) },
             { nhan: item.coHieuLuc ? "Ẩn" : "Hiện", dangXuLy: dangCapNhatId === item.id, onClick: () => onAnHien(item) },
@@ -145,8 +151,11 @@ function DsNguoiThucHien({ data, nhiemVuId, coTheDoiTrangThai, quyTrinh, coTheGo
 export default function QuanLyNhiemVu() {
   const { coQuyen, coQuyenTaiBoPhan } = usePermission();
   const { boPhanId } = useBoPhanDangChon();
+  const { user } = useAuth();
   const duocTao = boPhanId ? coQuyenTaiBoPhan(QUYEN.NHIEM_VU_TAO, boPhanId) : coQuyen(QUYEN.NHIEM_VU_TAO);
   const [cuaToi, setCuaToi] = useState(false);
+  const [xemKanban, setXemKanban] = useState(false);
+  const [idDoiTrangThai, setIdDoiTrangThai] = useState<string | null>(null);
   const [tuKhoa, setTuKhoa] = useState("");
   const [mucUuTien, setMucUuTien] = useState("");
   const [trang, setTrang] = useState(1);
@@ -179,6 +188,10 @@ export default function QuanLyNhiemVu() {
   const coQuyenGiao = !!chiTiet && coQuyenTaiBoPhan(QUYEN.NHIEM_VU_GIAO, chiTiet.boPhanQuanLyId);
   const quyTrinh = useQuyTrinhBoPhan(chiTiet?.boPhanQuanLyId ?? null);
   const xacNhanXong = useXacNhanHoanThanh(chiTietId ?? "");
+  const hienKanban = cuaToi && xemKanban;
+  // Lấy theo id từ danh sách để hộp đổi trạng thái hiện đúng bước sau khi tải lại
+  const nhiemVuDoi = data?.data.find((item) => item.id === idDoiTrangThai);
+  const quyTrinhDoi = useQuyTrinhBoPhan(nhiemVuDoi?.boPhanQuanLyId ?? null);
   // Đã xác nhận hoàn thành thì đóng nhiệm vụ, không còn thao tác nào làm lùi trạng thái
   const daHoanThanh = !!chiTiet?.buocQuyTrinh?.laBuocCuoi;
   const canXacNhan = !!chiTiet && chiTiet.coHieuLuc && !daHoanThanh && coQuyenTaiBoPhan(QUYEN.NHIEM_VU_SUA, chiTiet.boPhanQuanLyId);
@@ -205,8 +218,12 @@ export default function QuanLyNhiemVu() {
 
   const nhiemVuThongKe = dsThongKe?.data ?? [];
   const homNay = new Date().toLocaleDateString("sv-SE");
-  const soDangLam = nhiemVuThongKe.filter((item) => item.buocQuyTrinh?.ten === "DANG_LAM").length;
-  const soChoDuyet = nhiemVuThongKe.filter((item) => item.buocQuyTrinh?.ten === "CHO_DUYET").length;
+  // Trạng thái chung chỉ đổi lúc tạo và lúc xác nhận, nên đếm theo bước của từng người thực hiện.
+  // "Việc của tôi" chỉ xét bước của mình; "Theo bộ phận" tính một lần nếu có ít nhất một người ở bước đó.
+  const demTheoBuoc = (ma: string) => nhiemVuThongKe.filter((item) => item.nguoiThucHien.some((n) => n.buocQuyTrinh?.ten === ma && (!cuaToi || n.nguoiDungId === user?.id))).length;
+  const soDangLam = demTheoBuoc("DANG_LAM");
+  // Mọi người đã xong nhưng quản lý chưa bấm "Xác nhận hoàn thành"
+  const soChoXacNhan = nhiemVuThongKe.filter((item) => !item.buocQuyTrinh?.laBuocCuoi && item.nguoiThucHien.length > 0 && item.nguoiThucHien.every((n) => n.buocQuyTrinh?.laBuocCuoi)).length;
   const dsQuaHan = nhiemVuThongKe.filter((item) => !!item.hanHoanThanh && item.hanHoanThanh.slice(0, 10) < homNay && item.buocQuyTrinh?.ten !== "HOAN_THANH");
   const tiLeDangLam = nhiemVuThongKe.length ? Math.round((soDangLam / nhiemVuThongKe.length) * 100) : 0;
   const phamViThongKe = (dsThongKe?.count ?? 0) > 100 ? "Tính trên 100 nhiệm vụ đầu" : undefined;
@@ -218,13 +235,16 @@ export default function QuanLyNhiemVu() {
         <div role="group" aria-label="Phạm vi nhiệm vụ" className="flex gap-1 rounded-lg border border-border p-1">
           {[{ giaTri: false, nhan: "Theo bộ phận" }, { giaTri: true, nhan: "Việc của tôi" }].map((tab) => <Button key={tab.nhan} type="button" size="lg" variant={cuaToi === tab.giaTri ? "default" : "ghost"} aria-pressed={cuaToi === tab.giaTri} onClick={() => doiBoLoc(() => setCuaToi(tab.giaTri))}>{tab.nhan}</Button>)}
         </div>
+        {cuaToi && <div role="group" aria-label="Kiểu xem" className="flex gap-1 rounded-lg border border-border p-1">
+          {[{ giaTri: false, nhan: "Danh sách" }, { giaTri: true, nhan: "Kanban" }].map((kieu) => <Button key={kieu.nhan} type="button" size="lg" variant={xemKanban === kieu.giaTri ? "default" : "ghost"} aria-pressed={xemKanban === kieu.giaTri} onClick={() => setXemKanban(kieu.giaTri)}>{kieu.nhan}</Button>)}
+        </div>}
       </div>
       {duocTao && !cuaToi && <Button type="button" size="lg" onClick={() => setMoDialogTao(true)}><Plus />Thêm nhiệm vụ</Button>}
     </div>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <TheSoLieu nhan="Tổng nhiệm vụ" giaTri={tongNhiemVu?.count ?? 0} moTa={cuaToi ? "Được giao cho bạn, ở mọi bộ phận" : "Trong phạm vi bạn được xem"} isLoading={dangTaiTongNhiemVu} />
       <TheSoLieu nhan="Đang làm" giaTri={soDangLam} moTa={phamViThongKe ?? `Chiếm ${tiLeDangLam}%`} isLoading={dangTaiThongKe} />
-      <TheSoLieu nhan="Chờ duyệt" giaTri={soChoDuyet} moTa={phamViThongKe ?? (soChoDuyet ? "Cần xử lý" : "Không có việc chờ")} moTaClassName={soChoDuyet ? "text-amber-700" : undefined} isLoading={dangTaiThongKe} />
+      <TheSoLieu nhan="Chờ xác nhận" giaTri={soChoXacNhan} moTa={phamViThongKe ?? (soChoXacNhan ? "Cần xử lý" : "Không có việc chờ")} moTaClassName={soChoXacNhan ? "text-amber-700" : undefined} isLoading={dangTaiThongKe} />
       <TheSoLieu nhan="Quá hạn" giaTri={dsQuaHan.length} moTa={phamViThongKe ?? (dsQuaHan[0]?.ma || "Không có việc trễ")} moTaClassName={dsQuaHan.length ? "text-red-700" : undefined} isLoading={dangTaiThongKe} />
     </div>
     <div className="flex flex-wrap gap-2 border-b border-border pb-2">
@@ -235,8 +255,13 @@ export default function QuanLyNhiemVu() {
       ].map((tab) => <Button key={tab.nhan} type="button" variant={mucUuTien === tab.giaTri ? "default" : "ghost"} aria-pressed={mucUuTien === tab.giaTri} onClick={() => doiBoLoc(() => setMucUuTien(tab.giaTri))}>{tab.nhan} ({tab.soLuong ?? 0})</Button>)}
     </div>
     <div className="flex flex-wrap items-center gap-3"><Input aria-label="Tìm nhiệm vụ" className="min-w-48 flex-1 basis-full min-[1440px]:basis-64" placeholder="Tìm theo mã hoặc tiêu đề..." value={tuKhoa} onChange={(event) => doiBoLoc(() => setTuKhoa(event.target.value))} /><Select aria-label="Lọc theo ưu tiên" className="w-full shrink-0 sm:w-56" value={mucUuTien} onChange={(event) => doiBoLoc(() => setMucUuTien(event.target.value))}><option value="">Tất cả mức ưu tiên</option>{Object.entries(NHAN_UU_TIEN).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</Select><Button type="button" variant="ghost" size="lg" onClick={datLaiBoLoc}>Đặt lại bộ lọc</Button></div>
-    <div className="overflow-x-auto rounded-lg border border-border"><BangNhiemVu data={data?.data ?? []} isLoading={isLoading} isError={isError} onThuLai={() => { void refetch(); }} onMoChiTiet={setDangChon} onSua={(item) => setIdDangSua(item.id)} onXoa={setNhiemVuCanXoa} onAnHien={anHien} dangCapNhatId={dangCapNhatId} coQuyenTaiBoPhan={coQuyenTaiBoPhan} /></div>
-    <div className="flex flex-col gap-3 border-t pt-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><p>{data?.count ?? 0} nhiệm vụ</p><div className="flex items-center gap-2"><Button type="button" variant="outline" size="sm" disabled={trangHienTai <= 1 || isLoading || isError} onClick={() => setTrang(trangHienTai - 1)}>Trước</Button><span className="min-w-24 text-center">Trang {trangHienTai} / {tongSoTrang}</span><Button type="button" variant="outline" size="sm" disabled={trangHienTai >= tongSoTrang || isLoading || isError} onClick={() => setTrang(trangHienTai + 1)}>Sau</Button></div></div>
+    {hienKanban ? <KanbanNhiemVu tuKhoa={tuKhoaLoc} mucUuTien={mucUuTienLoc} onMoChiTiet={setDangChon} /> : <>
+      <div className="overflow-x-auto rounded-lg border border-border"><BangNhiemVu data={data?.data ?? []} isLoading={isLoading} isError={isError} onThuLai={() => { void refetch(); }} onMoChiTiet={setDangChon} onSua={(item) => setIdDangSua(item.id)} onXoa={setNhiemVuCanXoa} onAnHien={anHien} dangCapNhatId={dangCapNhatId} coQuyenTaiBoPhan={coQuyenTaiBoPhan} userId={user?.id} xemCuaToi={cuaToi} onDoiTrangThai={(item) => setIdDoiTrangThai(item.id)} /></div>
+      <div className="flex flex-col gap-3 border-t pt-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><p>{data?.count ?? 0} nhiệm vụ</p><div className="flex items-center gap-2"><Button type="button" variant="outline" size="sm" disabled={trangHienTai <= 1 || isLoading || isError} onClick={() => setTrang(trangHienTai - 1)}>Trước</Button><span className="min-w-24 text-center">Trang {trangHienTai} / {tongSoTrang}</span><Button type="button" variant="outline" size="sm" disabled={trangHienTai >= tongSoTrang || isLoading || isError} onClick={() => setTrang(trangHienTai + 1)}>Sau</Button></div></div>
+    </>}
+    <Dialog open={!!nhiemVuDoi} onOpenChange={(open) => { if (!open) setIdDoiTrangThai(null); }}><DialogContent><DialogHeader><DialogTitle>Đổi trạng thái của bạn</DialogTitle><DialogDescription>{nhiemVuDoi?.tieuDe}</DialogDescription></DialogHeader>
+      {nhiemVuDoi && <TrangThaiCaNhan key={nhiemVuDoi.id} nhiemVuId={nhiemVuDoi.id} buocHienTai={nhiemVuDoi.nguoiThucHien.find((n) => n.nguoiDungId === user?.id)?.buocQuyTrinh ?? null} quyTrinh={quyTrinhDoi} />}
+    </DialogContent></Dialog>
     <DialogNhiemVu open={moDialogTao || !!idDangSua || moDialogCon} onOpenChange={(open) => { if (!open) { setMoDialogTao(false); setIdDangSua(null); setMoDialogCon(false); void refetch(); if (chiTietId) void taiLaiChiTiet(); } }} nhiemVuId={idDangSua} nhiemVuChaId={moDialogCon ? chiTiet?.id : null} boPhanMacDinhId={moDialogCon ? chiTiet?.boPhanQuanLyId : boPhanId || null} />
     <Dialog open={!!nhiemVuCanXoa} onOpenChange={(open) => { if (!open && !xoa.isPending) setNhiemVuCanXoa(null); }}><DialogContent><DialogHeader><DialogTitle>Xóa nhiệm vụ?</DialogTitle><DialogDescription>Bạn có chắc muốn xóa nhiệm vụ “{nhiemVuCanXoa?.tieuDe}” không? Không thể xóa nếu nhiệm vụ đã chốt KPI, còn nhiệm vụ con hoặc có nhiệm vụ cha đã hoàn thành.</DialogDescription></DialogHeader><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={() => setNhiemVuCanXoa(null)} disabled={xoa.isPending}>Hủy</Button><Button type="button" variant="destructive" onClick={xacNhanXoa} disabled={xoa.isPending}>{xoa.isPending ? "Đang xóa..." : "Xóa nhiệm vụ"}</Button></div></DialogContent></Dialog>
     {chiTiet && <DialogGiaoNhiemVu open={moDialogGiao} onOpenChange={setMoDialogGiao} nhiemVuId={chiTiet.id} boPhanQuanLyId={chiTiet.boPhanQuanLyId} dsNguoiDaGiaoId={chiTiet.nguoiThucHien.map((item) => item.nguoiDung.id)} />}
