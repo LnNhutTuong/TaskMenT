@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import type { ChiSoType } from "@/features/chi-so/type/chí-so.type";
+import type { ChiSoNhapType } from "@/features/nhiem-vu/type/nhiem-vu.type";
 import { nhapChiSoSchema, type NhapChiSoFormValues } from "@/features/nhiem-vu/schema/nhiem-vu.zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -13,7 +13,7 @@ type Props = {
   open: boolean;
   tieuDe: string;
   moTa: string;
-  dsChiSo: ChiSoType[];
+  dsChiSo: ChiSoNhapType[];
   giaTriDaNhap: Map<string, number>; // theo khóa chỉ số
   dangLuu: boolean;
   onDong: () => void;
