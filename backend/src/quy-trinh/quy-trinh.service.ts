@@ -199,6 +199,20 @@ export class QuyTrinhService {
   // Bước Quy Trình
   // ===========================
 
+  private async kiemTraConBuocCuoi(quyTrinhId: string, buocId: string){
+    const soBuocCuoiKhac = await this.prisma.buocQuyTrinh.count({
+      where:{
+        quyTrinhId,
+        laBuocCuoi: true,
+        id: {not: buocId}
+      }
+    })
+
+    if(soBuocCuoiKhac === 0){
+      throw new BadRequestException("Quy trình phải còn ít nhất một bước cuối");
+    }
+  }
+
   async themBuoc(quyTrinhId: string, dto: CreateBuocQuyTrinhDto, userId: string){
     const quyTrinh = await this.timQuyTrinh(quyTrinhId);
 
@@ -232,6 +246,10 @@ export class QuyTrinhService {
     await this.kiemTraQuyTrinh(userId, quyTrinh.boPhanId, QUYEN.QUY_TRINH_SUA);
 
     const buoc = await this.timBuocThuocQuyTrinh(quyTrinhId, buocId);
+
+    if(buoc.laBuocCuoi && dto.laBuocCuoi === false){
+      await this.kiemTraConBuocCuoi(quyTrinhId, buoc.id);
+    }
 
     try{
       return await this.prisma.$transaction(async (tx) => {
@@ -291,6 +309,10 @@ export class QuyTrinhService {
 
     if(buoc.laBuocDau){
       throw new BadRequestException("Không thể xóa bước đầu, hãy thay bứớc khác làm bước đầu trước");
+    }
+
+    if(buoc.laBuocCuoi){
+      await this.kiemTraConBuocCuoi(quyTrinh.id, buoc.id);
     }
 
     return this.prisma.buocQuyTrinh.delete({

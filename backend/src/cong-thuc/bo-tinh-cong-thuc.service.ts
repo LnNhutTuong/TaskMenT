@@ -56,6 +56,10 @@ export class BoTinhCongThucService {
       }
 
       case 'OperatorNode':
+        // mathjs tự hiểu viết liền (vd 0so_gio) là phép nhân
+        if ((nut as OperatorNode).implicit) {
+          throw new BadRequestException('Phép nhân phải viết dấu * rõ ràng');
+        }
         (nut as OperatorNode).args.forEach((arg) => {
           this.duyetCay(arg);
         });
