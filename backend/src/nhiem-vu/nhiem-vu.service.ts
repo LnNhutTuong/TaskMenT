@@ -3,8 +3,8 @@ import { CreateNhiemVuDto } from './dto/nhiem-vu/create-nhiem-vu.dto.js';
 import { UpdateNhiemVuDto } from './dto/nhiem-vu/update-nhiem-vu.dto.js';
 import { PermissionService } from '../permission/permission.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { QUYEN } from '../permission/constants/quyen-han.constants.js';
-import { CapApDungCongThuc, NhomChiSo } from '../generated/prisma/enums.js';
+import { MaQuyen, QUYEN } from '../permission/constants/quyen-han.constants.js';
+import { CapApDungCongThuc, NhomChiSo, TrangThaiVanBan } from '../generated/prisma/enums.js';
 import { NotFound } from '@aws-sdk/client-s3';
 import { saoChepQuyTrinhMauChoBoPhan } from '../quy-trinh/utils/sao-chep-quy-trinh-mau.util.js';
 import { sinhMaNhiemVu } from './utils/sinh-ma-nhiem-vu.js';
@@ -15,6 +15,8 @@ import { kiemTraHuongGiao } from './utils/kiem-tra-huong-giao.js';
 import { DoiTrangThaiCaNhanDto } from './dto/ca-nhan/doi-trang-thai-ca-nhan.dto.js';
 import { BoTinhCongThucService } from '../cong-thuc/bo-tinh-cong-thuc.service.js';
 import { GiaTriChiSoItemDto, NhapChiSoDto } from './dto/chi-so/nhap-chi-so.dto.js';
+import { LienKetQuaChinhDto } from './dto/lien-ket/lien-ket-qua-chinh.dto.js';
+import { LienKetVanBanDto } from './dto/lien-ket/lien-ket-van-ban.dto.js';
 
 @Injectable()
 export class NhiemVuService {
@@ -207,8 +209,10 @@ export class NhiemVuService {
       },
     };
 
-    // Phân quyền theo bộ phận
-    if (query.boPhanQuanLyId) {
+    // Việc của tôi: được giao thì thấy, không phụ thuộc quyền ở bộ phận
+    if (query.cuaToi === 'true') {
+      where.nguoiThucHien = { some: { nguoiDungId: userId } };
+    } else if (query.boPhanQuanLyId) {
       await this.permission.kiemTraQuyenTrongBoPhan(
         userId,
         QUYEN.NHIEM_VU_XEM,
@@ -222,9 +226,15 @@ export class NhiemVuService {
         QUYEN.NHIEM_VU_XEM,
       );
 
-      where.boPhanQuanLyId = {
-        in: listBoPhan,
-      };
+      // Thấy việc của bộ phận mình có quyền xem, hoặc việc mình được giao
+      where.AND = [
+        {
+          OR: [
+            { boPhanQuanLyId: { in: listBoPhan } },
+            { nguoiThucHien: { some: { nguoiDungId: userId } } },
+          ],
+        },
+      ];
     }
 
     // Lọc nhiệm vụ con theo nhiệm vụ cha
@@ -277,7 +287,7 @@ export class NhiemVuService {
           },
         },
         orderBy: {
-          id: 'desc',
+          createdAt: 'desc',
         },
         skip,
         take: limit,
@@ -298,6 +308,14 @@ export class NhiemVuService {
   }
 
   async findOne(nhiemVuId: string, userId: string) {
+    const laAdmin = await this.permission.laAdmin(userId);
+    const [boPhanXemKR, boPhanCapNhatVanBan] = laAdmin
+      ? [[], []]
+      : await Promise.all([
+          this.permission.layBoPhanCoQuyen(userId, QUYEN.KET_QUA_CHINH_XEM),
+          this.permission.layBoPhanCoQuyen(userId, QUYEN.VAN_BAN_CAP_NHAT),
+        ]);
+
     const nhiemVu = await this.prisma.nhiemVu.findUnique({
       where:{
         id: nhiemVuId,
@@ -375,6 +393,40 @@ export class NhiemVuService {
                 }
               }
             }
+          },
+          ketQuaChinh:{
+            where: {
+              ketQuaChinh: {
+                mucTieu: {
+                  deletedAt: null,
+                  ...(!laAdmin && { boPhanId: { in: boPhanXemKR } }),
+                },
+              },
+            },
+            select:{
+              ketQuaChinh: {
+                select:{
+                  id: true, tieuDe: true, giaTriHienTai: true, giaTriMucTieu: true, donViDo: true
+                }
+              }
+            }
+          },
+          vanBan:{
+            where: laAdmin ? {} : {
+              vanBan: {
+                OR: [
+                  { trangThai: { not: TrangThaiVanBan.DA_AN } },
+                  { boPhanQuanLyId: { in: boPhanCapNhatVanBan } },
+                ],
+              },
+            },
+            select:{
+              vanBan: {
+                select:{
+                  id: true, soHieu: true, trichYeu: true, ngayBanHanh: true, trangThai: true
+                }
+              }
+            }
           }
         }
       }
@@ -394,9 +446,19 @@ export class NhiemVuService {
       throw new NotFoundException("Không tìm thấy bộ phận này");
     }
 
-    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_XEM, boPhan.id);
+    const laNguoiThucHien = nhiemVu.nguoiThucHien.some(
+      (n) => n.nguoiDung.id === userId,
+    );
 
-    return nhiemVu
+    if(!laNguoiThucHien){
+      await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.NHIEM_VU_XEM, boPhan.id);
+    }
+
+    return {
+      ...nhiemVu,
+      ketQuaChinh: nhiemVu.ketQuaChinh.map(x => x.ketQuaChinh),
+      vanBan: nhiemVu.vanBan.map(x => x.vanBan),
+    };
   }
 
   async update(
@@ -1063,5 +1125,115 @@ export class NhiemVuService {
 
 
   }
+
+  // ==============
+  // KR
+  // ==============
+  private async kiemTraNhiemVuLienKet(nhiemVuId: string, userId: string, maQuyen: MaQuyen){
+    const nhiemVu = await this.prisma.nhiemVu.findUnique({
+      where:{
+        id: nhiemVuId,
+        deletedAt: null,
+        boPhanQuanLy:{
+          ngungHoatDong: false
+        }
+      },
+      include:{
+        buocQuyTrinh:{
+          select:{
+            laBuocCuoi: true
+          }
+        }
+      }
+    })
+
+    if(!nhiemVu){
+      throw new NotFoundException("Không tìm thấy nhiệm vụ");
+    }
+
+    await this.permission.kiemTraQuyenTrongBoPhan(userId, maQuyen, nhiemVu.boPhanQuanLyId);
+
+    if(!nhiemVu.coHieuLuc){
+      throw new BadRequestException("Nhiệm vụ chưa có hiệu lực");
+    }
+
+    if(nhiemVu.buocQuyTrinh?.laBuocCuoi){
+      throw new BadRequestException("Nhiệm vụ này đã hoàn thành, không thể liên kết");
+    }
+
+    return nhiemVu
+  }
   
+  async lienKetKetQuaChinh(nhiemVuId: string, dto: LienKetQuaChinhDto, userId: string) {
+    const nhiemVu = await this.kiemTraNhiemVuLienKet(nhiemVuId, userId, QUYEN.NHIEM_VU_LIEN_KET_OKR);
+    await this.permission.kiemTraQuyenTrongBoPhan(userId, QUYEN.KET_QUA_CHINH_XEM, nhiemVu.boPhanQuanLyId);
+
+    const kr = await this.prisma.ketQuaChinh.findUnique({
+      where: { id: dto.ketQuaChinhId, mucTieu: { deletedAt: null } },
+      select: { mucTieu: { select: { boPhanId: true } } },
+    });
+
+    if (!kr) {
+      throw new NotFoundException('Không tìm thấy kết quả chính');
+    }
+
+    if (kr.mucTieu.boPhanId !== nhiemVu.boPhanQuanLyId) {
+      throw new BadRequestException('Kết quả chính này không thuộc bộ phận');
+    }
+
+    return this.prisma.nhiemVuKetQuaChinh.create({
+      data: { nhiemVuId, ketQuaChinhId: dto.ketQuaChinhId },
+    }).catch(xuLyLoiLienKet);
+  }
+
+  async goKetQuaChinh(nhiemVuId: string, ketQuaChinhId: string, userId: string) {
+    await this.kiemTraNhiemVuLienKet(nhiemVuId, userId, QUYEN.NHIEM_VU_LIEN_KET_OKR);
+
+    return this.prisma.nhiemVuKetQuaChinh.delete({
+      where: { nhiemVuId_ketQuaChinhId: { nhiemVuId, ketQuaChinhId } },
+    }).catch(xuLyLoiLienKet);
+  }
+
+  async lienKetVanBan(nhiemVuId: string, dto: LienKetVanBanDto, userId: string) {
+    await this.kiemTraNhiemVuLienKet(nhiemVuId, userId, QUYEN.NHIEM_VU_SUA);
+
+    const vanBan = await this.prisma.vanBan.findUnique({
+      where: { id: dto.vanBanId },
+      select: { trangThai: true },
+    });
+
+    if (!vanBan || vanBan.trangThai === TrangThaiVanBan.DA_AN) {
+      throw new NotFoundException('Không tìm thấy văn bản này');
+    }
+    if (vanBan.trangThai !== TrangThaiVanBan.CON_HIEU_LUC) {
+      throw new BadRequestException('Không thể liên kết văn bản đã hết hiệu lực');
+    }
+
+    return this.prisma.vanBanNhiemVu.create({
+      data: { nhiemVuId, vanBanId: dto.vanBanId },
+    }).catch(xuLyLoiLienKet);
+  }
+
+  async goVanBan(nhiemVuId: string, vanBanId: string, userId: string) {
+    await this.kiemTraNhiemVuLienKet(nhiemVuId, userId, QUYEN.NHIEM_VU_SUA);
+
+    return this.prisma.vanBanNhiemVu.delete({
+      where: {
+        vanBanId_nhiemVuId: { vanBanId, nhiemVuId },
+        vanBan: { trangThai: { not: TrangThaiVanBan.DA_AN } },
+      },
+    }).catch(xuLyLoiLienKet);
+  }
+}
+
+function xuLyLoiLienKet(error: unknown): never {
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === 'P2002') {
+      throw new ConflictException('Liên kết này đã tồn tại');
+    }
+    if (error.code === 'P2025') {
+      throw new NotFoundException('Không tìm thấy liên kết này');
+    }
+  }
+  throw error;
 }

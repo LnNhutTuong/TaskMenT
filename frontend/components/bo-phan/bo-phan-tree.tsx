@@ -348,7 +348,7 @@ export default function BoPhanTree({boPhanDangChon, onChon, onThem, onThemExcel 
   };
 
   return (
-    <aside className="w-full lg:w-[360px] xl:w-[380px] shrink-0 bg-white border-r border-slate-200 flex flex-col h-full select-none">
+    <aside className="w-full lg:w-[360px] xl:w-[380px] shrink-0 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col max-h-[65dvh] lg:h-full lg:max-h-none select-none">
       {/* Header khu vực cây */}
       <div className="px-3.5 pt-3.5 pb-2.5 border-b border-slate-200 bg-white">
         <div className="flex items-center justify-between mb-2">

@@ -1,3 +1,6 @@
+import { KetQuaChinhType } from "@/features/muc-tieu/type/muc-tieu.type"
+import { VanBanType } from "@/features/van-ban/type/van-ban.type"
+
 export const MucUuTien = {
   THAP: 'THAP',
   TRUNG_BINH: 'TRUNG_BINH',
@@ -104,6 +107,10 @@ export type NhiemVuChiTietType = NhiemVuCoBan & {
   nhiemVuCon: NhiemVuTomTat[]
 
   nguoiThucHien: NhiemVuNguoiThucHienType[]
+
+  ketQuaChinh: KetQuaChinhLienKetType[]
+
+  vanBan: VanBanLienKetType[]
 }
 
 // ========================================
@@ -146,6 +153,7 @@ export type SuaNhiemVuBody = Omit<
 
 export type QueryNhiemVuType = {
   boPhanQuanLyId?: string
+  cuaToi?: boolean
   nhiemVuChaId?: string
   mucUuTien?: MucUuTien
   tuKhoa?: string
@@ -200,4 +208,31 @@ export type GiaoNhiemVuBody = {
 
 export type DoiTrangThaiCaNhanBody = {
   buocQuyTrinhId: string
+}
+
+// ========================================
+// KR
+// ========================================
+export type KetQuaChinhLienKetType = Pick< KetQuaChinhType,
+  "id" | "tieuDe" | "giaTriHienTai" | "giaTriMucTieu"
+> & { donViDo: string | null }
+
+export type VanBanLienKetType = Pick<VanBanType,
+  "id" | "soHieu" | "trichYeu" | "ngayBanHanh" | "trangThai"
+>
+
+export type LienKetKetQuaChinhBody = { 
+  ketQuaChinhId: string 
+}
+
+export type LienKetVanBanBody = { 
+  vanBanId: string 
+}
+
+export type NhiemVuKetQuaChinhType = LienKetKetQuaChinhBody & {
+  nhiemVuId: string 
+}
+
+export type VanBanNhiemVuType = LienKetVanBanBody & { 
+  nhiemVuId: string 
 }

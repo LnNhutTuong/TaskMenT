@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import BoPhanTree from "./bo-phan-tree";
 import BoPhanChiTiet from "./thong-tin-chung/bo-phan-chi-tiet"
 import  BoPhanThanhVien  from "./thanh-vien/bo-phan-thanh-vien";
@@ -18,6 +18,14 @@ export default function QuanLyBoPhan(){
     const [boPhanCapNhatTrangThai, setBoPhanCapNhatTrangThai] = useState<boPhanType | null>(null);
 
     const [chaMacDinh, setChaMacDinh] = useState<string | undefined>(undefined);
+
+    // Màn hình hẹp xếp dọc: cuộn tới phần chi tiết sau khi chọn bộ phận trong cây
+    const vungChiTiet = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (boPhanDangChon && window.matchMedia("(max-width: 1023px)").matches) {
+            vungChiTiet.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }, [boPhanDangChon]);
 
     const themBoPhan = () => {
         setBoPhanDangSua(null);
@@ -41,11 +49,11 @@ export default function QuanLyBoPhan(){
     };
 
     return(
-        <div className="flex h-full mx-4 my-2 rounded-xl border-1">
+        <div className="flex flex-col mx-4 my-2 rounded-xl border-1 lg:h-full lg:flex-row">
             <BoPhanTree boPhanDangChon={boPhanDangChon} onChon={setBoPhanDangChon} onThem={themBoPhan} onThemExcel={() => setDialogNhapExcelMo(true)} />
 
             {boPhanDangChon ? (
-                <div className="flex flex-col flex-1">
+                <div ref={vungChiTiet} className="flex min-w-0 flex-col flex-1 scroll-mt-16">
                     <BoPhanChiTiet boPhanId={boPhanDangChon} onSua={suaBoPhan} onNgungHoatDong={ngungHoatDong} onThemCon={themBoPhanCon} />
                     <BoPhanThanhVien boPhanId={boPhanDangChon}/>
                 </div>

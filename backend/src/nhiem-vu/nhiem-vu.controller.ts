@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, Query } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseUUIDPipe } from '@nestjs/common';
 import { NhiemVuService } from './nhiem-vu.service.js';
 import { CreateNhiemVuDto } from './dto/nhiem-vu/create-nhiem-vu.dto.js';
 import { UpdateNhiemVuDto } from './dto/nhiem-vu/update-nhiem-vu.dto.js';
@@ -8,6 +8,8 @@ import { QueryNhiemVuDto } from './dto/nhiem-vu/query-nhiem-vu.dto.js';
 import { GiaoNhiemVuDto } from './dto/giao-nhiem-vu/giao-nhiem-vu.dto.js';
 import { DoiTrangThaiCaNhanDto } from './dto/ca-nhan/doi-trang-thai-ca-nhan.dto.js';
 import { NhapChiSoDto } from './dto/chi-so/nhap-chi-so.dto.js';
+import { LienKetVanBanDto } from './dto/lien-ket/lien-ket-van-ban.dto.js';
+import { LienKetQuaChinhDto } from './dto/lien-ket/lien-ket-qua-chinh.dto.js';
 
 @Controller('nhiem-vu')
 export class NhiemVuController {
@@ -73,6 +75,42 @@ export class NhiemVuController {
   @Patch(':nhiemVuId/nguoi-thuc-hien/:nguoiDungId/chi-so-ket-qua')
   nhapKetQua(@Param('nhiemVuId') nhiemVuId: string, @Param('nguoiDungId') nguoiDungId: string, @Body() dto: NhapChiSoDto, @CurrentUser() user: AuthUser){
     return this.nhiemVuService.nhapKetQua(nhiemVuId, nguoiDungId, dto, user.id)
+  }
+
+  @Post(':nhiemVuId/ket-qua-chinh')
+  lienKetKetQuaChinh(
+    @Param('nhiemVuId', ParseUUIDPipe) nhiemVuId: string,
+    @Body() dto: LienKetQuaChinhDto,
+    @CurrentUser() user: AuthUser,
+  ){
+    return this.nhiemVuService.lienKetKetQuaChinh(nhiemVuId, dto, user.id)
+  }
+
+  @Delete(':nhiemVuId/ket-qua-chinh/:ketQuaChinhId')
+  goKetQuaChinh(
+    @Param('nhiemVuId', ParseUUIDPipe) nhiemVuId: string,
+    @Param('ketQuaChinhId', ParseUUIDPipe) ketQuaChinhId: string,
+    @CurrentUser() user: AuthUser,
+  ){
+    return this.nhiemVuService.goKetQuaChinh(nhiemVuId, ketQuaChinhId, user.id)
+  }
+
+  @Post(':nhiemVuId/van-ban')
+  lienKetVanBan(
+    @Param('nhiemVuId', ParseUUIDPipe) nhiemVuId: string,
+    @Body() dto: LienKetVanBanDto,
+    @CurrentUser() user: AuthUser,
+  ){
+    return this.nhiemVuService.lienKetVanBan(nhiemVuId, dto, user.id)
+  }
+
+  @Delete(':nhiemVuId/van-ban/:vanBanId')
+  goVanBan(
+    @Param('nhiemVuId', ParseUUIDPipe) nhiemVuId: string,
+    @Param('vanBanId', ParseUUIDPipe) vanBanId: string,
+    @CurrentUser() user: AuthUser,
+  ){
+    return this.nhiemVuService.goVanBan(nhiemVuId, vanBanId, user.id)
   }
   
 }

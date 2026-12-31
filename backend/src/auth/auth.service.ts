@@ -299,8 +299,6 @@ export class AuthService {
       }
     })
 
-    const quyen = thanhVienBoPhan.flatMap((tv) => tv.vaiTro.quyenHan.map((qh) => qh.quyenHan.ma).sort())
-
     return {
       id: nguoiDung.id,
       email: nguoiDung.email,
@@ -315,7 +313,7 @@ export class AuthService {
           ten: tv.vaiTro.ten
         },
         capBac: tv.vaiTro.capBac,
-        quyen: quyen,
+        quyen: tv.vaiTro.quyenHan.map((qh) => qh.quyenHan.ma).sort(),
       }))   ,
     }
   }

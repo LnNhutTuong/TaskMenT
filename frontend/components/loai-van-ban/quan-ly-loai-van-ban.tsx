@@ -118,7 +118,7 @@ export default function QuanLyLoaiVanBan() {
             <section className="flex flex-1 flex-col gap-3 p-4">
                 <h1 className="text-xl font-semibold">Quản lý loại văn bản</h1>
 
-                <div className="grid gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {[
                         { nhan: "Tổng loại văn bản", moTa: "Danh mục chung", giaTri: tongSo },
                         { nhan: "Đang dùng", moTa: "Chọn được khi tải lên", giaTri: soDangDung },

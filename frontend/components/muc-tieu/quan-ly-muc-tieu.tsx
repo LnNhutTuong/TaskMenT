@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -16,15 +15,14 @@ import DialogKetQuaChinh from "@/components/muc-tieu/dialog/dialog-ket-qua-chinh
 import DialogMucTieu from "@/components/muc-tieu/dialog/dialog-muc-tieu";
 import { QUYEN, type MaQuyen } from "@/constants/quyen";
 import type { KetQuaChinhType, MucTieuType, QueryMucTieuType } from "@/features/muc-tieu/type/muc-tieu.type";
-import { useCayBoPhan } from "@/hooks/use-bo-phan";
+import { useBoPhanDangChon } from "@/hooks/use-bo-phan-dang-chon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useXoaKetQuaChinh } from "@/hooks/use-ket-qua-chinh";
 import { useChiTietMucTieu, useDsMucTieu, useXoaMucTieu } from "@/hooks/use-muc-tieu";
 import { usePermission } from "@/hooks/use-permission";
-import { lamPhang } from "@/utils/bo-phan/lam-phang-ds-bo-phan";
 import { dinhDangGiaTriTienDo, layMauTienDo } from "@/utils/muc-tieu/mau-tien-do";
 import { Plus } from "lucide-react";
-import { useMemo, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 const SO_DONG_MOI_TRANG = 10;
 
@@ -142,10 +140,9 @@ function BangMucTieu({
 
 export default function QuanLyMucTieu() {
   const { coQuyen, coQuyenTaiBoPhan } = usePermission();
-  const { data: cayBoPhan, isLoading: dangTaiBoPhan, isError: loiTaiBoPhan, refetch: taiLaiBoPhan } = useCayBoPhan(false);
-  const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((bp) => !bp.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.MUC_TIEU_XEM, bp.id)), [cayBoPhan, coQuyenTaiBoPhan]);
+  const { boPhanId } = useBoPhanDangChon();
+  const duocTao = boPhanId ? coQuyenTaiBoPhan(QUYEN.MUC_TIEU_TAO, boPhanId) : coQuyen(QUYEN.MUC_TIEU_TAO);
   const [tuKhoa, setTuKhoa] = useState("");
-  const [boPhanId, setBoPhanId] = useState("");
   const [trang, setTrang] = useState(1);
   const tuKhoaDebounce = useDebounce(tuKhoa, 400);
   const params: QueryMucTieuType = { tuKhoa: tuKhoaDebounce.trim() || undefined, boPhanId: boPhanId || undefined };
@@ -172,15 +169,10 @@ export default function QuanLyMucTieu() {
 
   const datLaiBoLoc = () => {
     setTuKhoa("");
-    setBoPhanId("");
     setTrang(1);
   };
   const capNhatTuKhoa = (giaTri: string) => {
     setTuKhoa(giaTri);
-    setTrang(1);
-  };
-  const capNhatBoPhan = (giaTri: string) => {
-    setBoPhanId(giaTri);
     setTrang(1);
   };
   const dongDialogMucTieu = (open: boolean) => {
@@ -208,10 +200,10 @@ export default function QuanLyMucTieu() {
     <section className="flex flex-1 flex-col gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">OKR / Mục tiêu</h1>
-        {coQuyen(QUYEN.MUC_TIEU_TAO) && <Button type="button" variant="default" size="lg" onClick={() => setMoDialogTao(true)}><Plus />Thêm mục tiêu</Button>}
+        {duocTao && <Button type="button" variant="default" size="lg" onClick={() => setMoDialogTao(true)}><Plus />Thêm mục tiêu</Button>}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           { nhan: "Tổng mục tiêu", moTa: "Theo bộ lọc hiện tại", giaTri: data?.count ?? 0 },
           { nhan: "Mục tiêu có kết quả chính", moTa: `${dsMucTieu.length - soMucTieuCoKetQua} mục tiêu chưa có`, giaTri: soMucTieuCoKetQua },
@@ -231,20 +223,9 @@ export default function QuanLyMucTieu() {
           onChange={(event) => capNhatTuKhoa(event.target.value)}
           className="min-w-48 flex-1"
         />
-        <Select
-          aria-label="Lọc theo bộ phận"
-          value={boPhanId}
-          onChange={(event) => capNhatBoPhan(event.target.value)}
-          className="w-64 shrink-0"
-        >
-          <option value="">Tất cả bộ phận</option>
-          {dangTaiBoPhan && <option value="" disabled>Đang tải bộ phận...</option>}
-          {dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}
-        </Select>
         <Button type="button" variant="ghost" size="lg" onClick={datLaiBoLoc}>Đặt lại bộ lọc</Button>
       </div>
 
-      {loiTaiBoPhan && <div className="flex flex-wrap items-center gap-2 text-sm text-destructive"><span>Không thể tải danh sách bộ phận.</span><Button type="button" variant="outline" size="sm" onClick={() => taiLaiBoPhan()}>Tải lại</Button></div>}
 
       <div className="overflow-x-auto rounded-lg border border-border">
         <BangMucTieu
@@ -268,7 +249,7 @@ export default function QuanLyMucTieu() {
         </div>
       </div>
 
-      <DialogMucTieu open={moDialogTao || !!mucTieuDangSua} onOpenChange={dongDialogMucTieu} mucTieuDangSua={mucTieuDangSua} />
+      <DialogMucTieu open={moDialogTao || !!mucTieuDangSua} onOpenChange={dongDialogMucTieu} mucTieuDangSua={mucTieuDangSua} boPhanIdMacDinh={boPhanId} />
       <Sheet open={!!mucTieuDangChon} onOpenChange={(open) => { if (!open) setMucTieuDangChon(null); }}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-xl">
           <SheetHeader className="border-b border-border pb-4 pr-12">

@@ -1,4 +1,4 @@
-import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, LienKetKetQuaChinhBody, LienKetVanBanBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { nhiemVuApi } from "@/services/nhiem-vu.service"
 import { layThongBaoLoi } from "@/utils/lay-thong-bao"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -191,6 +191,102 @@ export const useXacNhanHoanThanh = (nhiemVuId: string) => {
             })
             
             toast.success("Xác nhận hoàn thành thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useLienKetKetQuaChinh = (nhiemVuId: string) => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (body: LienKetKetQuaChinhBody) => nhiemVuApi.lienKetKetQuaChinh(nhiemVuId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Liên kết kết quả chính thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useGoKetQuaChinh = (nhiemVuId: string) => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (ketQuaChinhId: string) => nhiemVuApi.goLienKetKetQuaChinh(nhiemVuId, ketQuaChinhId),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Gỡ kết quả chính thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useLienKetVanBan = (nhiemVuId: string) => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (body: LienKetVanBanBody) => nhiemVuApi.lienKetVanBan(nhiemVuId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Liên kết văn bản thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useGoLienKetVanBan = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (vanBanId: string) => nhiemVuApi.goLienKetVanBan(nhiemVuId, vanBanId),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Gỡ liên kết văn bản thành công",
                 {description: new Date().toLocaleString()}
             )
         },

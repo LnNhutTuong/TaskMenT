@@ -21,6 +21,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   mucTieuDangSua?: MucTieuType | null;
+  boPhanIdMacDinh?: string;
 };
 
 function layNgay(ngay?: string | number | null) {
@@ -29,7 +30,7 @@ function layNgay(ngay?: string | number | null) {
   return Number.isNaN(date.getTime()) ? "" : date.toISOString().slice(0, 10);
 }
 
-export default function DialogMucTieu({ open, onOpenChange, mucTieuDangSua }: Props) {
+export default function DialogMucTieu({ open, onOpenChange, mucTieuDangSua, boPhanIdMacDinh = "" }: Props) {
   const isEdit = !!mucTieuDangSua;
   const { data: cayBoPhan, isLoading, isError, refetch } = useCayBoPhanHook(false);
   const { coQuyenTaiBoPhan, isLoading: dangTaiQuyen } = usePermission();
@@ -46,8 +47,8 @@ export default function DialogMucTieu({ open, onOpenChange, mucTieuDangSua }: Pr
       moTa: mucTieuDangSua.moTa ?? "",
       ngayBatDau: layNgay(mucTieuDangSua.ngayBatDau),
       ngayKetThuc: layNgay(mucTieuDangSua.ngayKetThuc),
-    } : { boPhanId: "", tieuDe: "", moTa: "", ngayBatDau: "", ngayKetThuc: "" });
-  }, [mucTieuDangSua, open, reset]);
+    } : { boPhanId: boPhanIdMacDinh, tieuDe: "", moTa: "", ngayBatDau: "", ngayKetThuc: "" });
+  }, [boPhanIdMacDinh, mucTieuDangSua, open, reset]);
 
   const dsBoPhan = useMemo(() => lamPhang(cayBoPhan ?? []).filter((bp) => !bp.ngungHoatDong && coQuyenTaiBoPhan(QUYEN.MUC_TIEU_TAO, bp.id)), [cayBoPhan, coQuyenTaiBoPhan]);
 
@@ -79,7 +80,7 @@ export default function DialogMucTieu({ open, onOpenChange, mucTieuDangSua }: Pr
         ) : (
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FieldGroup>
-              <Field><FieldLabel htmlFor="muc-tieu-bo-phan">Bộ phận</FieldLabel><Controller control={form.control} name="boPhanId" render={({ field }) => <Select id="muc-tieu-bo-phan" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} disabled={isEdit} className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"><option value="">Chọn bộ phận</option>{dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}</Select>} /><FieldError errors={[form.formState.errors.boPhanId]} /></Field>
+              <Field><FieldLabel htmlFor="muc-tieu-bo-phan">Bộ phận</FieldLabel><Controller control={form.control} name="boPhanId" render={({ field }) => <Select id="muc-tieu-bo-phan" name={field.name} value={field.value} onValueChange={field.onChange} onBlur={field.onBlur} ref={field.ref} disabled={isEdit || !!boPhanIdMacDinh} className="h-10 rounded-lg border border-input bg-background px-3 text-sm text-foreground"><option value="">Chọn bộ phận</option>{dsBoPhan.map((bp) => <option key={bp.id} value={bp.id}>{bp.ten}</option>)}</Select>} /><FieldError errors={[form.formState.errors.boPhanId]} /></Field>
               <Field><FieldLabel htmlFor="muc-tieu-tieu-de">Tiêu đề</FieldLabel><Input id="muc-tieu-tieu-de" {...form.register("tieuDe")} /><FieldError errors={[form.formState.errors.tieuDe]} /></Field>
               <Field><FieldLabel htmlFor="muc-tieu-mo-ta">Mô tả</FieldLabel><textarea id="muc-tieu-mo-ta" rows={3} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground" {...form.register("moTa")} /><FieldError errors={[form.formState.errors.moTa]} /></Field>
               <div className="grid gap-4 sm:grid-cols-2">

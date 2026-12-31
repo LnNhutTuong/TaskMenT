@@ -87,20 +87,20 @@ export default function BoPhanChiTiet({ boPhanId, onSua, onNgungHoatDong, onThem
   const duocTaoCon = laAdmin && coQuyen(QUYEN.BO_PHAN_TAO);
 
   return (
-    <section className="min-w-0 flex-1 py-5 sm:px-6">
+    <section className="min-w-0 flex-1 px-4 py-5 sm:px-6">
       <header className="mb-5 border-b pb-4">
-        <div className="flex justify-between items-center">
-          <div>
+        <div className="flex flex-wrap justify-between items-center gap-3">
+          <div className="min-w-0">
             <p className="mb-1 text-sm text-muted-foreground">Chi tiết bộ phận</p>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="break-words text-xl font-semibold">{boPhan.ten}</h2>
               {thieuMap.has(boPhan.id) && <Badge variant="warning">{thieuMap.get(boPhan.id)?.thieuPho && thieuMap.get(boPhan.id)?.thieuTruong ? 'Thiếu Trưởng / Phó' : thieuMap.get(boPhan.id)?.thieuTruong ? 'Thiếu Trưởng' : 'Thiếu Phó'}</Badge>}    
             </div>
           </div>
-          <div className="flex flex-col gap-3 items-center">
-            {duocSua && <Button type="button" size="sm" className="ml-auto bg-yellow-400/70 text-black hover:bg-yellow-500/90 cursor-pointer" onClick={() => onSua(boPhan)}>Sửa thông tin</Button>}
+          <div className="flex flex-wrap gap-3 sm:flex-col sm:items-end">
+            {duocSua && <Button type="button" size="sm" className="bg-yellow-400/70 text-black hover:bg-yellow-500/90 cursor-pointer" onClick={() => onSua(boPhan)}>Sửa thông tin</Button>}
             {coTheLamCha && duocTaoCon &&
-            <Button type="button" size="sm" className="ml-auto cursor-pointer" onClick={() => onThemCon(boPhan.id)}>Thêm bộ phận con</Button>}
+            <Button type="button" size="sm" className="cursor-pointer" onClick={() => onThemCon(boPhan.id)}>Thêm bộ phận con</Button>}
             {duocNgung &&
               boPhan.loai !== LoaiBoPhan.BAN_GIAM_HIEU && 
               <Button

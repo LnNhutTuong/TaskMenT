@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -23,11 +24,22 @@ const SIDEBAR_WIDTH = "17rem"
 const SIDEBAR_WIDTH_ICON = "3.5rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
 
+const TRUY_VAN_MAN_HINH_NHO = "(max-width: 1023px)"
+const laManHinhNho = () => window.matchMedia(TRUY_VAN_MAN_HINH_NHO).matches
+function theoDoiManHinhNho(capNhat: () => void) {
+  const truyVan = window.matchMedia(TRUY_VAN_MAN_HINH_NHO)
+  truyVan.addEventListener("change", capNhat)
+  return () => truyVan.removeEventListener("change", capNhat)
+}
+
 type SidebarContextProps = {
   state: "expanded" | "collapsed"
   open: boolean
   setOpen: (open: boolean) => void
   toggleSidebar: () => void
+  isMobile: boolean
+  openMobile: boolean
+  setOpenMobile: (mo: boolean) => void
 }
 
 const SidebarContext = React.createContext<SidebarContextProps | null>(null)
@@ -56,6 +68,8 @@ function SidebarProvider({
 }) {
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
+  const isMobile = React.useSyncExternalStore(theoDoiManHinhNho, laManHinhNho, () => false)
+  const [openMobile, setOpenMobile] = React.useState(false)
   const [_open, _setOpen] = React.useState(defaultOpen)
   const open = openProp ?? _open
   const setOpen = React.useCallback(
@@ -75,8 +89,9 @@ function SidebarProvider({
 
   // Helper to toggle the sidebar.
   const toggleSidebar = React.useCallback(() => {
-    setOpen((open) => !open)
-  }, [setOpen])
+    if (isMobile) setOpenMobile((mo) => !mo)
+    else setOpen((open) => !open)
+  }, [isMobile, setOpen])
 
   // Adds a keyboard shortcut to toggle the sidebar.
   React.useEffect(() => {
@@ -104,8 +119,11 @@ function SidebarProvider({
       open,
       setOpen,
       toggleSidebar,
+      isMobile,
+      openMobile,
+      setOpenMobile,
     }),
-    [state, open, setOpen, toggleSidebar]
+    [state, open, setOpen, toggleSidebar, isMobile, openMobile]
   )
 
   return (
@@ -143,7 +161,26 @@ function Sidebar({
   variant?: "sidebar" | "floating" | "inset"
   collapsible?: "offcanvas" | "icon" | "none"
 }) {
-  const { state } = useSidebar()
+  const { state, isMobile, openMobile, setOpenMobile } = useSidebar()
+
+  if (isMobile && collapsible !== "none") {
+    return (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetContent
+          side={side}
+          data-mobile="true"
+          className="gap-0 bg-sidebar text-sidebar-foreground data-[side=left]:w-72 data-[side=left]:max-w-[85vw]"
+          // Chọn xong một trang thì đóng ngăn menu
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest("a")) setOpenMobile(false)
+          }}
+        >
+          <SheetTitle className="sr-only">Menu điều hướng</SheetTitle>
+          {children}
+        </SheetContent>
+      </Sheet>
+    )
+  }
 
   if (collapsible === "none") {
     return (

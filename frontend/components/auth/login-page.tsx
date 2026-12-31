@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -164,9 +165,7 @@ export function LoginPage() {
         <div className="bg-white rounded-2xl shadow-xl shadow-slate-200/70 border border-slate-200/80 p-6 sm:p-8 backdrop-blur-xs">
           {/* Logo & Nhận diện Trường */}
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="w-14 h-14 rounded-2xl bg-[#003B5C] text-white font-bold text-xl flex items-center justify-center shadow-md shadow-[#003B5C]/20 border border-white/20 tracking-wider mb-3">
-              AGU
-            </div>
+              <Image src="/logo-agu.png" alt="Logo Trường Đại học An Giang" width={80} height={80} className="shrink-0 mb-3" />
             <h2 className="text-xs font-bold tracking-wider text-slate-800 uppercase">
               TRƯỜNG ĐẠI HỌC AN GIANG
             </h2>

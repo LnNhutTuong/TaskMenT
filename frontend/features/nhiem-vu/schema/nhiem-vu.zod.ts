@@ -53,3 +53,16 @@ export const giaoNhiemVuSchema = z.object({
 });
 
 export type GiaoNhiemVuFormValues = z.infer<typeof giaoNhiemVuSchema>;
+
+export const lienKetKetQuaChinhSchema = z.object({
+  mucTieuId: z.string().uuid('Vui lòng chọn mục tiêu chính'),
+  ketQuaChinhId: z.string().uuid('Vui lòng chọn kết quả chính'),
+});
+
+export type LienKetKetQuaChinhValues = z.infer<typeof lienKetKetQuaChinhSchema>;
+
+export const lienKetVanBanSchema = z.object({
+  vanBanId: z.string().uuid('Vui lòng chọn văn bản'),
+});
+
+export type LienKetVanBanValues = z.infer<typeof lienKetVanBanSchema>;

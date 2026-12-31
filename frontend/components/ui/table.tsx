@@ -3,13 +3,35 @@
 import * as React from "react"
 import { cn } from "cn"
 
+// Điện thoại hiển thị mỗi dòng thành một thẻ, nên mỗi ô cần mang tên cột của nó.
+function ganNhanCot(bang: HTMLTableElement) {
+  const nhan = Array.from(bang.querySelectorAll("thead th"), (th) => th.textContent?.trim() ?? "")
+  bang.querySelectorAll("tbody tr").forEach((dong) => {
+    Array.from(dong.children).forEach((o, i) => {
+      if (nhan[i] && !o.hasAttribute("colspan") && o.getAttribute("data-label") !== nhan[i]) o.setAttribute("data-label", nhan[i])
+    })
+  })
+}
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
+  const bangRef = React.useRef<HTMLTableElement>(null)
+
+  React.useEffect(() => {
+    const bang = bangRef.current
+    if (!bang) return
+    ganNhanCot(bang)
+    const theoDoi = new MutationObserver(() => ganNhanCot(bang))
+    theoDoi.observe(bang, { childList: true, subtree: true })
+    return () => theoDoi.disconnect()
+  }, [])
+
   return (
     <div
       data-slot="table-container"
       className="relative min-h-[25rem] w-full overflow-x-auto"
     >
       <table
+        ref={bangRef}
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}
