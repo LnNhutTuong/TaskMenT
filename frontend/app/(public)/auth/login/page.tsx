@@ -1,9 +1,10 @@
 import { LoginPage } from "@/components/auth/login-page";
 
-export default function Login() {
+export default async function Login({ searchParams }: { searchParams: Promise<{ loi?: string }> }) {
+  const { loi } = await searchParams;
   return (
     <div>
-      <LoginPage />
+      <LoginPage loi={loi} />
     </div>
   );
 }

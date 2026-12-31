@@ -20,6 +20,10 @@ export async function POST(request: NextRequest) {
   // Xóa cookie access_token khỏi trình duyệt
   response.cookies.delete("access_token");
   response.cookies.delete("refresh_token");
+  // xóa luôn phiên Auth0 (__session, có thể chia nhiều mảnh), không thì /api/auth/google/hoan-tat đăng nhập lại được
+  request.cookies.getAll()
+    .filter((c) => c.name.startsWith("__session"))
+    .forEach((c) => response.cookies.delete(c.name));
   response.headers.set("Cache-Control", "no-store");
 
   return response;

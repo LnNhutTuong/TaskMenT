@@ -36,7 +36,14 @@ import { Input } from "@/components/ui/input";
 import GoogleIcon from "@/assets/companyIcon";
 import { useAuth } from "@/hooks/use-auth";
 import axios from "axios";
-export function LoginPage() {
+// mã lỗi do route /api/auth/google/hoan-tat gắn vào địa chỉ (?loi=...)
+const THONG_BAO_LOI_GOOGLE: Record<string, string> = {
+  email: "Vui lòng đăng nhập bằng email trường (@agu.edu.vn).",
+  khoa: "Tài khoản đã bị xóa. Vui lòng liên hệ quản trị viên.",
+  "he-thong": "Hệ thống đang gặp sự cố. Vui lòng thử lại sau.",
+};
+
+export function LoginPage({ loi }: { loi?: string }) {
 
   const {sendCode, verifyOtp} = useAuth();
 
@@ -214,6 +221,12 @@ export function LoginPage() {
               </button>
             </div>
           )}          
+
+          {step === "email" && loi && THONG_BAO_LOI_GOOGLE[loi] && (
+            <div role="alert" className="mb-4 p-3.5 rounded-xl border border-red-200 bg-red-50 text-sm text-red-700">
+              {THONG_BAO_LOI_GOOGLE[loi]}
+            </div>
+          )}
 
           {/* ========================================================= */}
           {/* BƯỚC 1: NHẬP EMAIL (PASSWORDLESS START)                    */}
@@ -423,13 +436,14 @@ export function LoginPage() {
             </div>
 
             {/* Nút đăng nhập Google */}
-            <Link
-              href="/api/auth/login?connection=google-oauth2"
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- route Auth0 phải tải cả trang, không dùng Link */}
+            <a
+              href="/api/auth/login?connection=google-oauth2&prompt=select_account&returnTo=/api/auth/google/hoan-tat"
               className="group w-full flex items-center justify-center gap-3 h-11 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-700 font-medium text-sm shadow-2xs hover:shadow-xs transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#003B5C]/20"
             >
               <GoogleIcon className="w-5 h-5 shrink-0 transition-transform group-hover:scale-105" />
               <span>Đăng nhập bằng tài khoản Google</span>
-            </Link>
+            </a>
 
             <p className="text-[11px] text-slate-400 text-center mt-2.5">
               Hỗ trợ tài khoản Google Workspace do Trường ĐH An Giang cấp
