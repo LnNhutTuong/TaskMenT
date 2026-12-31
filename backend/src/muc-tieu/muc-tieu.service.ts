@@ -30,7 +30,7 @@ export class MucTieuService {
   }
 
   async kiemTraKhoangNgay(ngayBatDau?: string | Date | null, ngayKetThuc?: string | Date | null){
-    if(ngayBatDau && ngayKetThuc && ngayKetThuc < ngayBatDau){
+    if(ngayBatDau && ngayKetThuc && new Date(ngayKetThuc) < new Date(ngayBatDau)){
       throw new BadRequestException("Ngày kết thúc phải sau hoặc bằng ngày bắt đầu");
     }
   }  
@@ -85,10 +85,18 @@ export class MucTieuService {
     if(query.tuKhoa){
       where = {
         ...where,
-        tieuDe:{
+        OR:[
+          {tieuDe:{
+          contains: query.tuKhoa,
+          mode: 'insensitive'
+        }},{
+          moTa:{
           contains: query.tuKhoa,
           mode: 'insensitive'
         }
+        }
+        ]
+        
       }
     }
 
@@ -194,8 +202,8 @@ export class MucTieuService {
     await this.permissionService.kiemTraQuyenTrongBoPhan(userId, QUYEN.MUC_TIEU_SUA, mucTieu.boPhanId);
 
     if (dto.ngayBatDau || dto.ngayKetThuc) {
-      const ngayBatDau = dto.ngayBatDau ?? mucTieu.ngayBatDau;
-      const ngayKetThuc = dto.ngayKetThuc ?? mucTieu.ngayKetThuc;
+      const ngayBatDau = dto.ngayBatDau !== undefined ? dto.ngayBatDau : mucTieu.ngayBatDau;
+      const ngayKetThuc = dto.ngayKetThuc !== undefined ? dto.ngayKetThuc : mucTieu.ngayKetThuc;
       await this.kiemTraKhoangNgay(ngayBatDau, ngayKetThuc);
     }
 

@@ -30,7 +30,7 @@ export const buocQuyTrinhSchema = z.object({
 
   mau: z.string().optional(),
 
-  thuTu: z.number().int().min(0).optional(),
+  thuTu: z.number({ message: "Vui lòng nhập thứ tự" }).int("Thứ tự phải là số nguyên").min(0, "Thứ tự không được âm").optional(),
 });
 
 export const chuyenBuocSchema = z

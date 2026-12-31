@@ -33,6 +33,11 @@ export class TepTinService {
       throw new BadRequestException(`Vui lòng chọn tệp tin có loại được hỗ trợ`);
     }
 
+    const dauTep = file.buffer.subarray(0, 5).toString();
+    if (file.mimetype === 'application/pdf' && dauTep !== '%PDF-'){
+      throw new BadRequestException("Tệp tin không phải là file PDF")
+    }
+
     return file;
   }
 
@@ -91,7 +96,7 @@ export class TepTinService {
     keyFile = `${phan.join('/')}/${randomUUID()}${extname(file.originalname).toLowerCase()}`;
 
     // luu ten goc
-    const tenGoc = file.originalname;
+    const tenGoc = Buffer.from(file.originalname, 'latin1').toString('utf-8');
 
     //upload len b2
     await this.storage.upload(keyFile, file.buffer, file.mimetype)
@@ -103,7 +108,7 @@ export class TepTinService {
           mimeType: file.mimetype,
           kichThuoc: file.size,
           khoaLuuTru: keyFile,
-          nhaCungCap: 'CloundFlare R2',
+          nhaCungCap: 'Cloudflare R2',
           nguoiTaiLenId: userId
         }
       })

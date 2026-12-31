@@ -58,7 +58,10 @@ export type TaoMucTieuBody = {
     ngayKetThuc?: string 
 }
  
-export type SuaMucTieuBody = Partial<Omit<TaoMucTieuBody, "boPhanId">>
+export type SuaMucTieuBody = Partial<Omit<TaoMucTieuBody, "boPhanId" | "ngayBatDau" | "ngayKetThuc">> & {
+    ngayBatDau?: string | null;
+    ngayKetThuc?: string | null
+}
 
   
 export type TaoKetQuaChinhBody = {

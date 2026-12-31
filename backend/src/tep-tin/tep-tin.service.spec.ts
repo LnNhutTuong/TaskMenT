@@ -78,7 +78,7 @@ describe('TepTinService', () => {
         encoding: '7bit',
         mimetype: 'application/pdf',
         size: 1024,
-        buffer: Buffer.from('pdf'),
+        buffer: Buffer.from('%PDF-1.4'),
         ...overrides,
       }) as Express.Multer.File;
 

@@ -15,8 +15,9 @@ export const taoChiSoBieuThuc = (dsChiSo: ChiSoType[]): ChiSoBieuThuc[] => {
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((chiSo) => {
       const nhanGoc = `${chiSo.ten} (${nhanNhom[chiSo.nhom]}${chiSo.donViDo ? `, ${chiSo.donViDo}` : ""})`;
-      const lanLap = (demNhan.get(nhanGoc) ?? 0) + 1;
-      demNhan.set(nhanGoc, lanLap);
+      const khoaDem = `${chiSo.boPhanId}|${nhanGoc}`;
+      const lanLap = (demNhan.get(khoaDem) ?? 0) + 1;
+      demNhan.set(khoaDem, lanLap);
       return { ...chiSo, nhanBieuThuc: lanLap === 1 ? nhanGoc : `${nhanGoc} ${lanLap}` };
     });
 };
@@ -60,8 +61,11 @@ export const nhanDienMauCongThuc = (congThuc: CongThucType, dsChiSo: ChiSoBieuTh
   return null;
 };
 
+export const hienThiBieuThucDoc = (bieuThuc: string, dsChiSo: ChiSoBieuThuc[]) =>
+  hienThiBieuThuc(bieuThuc, dsChiSo).replace(/\[\[([^\]]+)\]\]/g, "[$1]");
+
 export const hienThiBieuThucGon = (congThuc: CongThucType, dsChiSo: ChiSoBieuThuc[]) => {
   if (congThuc.capApDung !== "NHIEM_VU") return congThuc.bieuThuc;
   const dsChiSoBoPhan = dsChiSo.filter((chiSo) => chiSo.boPhanId === congThuc.boPhanId);
-  return hienThiBieuThuc(congThuc.bieuThuc, dsChiSoBoPhan).replace(/\[\[([^\]]+)\]\]/g, "[$1]");
+  return hienThiBieuThucDoc(congThuc.bieuThuc, dsChiSoBoPhan);
 };

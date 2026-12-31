@@ -246,9 +246,9 @@ function NoiDungDialogVanBan({
         await suaVanBan.mutateAsync({
           loaiVanBanId: giaTri.loaiVanBanId,
           boPhanQuanLyId: giaTri.boPhanQuanLyId,
-          soHieu: giaTri.soHieu.trim() || undefined,
+          soHieu: giaTri.soHieu.trim(),
           trichYeu: giaTri.trichYeu.trim(),
-          coQuanBanHanh: giaTri.coQuanBanHanh.trim() || undefined,
+          coQuanBanHanh: giaTri.coQuanBanHanh.trim(),
           ngayBanHanh: giaTri.ngayBanHanh,
           trangThai: giaTri.trangThai,
         });

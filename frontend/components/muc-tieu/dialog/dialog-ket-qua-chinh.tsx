@@ -39,7 +39,7 @@ export default function DialogKetQuaChinh({ open, onOpenChange, mucTieuId, ketQu
   const onSubmit = (values: KetQuaChinhFormData) => {
     const body: TaoKetQuaChinhBody = { mucTieuId, tieuDe: values.tieuDe, moTa: values.moTa || undefined, donViDo: values.donViDo || undefined, giaTriBatDau: values.giaTriBatDau, giaTriMucTieu: values.giaTriMucTieu };
     if (ketQuaDangSua) {
-      sua.mutate({ tieuDe: body.tieuDe, moTa: body.moTa, donViDo: body.donViDo, giaTriBatDau: body.giaTriBatDau, giaTriMucTieu: body.giaTriMucTieu }, { onSuccess: () => onOpenChange(false) });
+      sua.mutate({ tieuDe: body.tieuDe, moTa: values.moTa ?? "", donViDo: values.donViDo ?? "", giaTriBatDau: body.giaTriBatDau, giaTriMucTieu: body.giaTriMucTieu }, { onSuccess: () => onOpenChange(false) });
       return;
     }
     tao.mutate(body, { onSuccess: () => onOpenChange(false) });

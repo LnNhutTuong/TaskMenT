@@ -152,14 +152,15 @@ export class CongThucService {
 
     const capApDung = dto.capApDung ?? congThuc.capApDung;
     const bieuThuc = dto.bieuThuc ?? congThuc.bieuThuc;
-    const bieuThucToiDa = dto.bieuThucToiDa ?? congThuc.bieuThucToiDa;
+
+    const bieuThucToiDa = dto.bieuThucToiDa !== undefined ? dto.bieuThucToiDa : congThuc.bieuThucToiDa;
 
     if(dto.bieuThuc !== undefined){
-      await this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThuc);
+      this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThuc);
     }
 
-    if(dto.bieuThucToiDa !== undefined){
-      await this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThucToiDa);
+    if(dto.bieuThucToiDa != null){
+      this.boTinhCongThucService.kiemTraBieuThuc(dto.bieuThucToiDa);
     }
 
     const doiBieuThuc =

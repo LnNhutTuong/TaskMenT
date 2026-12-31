@@ -7,6 +7,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { layThongBaoLoi } from "@/utils/lay-thong-bao";
 
 type Props = { loai: LoaiNhapExcel, open: boolean, onOpenChange: (open: boolean) => void }
 type GiaTriCot = { khoa: string, ten: string }
@@ -148,7 +149,7 @@ export default function DialogNhapExcel({ loai, open, onOpenChange }: Props) {
 
                         {xemTruoc.isError && (
                             <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                                <span>Không thể kiểm tra tệp. Vui lòng thử lại.</span>
+                                <span>{layThongBaoLoi(xemTruoc.error)}</span>
                                 <Button type="button" size="sm" variant="outline" onClick={handleXemTruoc} disabled={!file || xemTruoc.isPending}>Thử lại</Button>
                             </div>
                         )}

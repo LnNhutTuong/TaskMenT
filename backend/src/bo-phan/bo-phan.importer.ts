@@ -85,6 +85,11 @@ export class BoPhanImporter implements ImporterExcel, OnModuleInit {
     const cha = this.chuoi(g['Bộ phận cha']);
 
     if (!ten) them('Tên', 'Tên không được để trống');
+    // giới hạn giống CreateBoPhanDto, vì nhập Excel không đi qua DTO
+    if (ten && (ten.length < 3 || ten.length > 200)) them('Tên', 'Tên phải từ 3 đến 200 ký tự');
+    const ma = this.chuoi(g['Mã']);
+    if (ma && (ma.length < 3 || ma.length > 30)) them('Mã', 'Mã phải từ 3 đến 30 ký tự');
+    else if (ma && !/^[a-zA-Z0-9_-]+$/.test(ma)) them('Mã', 'Mã chỉ được chứa chữ cái, chữ số, dấu gạch ngang và gạch dưới.');
     if (!DS_LOAI.includes(loai)) them('Loại', 'Loại không hợp lệ');
     if (nhom && !DS_NHOM.includes(nhom)) them('Nhóm', 'Nhóm không hợp lệ');
 
@@ -92,7 +97,7 @@ export class BoPhanImporter implements ImporterExcel, OnModuleInit {
     if (DS_LOAI.includes(loai) && loai !== 'BAN_GIAM_HIEU' && !cha) them('Bộ phận cha', 'Thiếu bộ phận cha');
 
     // không điền Mã mà tên lại không sinh được mã (ví dụ tên chỉ có chữ "Khoa")
-    if (ten && DS_LOAI.includes(loai) && !this.chuoi(g['Mã']) && !sinhMaBoPhan(ten, loai as LoaiBoPhan, new Set())) {
+    if (ten && DS_LOAI.includes(loai) && !ma && !sinhMaBoPhan(ten, loai as LoaiBoPhan, new Set())) {
       them('Mã', 'Không sinh được mã từ tên này, hãy điền cột Mã');
     }
 

@@ -27,7 +27,7 @@ import { useBoPhanDangChon } from "@/hooks/use-bo-phan-dang-chon";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useChiTietNhiemVu, useDoiTrangThaiCaNhan, useGetDs, useGoNguoiThucHien, useSuaNhiemVu, useXoaNhiemVu, useXacNhanHoanThanh } from "@/hooks/use-nhiem-vu";
 import { useGetDs as useDsChiSo } from "@/hooks/user-chi-so";
-import { hienThiBieuThuc, taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
+import { hienThiBieuThucDoc, taoChiSoBieuThuc } from "@/features/cong-thuc/utils/bieu-thuc-cong-thuc";
 import { usePermission } from "@/hooks/use-permission";
 import { useQuyTrinhBoPhan } from "@/hooks/use-quy-trinh";
 import { Plus } from "lucide-react";
@@ -275,7 +275,7 @@ export default function QuanLyNhiemVu() {
       {dangTaiChiTiet ? <div className="space-y-3 px-4"><Skeleton className="h-16 w-full" /><Skeleton className="h-24 w-full" /><Skeleton className="h-20 w-full" /></div> : loiChiTiet ? <div className="px-4 text-sm text-muted-foreground"><p>Không thể tải chi tiết nhiệm vụ.</p><Button className="mt-3" type="button" variant="outline" size="sm" onClick={() => taiLaiChiTiet()}>Thử lại</Button></div> : chiTiet ? <div className="space-y-6 px-4 pb-6">
         <section className="grid gap-3 text-sm sm:grid-cols-2"><Card className="space-y-1 p-4"><h3 className="font-medium">Trạng thái</h3><p className="text-muted-foreground"><NhanTrangThai buoc={chiTiet.buocQuyTrinh} dsBuoc={quyTrinh.data?.buoc} /> · {chiTiet.coHieuLuc ? "Đang hiển thị" : "Đang ẩn"}</p></Card><Card className="space-y-1 p-4"><h3 className="font-medium">Mức ưu tiên</h3><p className="text-muted-foreground">{NHAN_UU_TIEN[chiTiet.mucUuTien]}</p></Card></section>
         <section className="space-y-2"><h3 className="font-medium">Mô tả</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTa || "Chưa có mô tả."}</p></section>
-        <section className="space-y-2 border-t border-border pt-4"><h3 className="font-medium">KPI</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTaKpi || "Chưa có mô tả KPI."}</p>{chiTiet.congThuc && <p className="text-sm text-muted-foreground">Công thức: <code className="rounded bg-muted px-1.5 py-0.5">{hienThiBieuThuc(chiTiet.congThuc.bieuThuc, dsChiSo.filter((chiSo) => chiSo.boPhanId === chiTiet.boPhanQuanLyId))}</code></p>}</section>
+        <section className="space-y-2 border-t border-border pt-4"><h3 className="font-medium">KPI</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTaKpi || "Chưa có mô tả KPI."}</p>{chiTiet.congThuc && <p className="text-sm text-muted-foreground">Công thức: <code className="rounded bg-muted px-1.5 py-0.5">{hienThiBieuThucDoc(chiTiet.congThuc.bieuThuc, dsChiSo.filter((chiSo) => chiSo.boPhanId === chiTiet.boPhanQuanLyId))}</code></p>}</section>
         <MucChiSo key={chiTiet.id} nhiemVu={chiTiet} chiXem={!chiTiet.coHieuLuc || daHoanThanh} />
         <MucKetQuaChinh nhiemVu={chiTiet} chiXem={!chiTiet.coHieuLuc || daHoanThanh} />
         <MucVanBanCanCu nhiemVu={chiTiet} chiXem={!chiTiet.coHieuLuc || daHoanThanh} />
