@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import MucChiSo from "@/components/nhiem-vu/chi-so/muc-chi-so";
 import DialogGiaoNhiemVu from "@/components/nhiem-vu/dialog/dialog-giao-nhiem-vu";
 import DialogNhiemVu from "@/components/nhiem-vu/dialog/dialog-nhiem-vu";
 import MucKetQuaChinh from "@/components/nhiem-vu/lien-ket/muc-ket-qua-chinh";
@@ -275,6 +276,7 @@ export default function QuanLyNhiemVu() {
         <section className="grid gap-3 text-sm sm:grid-cols-2"><Card className="space-y-1 p-4"><h3 className="font-medium">Trạng thái</h3><p className="text-muted-foreground"><NhanTrangThai buoc={chiTiet.buocQuyTrinh} dsBuoc={quyTrinh.data?.buoc} /> · {chiTiet.coHieuLuc ? "Đang hiển thị" : "Đang ẩn"}</p></Card><Card className="space-y-1 p-4"><h3 className="font-medium">Mức ưu tiên</h3><p className="text-muted-foreground">{NHAN_UU_TIEN[chiTiet.mucUuTien]}</p></Card></section>
         <section className="space-y-2"><h3 className="font-medium">Mô tả</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTa || "Chưa có mô tả."}</p></section>
         <section className="space-y-2 border-t border-border pt-4"><h3 className="font-medium">KPI</h3><p className="whitespace-pre-wrap text-sm leading-6 text-muted-foreground">{chiTiet.moTaKpi || "Chưa có mô tả KPI."}</p>{chiTiet.congThuc && <p className="text-sm text-muted-foreground">Công thức: <code className="rounded bg-muted px-1.5 py-0.5">{hienThiBieuThuc(chiTiet.congThuc.bieuThuc, dsChiSo.filter((chiSo) => chiSo.boPhanId === chiTiet.boPhanQuanLyId))}</code></p>}</section>
+        <MucChiSo key={chiTiet.id} nhiemVu={chiTiet} chiXem={!chiTiet.coHieuLuc || daHoanThanh} />
         <MucKetQuaChinh nhiemVu={chiTiet} chiXem={!chiTiet.coHieuLuc || daHoanThanh} />
         <MucVanBanCanCu nhiemVu={chiTiet} chiXem={!chiTiet.coHieuLuc || daHoanThanh} />
         {chiTiet.nhiemVuCha && <section className="space-y-1 border-t border-border pt-4"><h3 className="font-medium">Nhiệm vụ cha</h3><p className="text-sm text-muted-foreground">{chiTiet.nhiemVuCha.ma} · {chiTiet.nhiemVuCha.tieuDe}</p></section>}

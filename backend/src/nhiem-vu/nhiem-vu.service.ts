@@ -347,7 +347,7 @@ export class NhiemVuService {
         },
         congThuc:{
           select:{
-            id: true, bieuThuc: true
+            id: true, bieuThuc: true, bieuThucToiDa: true
           }
         },
         buocQuyTrinh:{
