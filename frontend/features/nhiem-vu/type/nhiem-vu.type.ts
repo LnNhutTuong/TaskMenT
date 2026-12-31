@@ -1,3 +1,4 @@
+import { NhomChiSo } from "@/features/chi-so/type/chí-so.type"
 import { KetQuaChinhType } from "@/features/muc-tieu/type/muc-tieu.type"
 import { VanBanType } from "@/features/van-ban/type/van-ban.type"
 
@@ -206,6 +207,12 @@ export type NhiemVuNguoiThucHienType = {
   } | null
   ngayGiao: string
   ngayHoanThanh: string | null
+  giaTriChiSo: { 
+    giaTri: number; 
+    chiSo: { 
+      khoa: string; 
+      ten: string; 
+      nhom: NhomChiSo } }[]
 }
 
 export type GiaoNhiemVuBody = {
@@ -215,6 +222,13 @@ export type GiaoNhiemVuBody = {
 
 export type DoiTrangThaiCaNhanBody = {
   buocQuyTrinhId: string
+}
+
+export type NhapChiSoBody = { 
+  danhSach: { 
+    chiSoId: string; 
+    giaTri: number 
+  }[] 
 }
 
 // ========================================

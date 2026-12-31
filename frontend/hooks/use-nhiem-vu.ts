@@ -1,4 +1,4 @@
-import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, LienKetKetQuaChinhBody, LienKetVanBanBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, LienKetKetQuaChinhBody, LienKetVanBanBody, NhapChiSoBody, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { nhiemVuApi } from "@/services/nhiem-vu.service"
 import { layThongBaoLoi } from "@/utils/lay-thong-bao"
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -167,6 +167,54 @@ export const useDoiTrangThaiCaNhan = (nhiemVuId: string) => {
             })
             
             toast.success("Cập nhật trạng thái thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useNhapMucTieu = (nhiemVuId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: NhapChiSoBody) => nhiemVuApi.nhapMucTieu(nhiemVuId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Nhập mục tiêu thành công",
+                {description: new Date().toLocaleString()}
+            )
+        },
+
+        onError: (error) => {
+            toast.error(layThongBaoLoi(error),
+                {description: new Date().toLocaleString()}
+        )
+        }
+    })
+}
+
+export const useNhapKetQua = (nhiemVuId: string, nguoiDungId: string) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (body: NhapChiSoBody) => nhiemVuApi.nhapKetQua(nhiemVuId, nguoiDungId, body),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ["nhiem-vu"]
+            })
+            
+            toast.success("Nhập kết quả thành công",
                 {description: new Date().toLocaleString()}
             )
         },

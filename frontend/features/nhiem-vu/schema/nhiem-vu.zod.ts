@@ -66,3 +66,18 @@ export const lienKetVanBanSchema = z.object({
 });
 
 export type LienKetVanBanValues = z.infer<typeof lienKetVanBanSchema>;
+
+export const nhapChiSoSchema = z.object({
+  danhSach: z
+    .array(
+      z.object({
+        chiSoId: z.string().min(1),
+        giaTri: z
+          .number('Vui lòng nhập số')
+          .min(0, 'Giá trị không được âm'),
+      }),
+    )
+    .min(1, 'Danh sách chỉ số không được rỗng'),
+});
+
+export type NhapChiSoFormValues = z.infer<typeof nhapChiSoSchema>;

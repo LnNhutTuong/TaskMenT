@@ -1,4 +1,4 @@
-import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, KetQuaQueryNhiemVuType, LienKetKetQuaChinhBody, LienKetVanBanBody, NhiemVuChiTietType, NhiemVuKetQuaChinhType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody, VanBanNhiemVuType } from "@/features/nhiem-vu/type/nhiem-vu.type"
+import { DoiTrangThaiCaNhanBody, GiaoNhiemVuBody, KetQuaQueryNhiemVuType, LienKetKetQuaChinhBody, LienKetVanBanBody, NhapChiSoBody, NhiemVuChiTietType, NhiemVuKetQuaChinhType, NhiemVuType, QueryNhiemVuType, SuaNhiemVuBody, TaoNhiemVuBody, VanBanNhiemVuType } from "@/features/nhiem-vu/type/nhiem-vu.type"
 import { clientApi } from "@/lib/axios/client"
 
 export const nhiemVuApi = {
@@ -40,6 +40,16 @@ export const nhiemVuApi = {
     doiTrangThaiCaNhan: async (nhiemVuId: string, body: DoiTrangThaiCaNhanBody) => {
         const {data} = await clientApi.patch<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/trang-thai-ca-nhan`, body);
         return data;
+    },
+
+    nhapMucTieu: async (nhiemVuId: string, body:NhapChiSoBody) => {
+        const {data} = await clientApi.patch<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/chi-so-muc-tieu`, body);
+        return data
+    },
+
+    nhapKetQua: async (nhiemVuId: string, nguoiDungId: string, body: NhapChiSoBody) => {
+        const {data} = await clientApi.patch<NhiemVuChiTietType>(`/nhiem-vu/${nhiemVuId}/nguoi-thuc-hien/${nguoiDungId}/chi-so-ket-qua`, body);
+        return data
     },
 
     xacNhanHoanThanh: async (nhiemVuId: string) => {
